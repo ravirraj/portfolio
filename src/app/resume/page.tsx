@@ -15,7 +15,7 @@ export default function ResumePage() {
       <div className="no-print mb-10 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="link inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg"
+          className="link inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back home
@@ -40,23 +40,23 @@ export default function ResumePage() {
         </header>
 
         <section className="mt-6 space-y-6">
-          <h2 className="eyebrow">Experience</h2>
+          <h2 className="eyebrow">Open Source Contributions</h2>
           <div className="space-y-6">
-            {PORTFOLIO.experience.map((item) => (
+            {PORTFOLIO.contributions.map((item) => (
               <div
                 key={`${item.company}-${item.period}`}
                 className="space-y-2"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-sm font-medium text-fg">
-                    {item.role} ·{" "}
-                    <span className="text-muted">{item.company}</span>
+                    {item.company} ·{" "}
+                    <span className="text-muted">{item.mode}</span>
                   </h3>
                   <span className="font-mono text-xs text-subtle tabular-nums">
                     {item.period}
                   </span>
                 </div>
-                <ul className="space-y-1.5 ps-4 text-sm leading-relaxed text-muted list-disc marker:text-subtle">
+                <ul className="list-disc space-y-1.5 ps-4 text-sm leading-relaxed text-muted marker:text-subtle">
                   {item.highlights.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
                   ))}
@@ -66,8 +66,8 @@ export default function ResumePage() {
           </div>
         </section>
 
-        <section className="mt-8 border-t border-line pt-6 space-y-4">
-          <h2 className="eyebrow">Technical Stack</h2>
+        <section className="mt-8 space-y-4 border-t border-line pt-6">
+          <h2 className="eyebrow">Technical Skills</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {PORTFOLIO.stack.map((group) => (
               <div key={group.label} className="text-sm">
@@ -78,8 +78,8 @@ export default function ResumePage() {
           </div>
         </section>
 
-        <section className="mt-8 border-t border-line pt-6 space-y-2">
-          <h2 className="eyebrow">Education</h2>
+        <section className="mt-8 space-y-4 border-t border-line pt-6">
+          <h2 className="eyebrow">Education &amp; Leadership</h2>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <p className="text-sm font-medium text-fg">
@@ -93,6 +93,12 @@ export default function ResumePage() {
               {PORTFOLIO.education.period}
             </span>
           </div>
+          <p className="text-sm text-muted">
+            <span className="font-medium text-fg">
+              {PORTFOLIO.leadership.title}:
+            </span>{" "}
+            {PORTFOLIO.leadership.detail}
+          </p>
         </section>
       </div>
     </div>

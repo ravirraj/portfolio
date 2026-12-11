@@ -1,0 +1,32 @@
+---
+title: "EchoID"
+tagline: "Audio fingerprinting engine that identifies songs from short audio clips or microphone recordings."
+year: "2026"
+role: "Creator"
+category: "Systems"
+featured: true
+order: 1
+stack:
+  - "Go"
+  - "FFmpeg"
+  - "Signal Processing"
+metrics:
+  - label: "Query Latency"
+    value: "0.12 ms"
+  - label: "Test Index"
+    value: "50 songs"
+  - label: "Fingerprints"
+    value: "10,000"
+image: "/images/projects/pulse-telemetry.svg"
+repoUrl: "https://github.com/ravirraj"
+---
+
+## Problem
+
+Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.
+
+## Technical Approach
+
+- **Spectral Peak Extraction**: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows.
+- **Hash-Indexed Landmark Matching**: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup.
+- **Benchmarked Query Speed**: Measured fingerprint matching at **0.12 ms per query** across a test index of 50 songs (10,000 fingerprints).

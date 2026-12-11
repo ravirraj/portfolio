@@ -6,9 +6,8 @@ import { ProjectCard } from "./ProjectCard";
 
 const CATEGORIES: ("All" | ProjectCategory)[] = [
   "All",
-  "Full-Stack",
-  "Design Engineering",
   "Systems",
+  "Full-Stack",
 ];
 
 export function ProjectsFilterGrid({
@@ -26,7 +25,7 @@ export function ProjectsFilterGrid({
   return (
     <div className="space-y-10">
       <div
-        role="tablist"
+        role="group"
         aria-label="Filter projects by category"
         className="flex flex-wrap gap-2"
       >
@@ -36,10 +35,9 @@ export function ProjectsFilterGrid({
             <button
               key={category}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               onClick={() => setActive(category)}
-              className={`pressable rounded-[9px] border px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`pressable min-h-11 min-w-11 rounded-[9px] border px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-9 sm:min-w-0 ${
                 isSelected
                   ? "border-line-strong bg-fg text-bg"
                   : "border-line bg-tint text-muted hover:border-line-strong hover:text-fg"
@@ -58,7 +56,7 @@ export function ProjectsFilterGrid({
       ) : (
         <div
           key={active}
-          className="filter-grid-enter grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2"
+          className="filter-grid-enter grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 [&>*:last-child:nth-child(odd)]:sm:col-span-2"
         >
           {filtered.map((project) => (
             <ProjectCard key={project.slug} project={project} />

@@ -6,7 +6,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group flex flex-col justify-between rounded-xl p-2 -m-2 transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-tint/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="group -m-2 flex flex-col justify-between rounded-xl p-2 transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-tint/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
     >
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-3">
@@ -15,7 +15,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
               {project.title}
             </h3>
             <ArrowUpRight
-              className="h-3.5 w-3.5 -translate-x-1 translate-y-0.5 text-subtle opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+              className="h-3.5 w-3.5 text-subtle opacity-50 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </div>

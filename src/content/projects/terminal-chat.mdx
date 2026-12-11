@@ -1,0 +1,33 @@
+---
+title: "Terminal Chat"
+tagline: "Concurrent TCP chat server with private messages, group rooms, offline delivery, and end-to-end encryption."
+year: "2025"
+role: "Systems Engineer"
+category: "Systems"
+featured: true
+order: 3
+stack:
+  - "Go"
+  - "TCP"
+  - "SQLite"
+  - "RSA / AES-GCM"
+metrics:
+  - label: "Key Exchange"
+    value: "RSA-2048"
+  - label: "Cipher"
+    value: "AES-256-GCM"
+  - label: "Storage"
+    value: "SQLite"
+image: "/images/projects/relay-sync.svg"
+repoUrl: "https://github.com/ravirraj"
+---
+
+## Problem
+
+Raw TCP streams do not preserve message boundaries, and concurrent terminal clients need reliable framing, offline message persistence, and strong transport encryption.
+
+## Technical Approach
+
+- **Length-Prefixed TCP Framing**: Designed a binary length-prefixed protocol so concurrent goroutines parse message boundaries deterministically.
+- **Hybrid Encryption**: Implemented RSA-2048 key exchange paired with AES-256-GCM authenticated message encryption.
+- **Offline Delivery**: Persisted private messages and group room history in SQLite so offline recipients receive queued messages on reconnect.

@@ -65,11 +65,8 @@
 html {
   color-scheme: light dark;
   font-feature-settings: "ss01", "cv11";
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 body {
@@ -290,5 +287,13 @@ body {
 
   .no-print {
     display: none !important;
+  }
+
+  .reveal,
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
   }
 }

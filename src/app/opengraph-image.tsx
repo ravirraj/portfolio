@@ -64,7 +64,7 @@ export default function OpenGraphImage() {
               maxWidth: "960px",
             }}
           >
-            {PORTFOLIO.headline}
+            {`${PORTFOLIO.headlineLead} ${PORTFOLIO.headlineRest}`}
           </div>
           <div style={{ fontSize: "26px", color: "#10b981" }}>
             {PORTFOLIO.role}

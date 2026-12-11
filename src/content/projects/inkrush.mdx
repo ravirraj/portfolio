@@ -1,0 +1,33 @@
+---
+title: "InkRush"
+tagline: "Real-time multiplayer drawing game with synchronized canvases, rooms, scoring, and timed turns."
+year: "2026"
+role: "Full-Stack Engineer"
+category: "Full-Stack"
+featured: true
+order: 2
+stack:
+  - "Go"
+  - "Gin"
+  - "React"
+  - "WebSockets"
+metrics:
+  - label: "Transport"
+    value: "WebSockets"
+  - label: "Concurrency"
+    value: "Mutex-safe"
+  - label: "Reconnect"
+    value: "Session IDs"
+image: "/images/projects/kinetix-ui.svg"
+repoUrl: "https://github.com/ravirraj"
+---
+
+## Problem
+
+Browser-based multiplayer drawing games break easily when players disconnect mid-round or flood WebSocket connections with rapid stroke events.
+
+## Technical Approach
+
+- **Synchronized Game Rooms**: Built room lifecycle, turn timers, word selection, and live scoring in Go + Gin with a responsive React canvas client.
+- **Session-Based Reconnection**: Used persistent session IDs to restore game progress, scores, and active canvas strokes when players reconnect.
+- **Concurrency & Flood Protection**: Guarded shared room state with mutexes and enforced per-client WebSocket rate limits.

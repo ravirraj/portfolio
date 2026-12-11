@@ -15,24 +15,23 @@ export default function HomePage() {
 
   return (
     <>
-      <ScrollProgressRail />
-
       <div className="mx-auto max-w-[760px] px-5 sm:px-8">
         <CommandDeckHero />
 
-        {/* Experience */}
+        {/* Open Source Contributions */}
         <Reveal>
           <section id="work" className="scroll-mt-16 py-12 sm:py-16">
-            <p className="eyebrow mb-2">Experience</p>
+            <p className="eyebrow mb-2">Open Source</p>
             <h2 className="mb-10 text-[22px] font-medium tracking-[-0.02em] text-fg sm:text-[24px]">
-              Where I&apos;ve worked
+              Contributions &amp; merged PRs
             </h2>
 
             <ol className="space-y-12">
-              {PORTFOLIO.experience.map((item) => (
+              {PORTFOLIO.contributions.map((item, index) => (
                 <ExperienceRow
                   key={`${item.company}-${item.period}`}
                   item={item}
+                  defaultExpanded={index === 0}
                 />
               ))}
             </ol>
@@ -51,7 +50,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/projects"
-                className="link inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-fg"
+                className="link inline-flex min-h-11 items-center gap-1 rounded-sm text-xs font-medium text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-0"
               >
                 All projects
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -70,33 +69,25 @@ export default function HomePage() {
               What I work with
             </h2>
 
-            <div className="max-w-[640px] space-y-4 text-[15px] leading-[1.75] text-muted">
-              <p>
-                On the frontend I reach for{" "}
-                <span className="font-medium text-fg">TypeScript</span>,{" "}
-                <span className="font-medium text-fg">React</span>, and{" "}
-                <span className="font-medium text-fg">Next.js</span> paired with{" "}
-                <span className="font-medium text-fg">Tailwind CSS</span>
-                —focusing on compositor-only transitions, predictable focus
-                management, and zero layout shift.
-              </p>
-              <p>
-                On the backend and data layer I build with{" "}
-                <span className="font-medium text-fg">Node.js</span>,{" "}
-                <span className="font-medium text-fg">PostgreSQL</span>,{" "}
-                <span className="font-medium text-fg">Redis</span>, and{" "}
-                <span className="font-medium text-fg">ClickHouse</span> for
-                low-latency analytical queries and real-time{" "}
-                <span className="font-medium text-fg">WebSocket</span> streams.
-              </p>
-              <p>
-                For infrastructure and observability I deploy across{" "}
-                <span className="font-medium text-fg">Vercel</span>,{" "}
-                <span className="font-medium text-fg">Cloudflare Workers</span>,
-                and <span className="font-medium text-fg">Docker</span>,
-                instrumented with{" "}
-                <span className="font-medium text-fg">OpenTelemetry</span>.
-              </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {PORTFOLIO.stack.map((group) => (
+                <div
+                  key={group.label}
+                  className="rounded-xl border border-line bg-card p-4 shadow-[var(--shadow)]"
+                >
+                  <h3 className="eyebrow mb-3">{group.label}</h3>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {group.items.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-md border border-line bg-tint px-2.5 py-1 font-mono text-xs text-muted"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </section>
         </Reveal>
@@ -105,26 +96,26 @@ export default function HomePage() {
         <Reveal delayMs={40}>
           <GitHubActivity
             username={PORTFOLIO.githubUsername}
-            profileUrl={
-              PORTFOLIO.socials.find((s) => s.label === "GitHub")?.href ??
-              `https://github.com/${PORTFOLIO.githubUsername}`
-            }
+            profileUrl={`https://github.com/${PORTFOLIO.githubUsername}`}
           />
         </Reveal>
 
-        {/* Education */}
+        {/* Education & Leadership */}
         <Reveal delayMs={40}>
-          <section id="education" className="scroll-mt-16 py-12 sm:py-16">
-            <p className="eyebrow mb-6">Education</p>
+          <section
+            id="education"
+            className="scroll-mt-16 space-y-6 py-12 sm:py-16"
+          >
+            <p className="eyebrow">Education &amp; Leadership</p>
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div
-                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-tint font-mono text-xs font-semibold text-fg"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-tint font-mono text-[11px] font-semibold text-fg"
                   aria-hidden="true"
                 >
                   {PORTFOLIO.education.monogram}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-[15.5px] font-medium tracking-[-0.01em] text-fg">
                     {PORTFOLIO.education.school}
                   </h3>
@@ -142,6 +133,16 @@ export default function HomePage() {
                 {PORTFOLIO.education.period}
               </span>
             </div>
+
+            <div className="rounded-xl border border-line bg-card p-4 text-sm">
+              <span className="font-medium text-fg">
+                {PORTFOLIO.leadership.title}
+              </span>
+              <span className="text-muted">
+                {" "}
+                — {PORTFOLIO.leadership.detail}
+              </span>
+            </div>
           </section>
         </Reveal>
 
@@ -150,6 +151,8 @@ export default function HomePage() {
           <ContactSection />
         </Reveal>
       </div>
+
+      <ScrollProgressRail />
     </>
   );
 }

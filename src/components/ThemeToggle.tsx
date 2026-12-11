@@ -39,7 +39,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="pressable relative inline-flex size-9 items-center justify-center rounded-[9px] border border-line bg-tint text-subtle hover:-translate-y-0.5 hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="pressable relative inline-flex size-11 items-center justify-center rounded-[9px] border border-line bg-tint text-subtle hover:-translate-y-0.5 hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-9"
     >
       <Sun
         className={`h-4 w-4 transition-[opacity,transform,filter] duration-200 ease-out ${
