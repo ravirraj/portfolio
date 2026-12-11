@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PORTFOLIO } from "@/data/portfolio";
 import { useCopyEmail } from "@/hooks/useCopyEmail";
 import { CopyIconSwap } from "./CopyIconSwap";
+import { ThorfinnMascot } from "./ThorfinnMascot";
 
 export function CommandDeckHero() {
   const { copied, copyEmail } = useCopyEmail();
@@ -13,10 +14,8 @@ export function CommandDeckHero() {
     <section id="top" className="pb-14 pt-20 sm:pb-16 sm:pt-28">
       <div className="space-y-6">
         <div className="reveal reveal-1 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-tint font-mono text-sm font-semibold text-fg">
-              {PORTFOLIO.monogram}
-            </div>
+          <div className="flex items-center gap-2.5">
+            <ThorfinnMascot />
             <div>
               <p className="text-[18px] font-medium tracking-[-0.02em] text-fg">
                 {PORTFOLIO.name}

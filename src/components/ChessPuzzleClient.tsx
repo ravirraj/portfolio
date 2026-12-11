@@ -146,6 +146,7 @@ export default function ChessPuzzleClient() {
     if (nextStep >= puzzle.solution.length || candidate.isCheckmate()) {
       setStepIndex(nextStep);
       setStatus("solved");
+      window.dispatchEvent(new CustomEvent("portfolio:chess-solved"));
       return;
     }
 
