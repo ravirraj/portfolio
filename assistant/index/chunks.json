@@ -1278,8 +1278,8 @@
     "id": "project-inkrush-readme::multiplayer-canvas-sync::0",
     "parentDocumentId": "project-inkrush-readme",
     "sectionHeading": "Multiplayer & Canvas Sync",
-    "content": "## Multiplayer & Canvas Sync\n\nInkRush (`https://github.com/ravirraj/inkRush`) is a real-time multiplayer drawing and guessing game built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
-    "normalizedText": "Multiplayer & Canvas Sync InkRush (https://github.com/ravirraj/inkRush) is a real-time multiplayer drawing and guessing game built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
+    "content": "## Multiplayer & Canvas Sync\n\nInkRush (`https://github.com/ravirraj/inkRush`) is a real-time multiplayer drawing and guessing game inspired by Skribbl.io, built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
+    "normalizedText": "Multiplayer & Canvas Sync InkRush (https://github.com/ravirraj/inkRush) is a real-time multiplayer drawing and guessing game inspired by Skribbl.io, built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
     "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
@@ -1310,8 +1310,8 @@
       "chunkIndex": 33,
       "isUntrustedEvidence": true
     },
-    "contentHash": "088193fee0375e83c4960b53aa52847141376725d589a998295d2cfffce25235",
-    "approxTokens": 87
+    "contentHash": "eded307c287849c5d7ca878b37dee9222fd04f2f2ddc81cbf42a48d800142d92",
+    "approxTokens": 93
   },
   {
     "id": "project-inkrush-readme::game-loop-resilience::0",

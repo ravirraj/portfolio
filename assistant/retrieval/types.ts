@@ -2,6 +2,23 @@ import type { ChunkMetadata, DocumentCategory } from "../ingestion/schema.ts";
 
 export type RetrievalMode = "lexical" | "semantic" | "hybrid";
 
+export type ContextStrategy = "direct_lookup" | "hybrid" | "full_context";
+
+export type TopicRelevance = "high" | "moderate" | "low" | "none";
+
+export type AnswerSufficiency =
+  | "sufficient"
+  | "partial"
+  | "insufficient"
+  | "unverified";
+
+export type EvidenceStrength =
+  | "strong"
+  | "partial"
+  | "ambiguous"
+  | "insufficient"
+  | "out-of-scope";
+
 export interface RetrievalFilters {
   categories?: DocumentCategory[];
   technologies?: string[];
@@ -10,6 +27,8 @@ export interface RetrievalFilters {
 
 export interface RetrievalQueryOptions {
   mode?: RetrievalMode;
+  adaptive?: boolean;
+  strategy?: ContextStrategy | "auto";
   topK?: number;
   lexicalTopK?: number;
   semanticTopK?: number;
@@ -17,6 +36,9 @@ export interface RetrievalQueryOptions {
   lexicalWeight?: number;
   semanticWeight?: number;
   maxContextTokens?: number;
+  maxFullContextCorpusTokens?: number;
+  maxFullContextTokens?: number;
+  maxChunksPerDocument?: number;
   minSemanticScore?: number;
   filters?: RetrievalFilters;
 }
@@ -70,10 +92,15 @@ export interface RetrievalResponse {
   query: string;
   requestedMode: RetrievalMode;
   actualMode: RetrievalMode;
+  strategyUsed: ContextStrategy;
   degraded: boolean;
   degradedReason?: string;
   insufficientEvidence: boolean;
+  evidenceStrength: EvidenceStrength;
+  topicRelevance: TopicRelevance;
+  answerSufficiency: AnswerSufficiency;
   results: RetrievedChunkResult[];
+  candidateChunkIds: string[];
   contextText: string;
   totalContextTokens: number;
   timings: RetrievalTimings;

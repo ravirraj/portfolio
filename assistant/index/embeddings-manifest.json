@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "indexFormatVersion": "1.0.0",
-  "chunkIndexHash": "7951afdeebe94d5c1184593f83b0ce4ee7f36131e8a8e4f6c68a5b905b8bd223",
+  "chunkIndexHash": "0d443d1e5caa9d5266ec12208030138fba3ffe5a127fff6e9c3724501691668c",
   "embeddingConfig": {
     "providerName": "transformers-js",
     "modelId": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-    "revision": "main",
+    "revision": "2c4055b12046f11709e9df2c122e59ffbdc2f900",
     "dimensions": 384,
     "pooling": "mean",
     "normalize": true,
@@ -92,7 +92,7 @@
     "project-anatomy::setup-deployment-modes::0": "5ea71aadbac5fc4aafe0a9de0007b762809810e0a2c3e3c13094b471be03ddaa",
     "project-echoid-readme::fingerprinting-pipeline::0": "1589bbf1d25b82719b573e8aa2b124dd1e073062d07f932b4a3fe2eec80477b2",
     "project-echoid-readme::cli-commands-configuration::0": "003bc85f657118e95eda324f9732d533553f7e6fad1e4f38fb1cd9ed1e4dc844",
-    "project-inkrush-readme::multiplayer-canvas-sync::0": "088193fee0375e83c4960b53aa52847141376725d589a998295d2cfffce25235",
+    "project-inkrush-readme::multiplayer-canvas-sync::0": "eded307c287849c5d7ca878b37dee9222fd04f2f2ddc81cbf42a48d800142d92",
     "project-inkrush-readme::game-loop-resilience::0": "4ce5a8d49ad7f44c9b6b640464f70d4dd2c234fffac17a163fd52e221019055a",
     "project-shat-readme::protocol-security-architecture::0": "127f68a73183e2ea812a01a9d628574f386fcbaf4ee7b082b5815e74bfbd97d6",
     "project-shat-readme::features-auth-testing::0": "5767c59b450fda04c8b6e6587f10e02aa4327981c9ab6c0a22174726ed7cbdc2",
@@ -100,5 +100,5 @@
     "portfolio-engineering-decisions::interactive-daily-chess-puzzle::0": "4907b3807bab3a5f1ce56c005c8266b6ae73615f736c5a111e74546b28d5eac2",
     "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728"
   },
-  "generatedAt": "2026-12-11T08:34:54.166Z"
+  "generatedAt": "2026-12-11T08:47:55.888Z"
 }

@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { DEFAULT_EMBEDDING_CONFIG } from "./config.ts";
 import type { EmbeddingConfig, EmbeddingProvider } from "./interface.ts";
 import { assertValidVector } from "./similarity.ts";
@@ -29,7 +31,10 @@ export class TransformersEmbeddingProvider implements EmbeddingProvider {
 
     const t0 = performance.now();
     this.extractorPromise = (async () => {
-      const { pipeline } = await import("@huggingface/transformers");
+      const { env, pipeline } = await import("@huggingface/transformers");
+      // Keep cache path short (avoids Windows MAX_PATH 260-char limit in onnxruntime-node)
+      // and outside node_modules/.
+      env.cacheDir = path.join(os.homedir(), ".cache", "hf-transformers");
       const ext = await pipeline("feature-extraction", this.config.modelId, {
         dtype: this.config.dtype,
         revision: this.config.revision,

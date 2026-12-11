@@ -1,0 +1,36 @@
+{
+  "corpusHash": "4e66e6ceafdf4bd58afecc46b36ec7837c155531eb37754440c35a7363a6a89c",
+  "model": {
+    "providerName": "transformers-js",
+    "modelId": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "main",
+    "dimensions": 384,
+    "pooling": "mean",
+    "normalize": true,
+    "dtype": "q8",
+    "queryPrefix": "",
+    "documentPrefix": ""
+  },
+  "datasetCount": 40,
+  "heldOutCount": 20,
+  "modes": {
+    "lexical": {
+      "recallAt3": 0.765,
+      "recallAt5": 0.882,
+      "mrr": 0.657,
+      "sourceCoverage": 0.941
+    },
+    "semantic": {
+      "recallAt3": 0.824,
+      "recallAt5": 0.882,
+      "mrr": 0.623,
+      "sourceCoverage": 0.941
+    },
+    "hybrid": {
+      "recallAt3": 0.824,
+      "recallAt5": 0.824,
+      "mrr": 0.608,
+      "sourceCoverage": 0.941
+    }
+  }
+}

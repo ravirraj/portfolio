@@ -13,15 +13,15 @@
     "project-terminal-chat": "38f9ae0084e6df469d00026c5711795ac04ff165adc228f946cab27ccb6a6372",
     "project-anatomy": "4cbc1428f66759f28aed439c6b1dc539d260a87e9b3710fdf6ddc5de768588f1",
     "project-echoid-readme": "d703017bede10b8046daccb6cc284d60fd3f9c3fb6567ef11ba07119c4adaa42",
-    "project-inkrush-readme": "71e9bba4d307e6ec45db0733aa1f22a038dea13acf62b162797c961604f29552",
+    "project-inkrush-readme": "4438ceb60aec578f7415a003f45180238d7a93c842798a42a0096a7324211693",
     "project-shat-readme": "8c384c425c26e900fa5d3ab493af5c60ad282fe00a147094894b190951e3f19c",
     "portfolio-engineering-decisions": "d17d9ed7b1fde57d9cb7111c45ca5804b9d6ce4228be5d5dffde775198a0fe62"
   },
   "documentCount": 13,
   "chunkCount": 40,
-  "approxTokenCount": 2808,
+  "approxTokenCount": 2814,
   "buildMetadata": {
-    "generatedAt": "2026-12-11T08:34:53.984Z",
+    "generatedAt": "2026-12-11T08:47:55.668Z",
     "nodeVersion": "v24.21.0",
     "targetChunkTokens": {
       "min": 150,

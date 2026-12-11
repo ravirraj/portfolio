@@ -95,6 +95,7 @@ test("Unit: context selection deduplicates near-identical text and enforces toke
     mode: "hybrid",
     finalRank: i + 1,
     lexicalScore: 5 - i,
+    semanticScore: 0.45,
   }));
 
   const selected = selectContext(candidates, map, { maxContextTokens: 220 });

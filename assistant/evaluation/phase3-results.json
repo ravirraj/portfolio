@@ -1,0 +1,556 @@
+{
+  "generatedAt": "2026-12-11T09:15:25.411Z",
+  "benchmark": {
+    "cold": {
+      "lexicalMs": 0,
+      "embeddingInitMs": 2225,
+      "queryEmbeddingMs": 8,
+      "similarityMs": 1,
+      "fusionMs": 0,
+      "contextSelectionMs": 1,
+      "totalMs": 2240
+    },
+    "warmP50Ms": {
+      "total": 5,
+      "embed": 4,
+      "lexical": 0,
+      "similarity": 0
+    },
+    "warmP95Ms": {
+      "total": 20,
+      "embed": 19,
+      "lexical": 9,
+      "similarity": 0
+    },
+    "memoryMB": {
+      "rss": 515.2,
+      "heapUsed": 189
+    }
+  },
+  "devComparison": {
+    "lexical": {
+      "candidateRecallAt5": 0.971,
+      "recallAt1": 0.676,
+      "recallAt3": 0.882,
+      "recallAt5": 0.941,
+      "allExpectedDocsRecall": 0.824,
+      "mrr": 0.779,
+      "ndcgAt5": 0.723,
+      "sourceCoverage": 0.971,
+      "multiDocCoverage": 1,
+      "finalContextRecall": 0.941,
+      "unanswerableRejectionRate": 0,
+      "falseAcceptanceRate": 1,
+      "falseRejectionRate": 0
+    },
+    "semantic": {
+      "candidateRecallAt5": 0.853,
+      "recallAt1": 0.471,
+      "recallAt3": 0.765,
+      "recallAt5": 0.853,
+      "allExpectedDocsRecall": 0.794,
+      "mrr": 0.602,
+      "ndcgAt5": 0.588,
+      "sourceCoverage": 0.941,
+      "multiDocCoverage": 1,
+      "finalContextRecall": 0.853,
+      "unanswerableRejectionRate": 0.167,
+      "falseAcceptanceRate": 0.833,
+      "falseRejectionRate": 0
+    },
+    "equalRrfK60": {
+      "candidateRecallAt5": 0.912,
+      "recallAt1": 0.618,
+      "recallAt3": 0.882,
+      "recallAt5": 0.941,
+      "allExpectedDocsRecall": 0.794,
+      "mrr": 0.738,
+      "ndcgAt5": 0.675,
+      "sourceCoverage": 0.971,
+      "multiDocCoverage": 1,
+      "finalContextRecall": 0.941,
+      "unanswerableRejectionRate": 0,
+      "falseAcceptanceRate": 1,
+      "falseRejectionRate": 0
+    },
+    "weightedRrfK40": {
+      "candidateRecallAt5": 0.912,
+      "recallAt1": 0.647,
+      "recallAt3": 0.882,
+      "recallAt5": 0.941,
+      "allExpectedDocsRecall": 0.794,
+      "mrr": 0.752,
+      "ndcgAt5": 0.681,
+      "sourceCoverage": 0.971,
+      "multiDocCoverage": 1,
+      "finalContextRecall": 0.941,
+      "unanswerableRejectionRate": 0,
+      "falseAcceptanceRate": 1,
+      "falseRejectionRate": 0
+    },
+    "adaptiveHybrid": {
+      "candidateRecallAt5": 0.941,
+      "recallAt1": 0.676,
+      "recallAt3": 0.853,
+      "recallAt5": 0.941,
+      "allExpectedDocsRecall": 0.794,
+      "mrr": 0.766,
+      "ndcgAt5": 0.688,
+      "sourceCoverage": 0.971,
+      "multiDocCoverage": 1,
+      "finalContextRecall": 0.941,
+      "unanswerableRejectionRate": 0,
+      "falseAcceptanceRate": 1,
+      "falseRejectionRate": 0
+    }
+  },
+  "finalEvaluation": {
+    "lexical": {
+      "counts": {
+        "total": 65,
+        "answerable": 50,
+        "multiDoc": 17,
+        "unanswerable": 15
+      },
+      "metrics": {
+        "candidateRecallAt5": 0.8,
+        "recallAt1": 0.5,
+        "recallAt3": 0.72,
+        "recallAt5": 0.9,
+        "allExpectedDocsRecall": 0.84,
+        "mrr": 0.62,
+        "ndcgAt5": 0.601,
+        "sourceCoverage": 0.92,
+        "multiDocCoverage": 0.882,
+        "finalContextRecall": 0.9,
+        "unanswerableRejectionRate": 0,
+        "falseAcceptanceRate": 1,
+        "falseRejectionRate": 0.06
+      },
+      "strategyCounts": {
+        "hybrid": 36,
+        "direct_lookup": 2,
+        "full_context": 12
+      },
+      "byCategory": {
+        "exact-factual": {
+          "count": 5,
+          "recallAt5": 1,
+          "mrr": 1
+        },
+        "technical-identifiers": {
+          "count": 6,
+          "recallAt5": 1,
+          "mrr": 0.806
+        },
+        "project-aliases": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.813
+        },
+        "informal-english": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.11
+        },
+        "natural-paraphrase": {
+          "count": 5,
+          "recallAt5": 0.6,
+          "mrr": 0.4
+        },
+        "hinglish": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.76
+        },
+        "typos": {
+          "count": 3,
+          "recallAt5": 0.667,
+          "mrr": 0.667
+        },
+        "auth-security": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.667
+        },
+        "backend-engineering": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.46
+        },
+        "networking-concurrency": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.444
+        },
+        "cross-project": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.51
+        },
+        "multi-intent": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.733
+        },
+        "ambiguous": {
+          "count": 4,
+          "recallAt5": 0.5,
+          "mrr": 0.5
+        }
+      },
+      "failures": [
+        {
+          "id": "f21",
+          "category": "natural-paraphrase",
+          "question": "Does he understand databases beyond basic CRUD?",
+          "got": [
+            "skills-technical-stack::databases-tools::0"
+          ]
+        },
+        {
+          "id": "f22",
+          "category": "natural-paraphrase",
+          "question": "How does his audio engine match recordings even when background noise is present?",
+          "got": [
+            "project-echoid::echoid-2026-systems::0",
+            "project-echoid-readme::cli-commands-configuration::0",
+            "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0"
+          ]
+        },
+        {
+          "id": "f30",
+          "category": "typos",
+          "question": "What did he fix in Oxynot realtme sesion revaldiation?",
+          "got": []
+        },
+        {
+          "id": "f48",
+          "category": "ambiguous",
+          "question": "What database work has he done?",
+          "got": []
+        },
+        {
+          "id": "f49",
+          "category": "ambiguous",
+          "question": "What did he build in 2026?",
+          "got": []
+        }
+      ]
+    },
+    "semantic": {
+      "counts": {
+        "total": 65,
+        "answerable": 50,
+        "multiDoc": 17,
+        "unanswerable": 15
+      },
+      "metrics": {
+        "candidateRecallAt5": 0.88,
+        "recallAt1": 0.5,
+        "recallAt3": 0.66,
+        "recallAt5": 0.9,
+        "allExpectedDocsRecall": 0.82,
+        "mrr": 0.601,
+        "ndcgAt5": 0.535,
+        "sourceCoverage": 0.96,
+        "multiDocCoverage": 0.824,
+        "finalContextRecall": 0.9,
+        "unanswerableRejectionRate": 0.133,
+        "falseAcceptanceRate": 0.867,
+        "falseRejectionRate": 0.04
+      },
+      "strategyCounts": {
+        "hybrid": 32,
+        "full_context": 18
+      },
+      "byCategory": {
+        "exact-factual": {
+          "count": 5,
+          "recallAt5": 1,
+          "mrr": 0.9
+        },
+        "technical-identifiers": {
+          "count": 6,
+          "recallAt5": 0.833,
+          "mrr": 0.833
+        },
+        "project-aliases": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 1
+        },
+        "informal-english": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.403
+        },
+        "natural-paraphrase": {
+          "count": 5,
+          "recallAt5": 1,
+          "mrr": 0.212
+        },
+        "hinglish": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.385
+        },
+        "typos": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 1
+        },
+        "auth-security": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.583
+        },
+        "backend-engineering": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.461
+        },
+        "networking-concurrency": {
+          "count": 3,
+          "recallAt5": 0.667,
+          "mrr": 0.278
+        },
+        "cross-project": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.681
+        },
+        "multi-intent": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.778
+        },
+        "ambiguous": {
+          "count": 4,
+          "recallAt5": 0.25,
+          "mrr": 0.25
+        }
+      },
+      "failures": [
+        {
+          "id": "f07",
+          "category": "technical-identifiers",
+          "question": "What tuple format does EchoID use to pair spectral peaks?",
+          "got": [
+            "project-echoid::technical-approach::0",
+            "project-echoid-readme::cli-commands-configuration::0",
+            "project-echoid::problem::0",
+            "project-echoid::echoid-2026-systems::0"
+          ]
+        },
+        {
+          "id": "f39",
+          "category": "networking-concurrency",
+          "question": "How does InkRush prevent race conditions and WebSocket spam?",
+          "got": [
+            "project-inkrush::key-metrics::0",
+            "project-inkrush::problem::0",
+            "project-shat-readme::features-auth-testing::0"
+          ]
+        },
+        {
+          "id": "f47",
+          "category": "ambiguous",
+          "question": "Tell me about his real-time project.",
+          "got": []
+        },
+        {
+          "id": "f48",
+          "category": "ambiguous",
+          "question": "What database work has he done?",
+          "got": [
+            "skills-technical-stack::databases-tools::0",
+            "project-terminal-chat::key-metrics::0"
+          ]
+        },
+        {
+          "id": "f49",
+          "category": "ambiguous",
+          "question": "What did he build in 2026?",
+          "got": []
+        }
+      ]
+    },
+    "adaptiveHybrid": {
+      "counts": {
+        "total": 65,
+        "answerable": 50,
+        "multiDoc": 17,
+        "unanswerable": 15
+      },
+      "metrics": {
+        "candidateRecallAt5": 0.88,
+        "recallAt1": 0.52,
+        "recallAt3": 0.72,
+        "recallAt5": 0.84,
+        "allExpectedDocsRecall": 0.82,
+        "mrr": 0.629,
+        "ndcgAt5": 0.568,
+        "sourceCoverage": 0.96,
+        "multiDocCoverage": 0.941,
+        "finalContextRecall": 0.84,
+        "unanswerableRejectionRate": 0.067,
+        "falseAcceptanceRate": 0.933,
+        "falseRejectionRate": 0.02
+      },
+      "strategyCounts": {
+        "hybrid": 36,
+        "direct_lookup": 2,
+        "full_context": 12
+      },
+      "byCategory": {
+        "exact-factual": {
+          "count": 5,
+          "recallAt5": 1,
+          "mrr": 1
+        },
+        "technical-identifiers": {
+          "count": 6,
+          "recallAt5": 0.833,
+          "mrr": 0.75
+        },
+        "project-aliases": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.875
+        },
+        "informal-english": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.223
+        },
+        "natural-paraphrase": {
+          "count": 5,
+          "recallAt5": 0.6,
+          "mrr": 0.267
+        },
+        "hinglish": {
+          "count": 4,
+          "recallAt5": 1,
+          "mrr": 0.667
+        },
+        "typos": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 1
+        },
+        "auth-security": {
+          "count": 3,
+          "recallAt5": 0.667,
+          "mrr": 0.5
+        },
+        "backend-engineering": {
+          "count": 3,
+          "recallAt5": 0.667,
+          "mrr": 0.348
+        },
+        "networking-concurrency": {
+          "count": 3,
+          "recallAt5": 0.667,
+          "mrr": 0.5
+        },
+        "cross-project": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.733
+        },
+        "multi-intent": {
+          "count": 3,
+          "recallAt5": 1,
+          "mrr": 0.778
+        },
+        "ambiguous": {
+          "count": 4,
+          "recallAt5": 0.5,
+          "mrr": 0.5
+        }
+      },
+      "failures": [
+        {
+          "id": "f07",
+          "category": "technical-identifiers",
+          "question": "What tuple format does EchoID use to pair spectral peaks?",
+          "got": [
+            "project-echoid::technical-approach::0",
+            "project-echoid::problem::0",
+            "project-shat-readme::protocol-security-architecture::0",
+            "project-shat-readme::features-auth-testing::0"
+          ]
+        },
+        {
+          "id": "f21",
+          "category": "natural-paraphrase",
+          "question": "Does he understand databases beyond basic CRUD?",
+          "got": [
+            "skills-technical-stack::databases-tools::0",
+            "project-terminal-chat::key-metrics::0",
+            "project-shat-readme::features-auth-testing::0"
+          ]
+        },
+        {
+          "id": "f22",
+          "category": "natural-paraphrase",
+          "question": "How does his audio engine match recordings even when background noise is present?",
+          "got": [
+            "project-echoid::echoid-2026-systems::0",
+            "project-echoid-readme::cli-commands-configuration::0",
+            "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0"
+          ]
+        },
+        {
+          "id": "f34",
+          "category": "auth-security",
+          "question": "Why can't the Terminal Chat server read user messages?",
+          "got": [
+            "project-terminal-chat::terminal-chat-2025-systems::0",
+            "project-terminal-chat::problem::0",
+            "project-echoid-readme::fingerprinting-pipeline::0",
+            "project-anatomy::problem-solved::0"
+          ]
+        },
+        {
+          "id": "f37",
+          "category": "backend-engineering",
+          "question": "How does EchoID store and index song fingerprints?",
+          "got": [
+            "project-echoid::problem::0",
+            "project-echoid::key-metrics::0",
+            "project-inkrush::key-metrics::0"
+          ]
+        },
+        {
+          "id": "f39",
+          "category": "networking-concurrency",
+          "question": "How does InkRush prevent race conditions and WebSocket spam?",
+          "got": [
+            "project-inkrush::problem::0",
+            "project-inkrush-readme::multiplayer-canvas-sync::0",
+            "project-shat-readme::features-auth-testing::0",
+            "profile-raviraj-patil::summary::0",
+            "contribution-oxynote::pr-605-real-time-session-revalidation::0"
+          ]
+        },
+        {
+          "id": "f48",
+          "category": "ambiguous",
+          "question": "What database work has he done?",
+          "got": [
+            "skills-technical-stack::databases-tools::0",
+            "project-terminal-chat::key-metrics::0"
+          ]
+        },
+        {
+          "id": "f49",
+          "category": "ambiguous",
+          "question": "What did he build in 2026?",
+          "got": []
+        }
+      ]
+    }
+  }
+}

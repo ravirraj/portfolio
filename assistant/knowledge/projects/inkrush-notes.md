@@ -17,7 +17,7 @@ lastUpdated: "2026-12-11"
 
 ## Multiplayer & Canvas Sync
 
-InkRush (`https://github.com/ravirraj/inkRush`) is a real-time multiplayer drawing and guessing game built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.
+InkRush (`https://github.com/ravirraj/inkRush`) is a real-time multiplayer drawing and guessing game inspired by Skribbl.io, built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.
 
 ## Game Loop & Resilience
 

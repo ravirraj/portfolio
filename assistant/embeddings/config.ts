@@ -10,7 +10,7 @@ import type { EmbeddingConfig } from "./interface.ts";
 export const DEFAULT_EMBEDDING_CONFIG: EmbeddingConfig = {
   providerName: "transformers-js",
   modelId: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-  revision: "main",
+  revision: "2c4055b12046f11709e9df2c122e59ffbdc2f900",
   dimensions: 384,
   pooling: "mean",
   normalize: true,
@@ -18,6 +18,27 @@ export const DEFAULT_EMBEDDING_CONFIG: EmbeddingConfig = {
   queryPrefix: "",
   documentPrefix: "",
 };
+
+/**
+ * Production-compatible hosted free-tier embedding configuration (Google Gemini API).
+ * Free tier: 100 RPM, 30,000 TPM, 1,000 RPD; max 2,048 tokens/request.
+ * Requires GEMINI_API_KEY; zero ONNX runtime dependencies.
+ */
+export const GEMINI_EMBEDDING_CONFIG: EmbeddingConfig = {
+  providerName: "google-gemini",
+  modelId: "gemini-embedding-001",
+  revision: "v1beta",
+  dimensions: 768,
+  pooling: "none",
+  normalize: true,
+  dtype: "fp32",
+  queryPrefix: "",
+  documentPrefix: "",
+};
+
+export function modelArtifactSlug(modelId: string): string {
+  return modelId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
 
 export function embeddingConfigKey(cfg: EmbeddingConfig): string {
   return JSON.stringify({

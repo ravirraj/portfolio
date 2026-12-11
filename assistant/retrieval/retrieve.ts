@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  createEmbeddingProvider,
+  resolveEmbeddingArtifactPaths,
+} from "../embeddings/factory.ts";
 import type { EmbeddingProvider } from "../embeddings/interface.ts";
-import { TransformersEmbeddingProvider } from "../embeddings/provider.ts";
 import { validateKnowledgeChunk, type KnowledgeChunk } from "../ingestion/schema.ts";
 import { BM25Index } from "./bm25.ts";
 import { selectContext } from "./context.ts";
@@ -62,7 +65,7 @@ export class HybridRetriever {
   private readonly chunkMap: Map<string, KnowledgeChunk>;
   private readonly bm25: BM25Index;
   private readonly indexDir: string;
-  private readonly provider: EmbeddingProvider;
+  private provider: EmbeddingProvider | null;
   private semanticIndex: SemanticIndex | null = null;
   private semanticLoadError: string | null = null;
 
@@ -84,20 +87,27 @@ export class HybridRetriever {
     this.chunks = parsed;
     this.chunkMap = new Map(parsed.map((c) => [c.id, c]));
     this.bm25 = new BM25Index(parsed);
-    this.provider = config.provider ?? new TransformersEmbeddingProvider();
+    this.provider = config.provider ?? null;
   }
 
-  private getSemanticIndex(): SemanticIndex {
+  private async getSemanticIndex(): Promise<SemanticIndex> {
     if (this.semanticIndex) return this.semanticIndex;
     if (this.semanticLoadError) {
       throw new Error(this.semanticLoadError);
     }
     try {
+      const provider =
+        this.provider ?? (await createEmbeddingProvider());
+      this.provider = provider;
+      const { binPath, manifestPath } = resolveEmbeddingArtifactPaths(
+        this.indexDir,
+        provider.config,
+      );
       this.semanticIndex = SemanticIndex.fromFiles(
         this.chunks,
-        path.join(this.indexDir, "embeddings.bin"),
-        path.join(this.indexDir, "embeddings-manifest.json"),
-        this.provider,
+        binPath,
+        manifestPath,
+        provider,
       );
       return this.semanticIndex;
     } catch (err) {
@@ -143,8 +153,8 @@ export class HybridRetriever {
     const tTotal0 = performance.now();
     const requestedMode: RetrievalMode = options.mode ?? "hybrid";
     const topK = options.topK ?? 5;
-    const lexicalTopK = options.lexicalTopK ?? Math.max(topK * 3, 12);
-    const semanticTopK = options.semanticTopK ?? Math.max(topK * 3, 12);
+    const lexicalTopK = options.lexicalTopK ?? Math.max(topK * 4, 16);
+    const semanticTopK = options.semanticTopK ?? Math.max(topK * 4, 16);
     const allowedIds = filterChunkIds(this.chunks, options.filters);
 
     if (!query.trim()) {
@@ -152,9 +162,14 @@ export class HybridRetriever {
         query,
         requestedMode,
         actualMode: requestedMode,
+        strategyUsed: "hybrid",
         degraded: false,
         insufficientEvidence: true,
+        evidenceStrength: "insufficient",
+        topicRelevance: "none",
+        answerSufficiency: "insufficient",
         results: [],
+        candidateChunkIds: [],
         contextText: "",
         totalContextTokens: 0,
         timings: {
@@ -187,7 +202,7 @@ export class HybridRetriever {
 
     if (requestedMode === "semantic" || requestedMode === "hybrid") {
       try {
-        const sem = this.getSemanticIndex();
+        const sem = await this.getSemanticIndex();
         const res = await sem.search(query, semanticTopK, allowedIds);
         semanticCandidates = res.candidates;
         embeddingInitMs = res.initMs;
@@ -224,14 +239,28 @@ export class HybridRetriever {
       );
     } else {
       const tFus0 = performance.now();
+      const useAdaptive = options.adaptive ?? true;
+      const hasExactTechSignal =
+        /#\d{2,5}/.test(query) ||
+        /\b[A-Z]{2,}_[A-Z0-9_]+\b/.test(query) ||
+        /\b(C\+\+|C#|STFT|RSA-2048|AES-256-GCM|EchoID|InkRush|Oxynote|answerLoops|Anatomy|Shat)\b/i.test(
+          query,
+        );
+
+      const rrfK = options.rrfK ?? (useAdaptive && hasExactTechSignal ? 20 : 40);
+      const lexicalWeight =
+        options.lexicalWeight ?? (useAdaptive && hasExactTechSignal ? 1.6 : 1.2);
+      const semanticWeight =
+        options.semanticWeight ?? (useAdaptive && hasExactTechSignal ? 0.8 : 1.0);
+
       const fused = reciprocalRankFusion(
         lexicalCandidates,
         semanticCandidates,
         {
-          k: options.rrfK ?? 60,
-          lexicalWeight: options.lexicalWeight ?? 1,
-          semanticWeight: options.semanticWeight ?? 1,
-          topK: Math.max(topK * 2, 10),
+          k: rrfK,
+          lexicalWeight,
+          semanticWeight,
+          topK: Math.max(topK * 3, 15),
         },
       );
       fusionMs = Math.round(performance.now() - tFus0);
@@ -248,19 +277,36 @@ export class HybridRetriever {
 
     const tCtx0 = performance.now();
     const ctx = selectContext(rawResults, this.chunkMap, {
+      query,
+      strategy: options.strategy,
       maxContextTokens: options.maxContextTokens,
+      maxFullContextCorpusTokens: options.maxFullContextCorpusTokens,
+      maxFullContextTokens: options.maxFullContextTokens,
+      maxChunksPerDocument: options.maxChunksPerDocument,
       minSemanticScore: options.minSemanticScore,
+      allChunks: this.chunks,
+      allowedChunkIds: allowedIds,
     });
     const contextSelectionMs = Math.round(performance.now() - tCtx0);
+
+    const results =
+      ctx.strategyUsed === "full_context"
+        ? ctx.selected
+        : ctx.selected.slice(0, topK);
 
     return {
       query,
       requestedMode,
       actualMode,
+      strategyUsed: ctx.strategyUsed,
       degraded,
       degradedReason,
       insufficientEvidence: ctx.insufficientEvidence,
-      results: ctx.selected.slice(0, topK),
+      evidenceStrength: ctx.evidenceStrength,
+      topicRelevance: ctx.topicRelevance,
+      answerSufficiency: ctx.answerSufficiency,
+      results,
+      candidateChunkIds: rawResults.map((r) => r.chunkId),
       contextText: ctx.contextText,
       totalContextTokens: ctx.totalContextTokens,
       timings: {

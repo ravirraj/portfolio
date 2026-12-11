@@ -10,9 +10,15 @@ import {
   type IndexManifest,
   type KnowledgeChunk,
 } from "../ingestion/schema.ts";
-import { DEFAULT_EMBEDDING_CONFIG, embeddingConfigKey } from "./config.ts";
+import {
+  DEFAULT_EMBEDDING_CONFIG,
+  embeddingConfigKey,
+} from "./config.ts";
+import {
+  createEmbeddingProvider,
+  resolveEmbeddingArtifactPaths,
+} from "./factory.ts";
 import type { EmbeddingProvider, EmbeddingsManifest } from "./interface.ts";
-import { TransformersEmbeddingProvider } from "./provider.ts";
 import { assertValidVector } from "./similarity.ts";
 
 export interface BuildEmbeddingsOptions {
@@ -78,8 +84,6 @@ export async function buildChunkEmbeddings(
     options.indexDir ?? path.join(process.cwd(), "assistant", "index");
   const chunksPath = path.join(indexDir, "chunks.json");
   const manifestPath = path.join(indexDir, "manifest.json");
-  const binPath = path.join(indexDir, "embeddings.bin");
-  const embManifestPath = path.join(indexDir, "embeddings-manifest.json");
 
   if (!fs.existsSync(chunksPath) || !fs.existsSync(manifestPath)) {
     throw new Error(
@@ -99,9 +103,11 @@ export async function buildChunkEmbeddings(
   }
   for (const c of chunks) validateKnowledgeChunk(c);
 
-  const provider = options.provider ?? new TransformersEmbeddingProvider();
+  const provider = options.provider ?? (await createEmbeddingProvider());
   const cfg = provider.config;
   const dims = cfg.dimensions;
+  const { binPath, manifestPath: embManifestPath } =
+    resolveEmbeddingArtifactPaths(indexDir, cfg);
   const chunkIndexHash = sha256(chunksRaw);
 
   const reusableVectors = new Map<string, Float32Array>();

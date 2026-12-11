@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import type { EmbeddingConfig, EmbeddingProvider } from "../embeddings/interface.ts";
+import type { EmbeddingProvider } from "../embeddings/interface.ts";
+import { DEFAULT_EMBEDDING_CONFIG } from "../embeddings/config.ts";
 import type { KnowledgeChunk } from "../ingestion/schema.ts";
 import { BM25Index } from "../retrieval/bm25.ts";
 import { HybridRetriever } from "../retrieval/retrieve.ts";
@@ -64,17 +65,7 @@ test("Unit: empty queries and no-match queries return insufficientEvidence", asy
 
 test("Unit: provider failure degrades gracefully to BM25 with explicit degraded indicator", async () => {
   const failingProvider: EmbeddingProvider = {
-    config: {
-      providerName: "transformers-js",
-      modelId: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-      revision: "main",
-      dimensions: 384,
-      pooling: "mean",
-      normalize: true,
-      dtype: "q8",
-      queryPrefix: "",
-      documentPrefix: "",
-    } satisfies EmbeddingConfig,
+    config: DEFAULT_EMBEDDING_CONFIG,
     async init() {
       throw new Error("Simulated ONNX runtime unavailable");
     },
