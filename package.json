@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "assistant:index": "node assistant/ingestion/build-index.ts",
+    "assistant:test": "node --test assistant/evaluation/ingestion.test.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

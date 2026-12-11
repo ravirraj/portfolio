@@ -1,0 +1,1552 @@
+[
+  {
+    "id": "profile-raviraj-patil::raviraj-patil::0",
+    "parentDocumentId": "profile-raviraj-patil",
+    "sectionHeading": "Raviraj Patil",
+    "content": "## Raviraj Patil\n\nComputer Engineering Undergrad · Full-Stack & Systems based in Pune, Maharashtra.\n\nAvailability: Open to internships & full-time roles.",
+    "normalizedText": "Raviraj Patil Computer Engineering Undergrad · Full-Stack & Systems based in Pune, Maharashtra. Availability: Open to internships & full-time roles.",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "profile",
+    "entities": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "technologies": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Raviraj Patil"
+      ],
+      "chunkIndex": 0,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "a72573c74333e8a1d9607ed37b05cee44c21078e0894bc6d3236c4153187dc5c",
+    "approxTokens": 39
+  },
+  {
+    "id": "profile-raviraj-patil::summary::0",
+    "parentDocumentId": "profile-raviraj-patil",
+    "sectionHeading": "Summary",
+    "content": "## Raviraj Patil > Summary\n\nComputer Engineering student in Pune (Expected 2027) building concurrent Go systems, TypeScript web apps, and contributing to open source.\n\nI'm a Computer Engineering undergraduate at Savitribai Phule Pune University (SGPA 9.4/10 in Sem 6) focused on backend systems in Go and full-stack web products with TypeScript, Next.js, and PostgreSQL.\nI actively contribute to open source (merged PRs #637, #653, #745 on answerLoops) and enjoy building things from first principles—like audio fingerprinting engines, multiplayer WebSocket servers, and encrypted TCP chat.",
+    "normalizedText": "Raviraj Patil > Summary Computer Engineering student in Pune (Expected 2027) building concurrent Go systems, TypeScript web apps, and contributing to open source. I'm a Computer Engineering undergraduate at Savitribai Phule Pune University (SGPA 9.4/10 in Sem 6) focused on backend systems in Go and full-stack web products with TypeScript, Next.js, and PostgreSQL. I actively contribute to open source (merged PRs #637, #653, #745 on answerLoops) and enjoy building things from first principles—like audio fingerprinting engines, multiplayer WebSocket servers, and encrypted TCP chat.",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "profile",
+    "entities": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "#637",
+      "#653",
+      "#745"
+    ],
+    "technologies": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Raviraj Patil",
+        "Summary"
+      ],
+      "chunkIndex": 1,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "193b13ced95cdcac5153fc524e79f5577f48ddb63ff833018080c6374ab3d3f6",
+    "approxTokens": 148
+  },
+  {
+    "id": "profile-raviraj-patil::public-links::0",
+    "parentDocumentId": "profile-raviraj-patil",
+    "sectionHeading": "Public Links",
+    "content": "## Raviraj Patil > Public Links\n\n- Website: https://ravirraj.dev\n- GitHub: https://github.com/ravirraj\n- LinkedIn: https://linkedin.com/in/ravirraj",
+    "normalizedText": "Raviraj Patil > Public Links - Website: https://ravirraj.dev - GitHub: https://github.com/ravirraj - LinkedIn: https://linkedin.com/in/ravirraj",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "profile",
+    "entities": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "technologies": [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Raviraj Patil",
+        "Public Links"
+      ],
+      "chunkIndex": 2,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "b37496f4ff11b532205762e1570e377bf980aa8e6bf7e7e169de1d7600a94da5",
+    "approxTokens": 37
+  },
+  {
+    "id": "skills-technical-stack::languages::0",
+    "parentDocumentId": "skills-technical-stack",
+    "sectionHeading": "Languages",
+    "content": "## Technical Skills > Languages\n\nGo, JavaScript, TypeScript, SQL",
+    "normalizedText": "Technical Skills > Languages Go, JavaScript, TypeScript, SQL",
+    "sourceReference": "https://ravirraj.dev/#stack",
+    "category": "skills",
+    "entities": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "technologies": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Technical Skills",
+        "Languages"
+      ],
+      "chunkIndex": 3,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "9c7c130aee65dc1e7e35aeebd7b2f4094c90e6a8cf5c9f9678b1a32e21987b24",
+    "approxTokens": 16
+  },
+  {
+    "id": "skills-technical-stack::frontend::0",
+    "parentDocumentId": "skills-technical-stack",
+    "sectionHeading": "Frontend",
+    "content": "## Technical Skills > Frontend\n\nReact, Next.js, HTML, CSS, Tailwind CSS",
+    "normalizedText": "Technical Skills > Frontend React, Next.js, HTML, CSS, Tailwind CSS",
+    "sourceReference": "https://ravirraj.dev/#stack",
+    "category": "skills",
+    "entities": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "technologies": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Technical Skills",
+        "Frontend"
+      ],
+      "chunkIndex": 4,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "3db13c5cb2fb7b656457ef57b30d4893827770f10dec931cfc0adfa220e6b8bc",
+    "approxTokens": 18
+  },
+  {
+    "id": "skills-technical-stack::backend::0",
+    "parentDocumentId": "skills-technical-stack",
+    "sectionHeading": "Backend",
+    "content": "## Technical Skills > Backend\n\nNode.js, Express.js, Gin, REST APIs, WebSockets",
+    "normalizedText": "Technical Skills > Backend Node.js, Express.js, Gin, REST APIs, WebSockets",
+    "sourceReference": "https://ravirraj.dev/#stack",
+    "category": "skills",
+    "entities": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "technologies": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Technical Skills",
+        "Backend"
+      ],
+      "chunkIndex": 5,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "be2219b8ddf3c912960e0ae48de9fa23e96552b8a42c0520835f74feb23e0cec",
+    "approxTokens": 20
+  },
+  {
+    "id": "skills-technical-stack::databases-tools::0",
+    "parentDocumentId": "skills-technical-stack",
+    "sectionHeading": "Databases & Tools",
+    "content": "## Technical Skills > Databases & Tools\n\nPostgreSQL, MongoDB, SQLite, Docker, Linux, Git",
+    "normalizedText": "Technical Skills > Databases & Tools PostgreSQL, MongoDB, SQLite, Docker, Linux, Git",
+    "sourceReference": "https://ravirraj.dev/#stack",
+    "category": "skills",
+    "entities": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "technologies": [
+      "Go",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "React",
+      "Next.js",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "Gin",
+      "REST APIs",
+      "WebSockets",
+      "PostgreSQL",
+      "MongoDB",
+      "SQLite",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Technical Skills",
+        "Databases & Tools"
+      ],
+      "chunkIndex": 6,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "34d00069a10d2e5d6bb87991e5f31a38b5f962874228735194761f8c7430bc51",
+    "approxTokens": 22
+  },
+  {
+    "id": "education-sppu::caymet-s-siddhant-college-of-engineering-sudumbare::0",
+    "parentDocumentId": "education-sppu",
+    "sectionHeading": "CAYMET's Siddhant College of Engineering, Sudumbare",
+    "content": "## Education & Leadership > CAYMET's Siddhant College of Engineering, Sudumbare\n\nB.E. in Computer Engineering · Avg SGPA 8.0/10 (Sem 6: 9.4/10) (Savitribai Phule Pune University, Expected 2027).",
+    "normalizedText": "Education & Leadership > CAYMET's Siddhant College of Engineering, Sudumbare B.E. in Computer Engineering · Avg SGPA 8.0/10 (Sem 6: 9.4/10) (Savitribai Phule Pune University, Expected 2027).",
+    "sourceReference": "https://ravirraj.dev/resume",
+    "category": "profile",
+    "entities": [],
+    "technologies": [],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Education & Leadership",
+        "CAYMET's Siddhant College of Engineering, Sudumbare"
+      ],
+      "chunkIndex": 7,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "7b30e81f3a950a19a4857268b113fa75fb0b9ddbdb1884fe68424f4b5c414aa9",
+    "approxTokens": 49
+  },
+  {
+    "id": "education-sppu::technical-in-charge-college-techfest::0",
+    "parentDocumentId": "education-sppu",
+    "sectionHeading": "Technical In-Charge, College TechFest",
+    "content": "## Education & Leadership > Technical In-Charge, College TechFest\n\nCoordinated coding competitions and technical workshops.",
+    "normalizedText": "Education & Leadership > Technical In-Charge, College TechFest Coordinated coding competitions and technical workshops.",
+    "sourceReference": "https://ravirraj.dev/resume",
+    "category": "profile",
+    "entities": [],
+    "technologies": [],
+    "metadata": {
+      "sourceType": "portfolio-config",
+      "sourcePath": "src/data/portfolio.ts",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Education & Leadership",
+        "Technical In-Charge, College TechFest"
+      ],
+      "chunkIndex": 8,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "bc5907a8d57c8fa91d14dcbeed6397ac1d8b56deaf51eb95a8d5daf9758eb0c5",
+    "approxTokens": 31
+  },
+  {
+    "id": "contribution-answerloops::answerloops-open-source-contributor-nov-dec-2026::0",
+    "parentDocumentId": "contribution-answerloops",
+    "sectionHeading": "answerLoops (Open Source Contributor, Nov — Dec 2026)",
+    "content": "## answerLoops (Open Source Contributor, Nov — Dec 2026)\n\nAI-powered community Q&A and support platform connecting Discord, GitHub, and Slack.\n\nRepository: https://github.com/answerLoops/answerLoops\nStack: TypeScript, Next.js, PostgreSQL",
+    "normalizedText": "answerLoops (Open Source Contributor, Nov — Dec 2026) AI-powered community Q&A and support platform connecting Discord, GitHub, and Slack. Repository: https://github.com/answerLoops/answerLoops Stack: TypeScript, Next.js, PostgreSQL",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops (Open Source Contributor, Nov — Dec 2026)"
+      ],
+      "chunkIndex": 9,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "42e490c9bc4005748f299e21ef5b5f85dd372e8002bb662c6159a952b730fddb",
+    "approxTokens": 60
+  },
+  {
+    "id": "contribution-answerloops::pr-745-github-authentication::0",
+    "parentDocumentId": "contribution-answerloops",
+    "sectionHeading": "PR #745: GitHub authentication",
+    "content": "## answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #745: GitHub authentication\n\nStatus: Merged (Dec 2, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/745\n\nAdded GitHub OAuth sign-in alongside Google, gated on environment credentials and requiring a verified primary GitHub email before resolving or creating an account.",
+    "normalizedText": "answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #745: GitHub authentication Status: Merged (Dec 2, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/745 Added GitHub OAuth sign-in alongside Google, gated on environment credentials and requiring a verified primary GitHub email before resolving or creating an account.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "answerLoops",
+      "#745"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops (Open Source Contributor, Nov — Dec 2026)",
+        "PR #745: GitHub authentication"
+      ],
+      "chunkIndex": 10,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "7f40bbd01ce85818da8e88aa66cd556f651948d30cda4468691c3e0b68bf169b",
+    "approxTokens": 86
+  },
+  {
+    "id": "contribution-answerloops::pr-701-activity-breakdown-filtering::0",
+    "parentDocumentId": "contribution-answerloops",
+    "sectionHeading": "PR #701: Activity breakdown & filtering",
+    "content": "## answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #701: Activity breakdown & filtering\n\nStatus: Merged (Nov 24, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/701\n\nAdded channel breakdown chips to the dashboard Activity panel and a matching channel filter on the tickets view so teams can jump straight to unseen replies by source.",
+    "normalizedText": "answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #701: Activity breakdown & filtering Status: Merged (Nov 24, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/701 Added channel breakdown chips to the dashboard Activity panel and a matching channel filter on the tickets view so teams can jump straight to unseen replies by source.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "answerLoops",
+      "#701"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops (Open Source Contributor, Nov — Dec 2026)",
+        "PR #701: Activity breakdown & filtering"
+      ],
+      "chunkIndex": 11,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "d81085b75af91a0c3a8d72d07e750b0c5a6403baff334063dae42c33882e28d1",
+    "approxTokens": 90
+  },
+  {
+    "id": "contribution-answerloops::pr-653-transaction-safe-bulk-ticket-updates::0",
+    "parentDocumentId": "contribution-answerloops",
+    "sectionHeading": "PR #653: Transaction-safe bulk ticket updates",
+    "content": "## answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #653: Transaction-safe bulk ticket updates\n\nStatus: Merged (Nov 22, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/653\n\nBuilt a transactional PostgreSQL bulk action with inline confirmation, Escape/focus handling, and duplicate-submit protection to mark unseen tickets as seen without dropping newer replies.",
+    "normalizedText": "answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #653: Transaction-safe bulk ticket updates Status: Merged (Nov 22, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/653 Built a transactional PostgreSQL bulk action with inline confirmation, Escape/focus handling, and duplicate-submit protection to mark unseen tickets as seen without dropping newer replies.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "answerLoops",
+      "#653"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops (Open Source Contributor, Nov — Dec 2026)",
+        "PR #653: Transaction-safe bulk ticket updates"
+      ],
+      "chunkIndex": 12,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "3daedeff44b91e62ea2f9ecbd947e2355e3dfba17963fd883c6fe40c7bd516b7",
+    "approxTokens": 96
+  },
+  {
+    "id": "contribution-answerloops::pr-637-dashboard-activity-preview::0",
+    "parentDocumentId": "contribution-answerloops",
+    "sectionHeading": "PR #637: Dashboard activity preview",
+    "content": "## answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #637: Dashboard activity preview\n\nStatus: Merged (Nov 20, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/637\n\nUpdated the dashboard Activity panel to start collapsed while keeping the unseen count visible, revealing a five-ticket preview on demand without extra fetches.",
+    "normalizedText": "answerLoops (Open Source Contributor, Nov — Dec 2026) > PR #637: Dashboard activity preview Status: Merged (Nov 20, 2026) · URL: https://github.com/answerLoops/answerLoops/pull/637 Updated the dashboard Activity panel to start collapsed while keeping the unseen count visible, revealing a five-ticket preview on demand without extra fetches.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "answerLoops",
+      "#637"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops (Open Source Contributor, Nov — Dec 2026)",
+        "PR #637: Dashboard activity preview"
+      ],
+      "chunkIndex": 13,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "6c568395ef6f78bdb24f4cb1f1b47b02ca69f6213e93cef187e281bc20d91e07",
+    "approxTokens": 87
+  },
+  {
+    "id": "contribution-oxynote::oxynote-open-source-contributor-dec-2026::0",
+    "parentDocumentId": "contribution-oxynote",
+    "sectionHeading": "Oxynote (Open Source Contributor, Dec 2026)",
+    "content": "## Oxynote (Open Source Contributor, Dec 2026)\n\nOpen-source technical wiki connected directly to the systems it documents.\n\nRepository: https://github.com/oxynote/oxynote\nStack: TypeScript, WebSockets, Session Auth",
+    "normalizedText": "Oxynote (Open Source Contributor, Dec 2026) Open-source technical wiki connected directly to the systems it documents. Repository: https://github.com/oxynote/oxynote Stack: TypeScript, WebSockets, Session Auth",
+    "sourceReference": "https://github.com/oxynote/oxynote",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "WebSockets",
+      "Session Auth",
+      "Oxynote"
+    ],
+    "technologies": [
+      "TypeScript",
+      "WebSockets",
+      "Session Auth"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "Oxynote",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Oxynote (Open Source Contributor, Dec 2026)"
+      ],
+      "chunkIndex": 14,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "144de1ae9375a13efe4108435a93322ba326b3777c73362f364525f8ebab0fbc",
+    "approxTokens": 54
+  },
+  {
+    "id": "contribution-oxynote::pr-605-real-time-session-revalidation::0",
+    "parentDocumentId": "contribution-oxynote",
+    "sectionHeading": "PR #605: Real-time session revalidation",
+    "content": "## Oxynote (Open Source Contributor, Dec 2026) > PR #605: Real-time session revalidation\n\nStatus: Merged (Dec 10, 2026) · URL: https://github.com/oxynote/oxynote/pull/605\n\nRevalidated realtime WebSocket sessions when their stored expiry is reached so expired sessions cannot continue modifying documents, updating connection context on renewal without extending lifetime.",
+    "normalizedText": "Oxynote (Open Source Contributor, Dec 2026) > PR #605: Real-time session revalidation Status: Merged (Dec 10, 2026) · URL: https://github.com/oxynote/oxynote/pull/605 Revalidated realtime WebSocket sessions when their stored expiry is reached so expired sessions cannot continue modifying documents, updating connection context on renewal without extending lifetime.",
+    "sourceReference": "https://github.com/oxynote/oxynote",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "WebSockets",
+      "Session Auth",
+      "Oxynote",
+      "#605"
+    ],
+    "technologies": [
+      "TypeScript",
+      "WebSockets",
+      "Session Auth"
+    ],
+    "metadata": {
+      "sourceType": "github-verified",
+      "sourcePath": "src/data/portfolio.ts",
+      "projectOrRepo": "Oxynote",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Oxynote (Open Source Contributor, Dec 2026)",
+        "PR #605: Real-time session revalidation"
+      ],
+      "chunkIndex": 15,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "eca46ea66a051c3890137ebc6b956d6a58b25621a446d5e00e4a88dbe6778951",
+    "approxTokens": 93
+  },
+  {
+    "id": "project-echoid::echoid-2026-systems::0",
+    "parentDocumentId": "project-echoid",
+    "sectionHeading": "EchoID (2026, Systems)",
+    "content": "## EchoID (2026, Systems)\n\nAudio fingerprinting engine that identifies songs from short audio clips or microphone recordings.",
+    "normalizedText": "EchoID (2026, Systems) Audio fingerprinting engine that identifies songs from short audio clips or microphone recordings.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/echoid.mdx",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "EchoID (2026, Systems)"
+      ],
+      "chunkIndex": 16,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "2d6fd3f8d87ce4f7f217ce09d72163f1d457c8a5e2b457b8c09cc1c7c10b5451",
+    "approxTokens": 32
+  },
+  {
+    "id": "project-echoid::key-metrics::0",
+    "parentDocumentId": "project-echoid",
+    "sectionHeading": "Key Metrics",
+    "content": "## EchoID (2026, Systems) > Key Metrics\n\n- Query Latency: 0.12 ms\n- Test Index: 50 songs\n- Fingerprints: 10,000",
+    "normalizedText": "EchoID (2026, Systems) > Key Metrics - Query Latency: 0.12 ms - Test Index: 50 songs - Fingerprints: 10,000",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/echoid.mdx",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "EchoID (2026, Systems)",
+        "Key Metrics"
+      ],
+      "chunkIndex": 17,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "fbc25da1f083208a65532ecad398d66cba8be2706e3d2bf4f71bb3b25473f49a",
+    "approxTokens": 28
+  },
+  {
+    "id": "project-echoid::problem::0",
+    "parentDocumentId": "project-echoid",
+    "sectionHeading": "Problem",
+    "content": "## EchoID (2026, Systems) > Problem\n\nIdentifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.",
+    "normalizedText": "EchoID (2026, Systems) > Problem Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/echoid.mdx",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "EchoID (2026, Systems)",
+        "Problem"
+      ],
+      "chunkIndex": 18,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "6fbd551db8b6447514c3a6149c98fa3508545990fb51b4123db50cf826abe6f6",
+    "approxTokens": 56
+  },
+  {
+    "id": "project-echoid::technical-approach::0",
+    "parentDocumentId": "project-echoid",
+    "sectionHeading": "Technical Approach",
+    "content": "## EchoID (2026, Systems) > Technical Approach\n\n- **Spectral Peak Extraction**: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows.\n- **Hash-Indexed Landmark Matching**: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup.\n- **Benchmarked Query Speed**: Measured fingerprint matching at **0.12 ms per query** across a test index of 50 songs (10,000 fingerprints).",
+    "normalizedText": "EchoID (2026, Systems) > Technical Approach - Spectral Peak Extraction: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows. - Hash-Indexed Landmark Matching: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup. - Benchmarked Query Speed: Measured fingerprint matching at 0.12 ms per query across a test index of 50 songs (10,000 fingerprints).",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "Signal Processing"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/echoid.mdx",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "EchoID (2026, Systems)",
+        "Technical Approach"
+      ],
+      "chunkIndex": 19,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "bc31a3a4ec9f968308fe8b7b493a84fc61781d3ef1ddbb5be2d929c996fedbda",
+    "approxTokens": 115
+  },
+  {
+    "id": "project-inkrush::inkrush-2026-full-stack::0",
+    "parentDocumentId": "project-inkrush",
+    "sectionHeading": "InkRush (2026, Full-Stack)",
+    "content": "## InkRush (2026, Full-Stack)\n\nReal-time multiplayer drawing game with synchronized canvases, rooms, scoring, and timed turns.",
+    "normalizedText": "InkRush (2026, Full-Stack) Real-time multiplayer drawing game with synchronized canvases, rooms, scoring, and timed turns.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/inkrush.mdx",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "InkRush (2026, Full-Stack)"
+      ],
+      "chunkIndex": 20,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "6987552b66ec294a643b2db08a4ea878de9517efc18596d02b90e0e46f3c3f0f",
+    "approxTokens": 32
+  },
+  {
+    "id": "project-inkrush::key-metrics::0",
+    "parentDocumentId": "project-inkrush",
+    "sectionHeading": "Key Metrics",
+    "content": "## InkRush (2026, Full-Stack) > Key Metrics\n\n- Transport: WebSockets\n- Concurrency: Mutex-safe\n- Reconnect: Session IDs",
+    "normalizedText": "InkRush (2026, Full-Stack) > Key Metrics - Transport: WebSockets - Concurrency: Mutex-safe - Reconnect: Session IDs",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/inkrush.mdx",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "InkRush (2026, Full-Stack)",
+        "Key Metrics"
+      ],
+      "chunkIndex": 21,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "03242e3baec719cd5adfb7b25ffbd09d09c27137eeaeb60171cefb46569da230",
+    "approxTokens": 30
+  },
+  {
+    "id": "project-inkrush::problem::0",
+    "parentDocumentId": "project-inkrush",
+    "sectionHeading": "Problem",
+    "content": "## InkRush (2026, Full-Stack) > Problem\n\nBrowser-based multiplayer drawing games break easily when players disconnect mid-round or flood WebSocket connections with rapid stroke events.",
+    "normalizedText": "InkRush (2026, Full-Stack) > Problem Browser-based multiplayer drawing games break easily when players disconnect mid-round or flood WebSocket connections with rapid stroke events.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/inkrush.mdx",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "InkRush (2026, Full-Stack)",
+        "Problem"
+      ],
+      "chunkIndex": 22,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "d1d404474276e2a14166fa116db447ccedc9552bcc961033ed420b0c2e253b3c",
+    "approxTokens": 46
+  },
+  {
+    "id": "project-inkrush::technical-approach::0",
+    "parentDocumentId": "project-inkrush",
+    "sectionHeading": "Technical Approach",
+    "content": "## InkRush (2026, Full-Stack) > Technical Approach\n\n- **Synchronized Game Rooms**: Built room lifecycle, turn timers, word selection, and live scoring in Go + Gin with a responsive React canvas client.\n- **Session-Based Reconnection**: Used persistent session IDs to restore game progress, scores, and active canvas strokes when players reconnect.\n- **Concurrency & Flood Protection**: Guarded shared room state with mutexes and enforced per-client WebSocket rate limits.",
+    "normalizedText": "InkRush (2026, Full-Stack) > Technical Approach - Synchronized Game Rooms: Built room lifecycle, turn timers, word selection, and live scoring in Go + Gin with a responsive React canvas client. - Session-Based Reconnection: Used persistent session IDs to restore game progress, scores, and active canvas strokes when players reconnect. - Concurrency & Flood Protection: Guarded shared room state with mutexes and enforced per-client WebSocket rate limits.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "WebSockets"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/inkrush.mdx",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "InkRush (2026, Full-Stack)",
+        "Technical Approach"
+      ],
+      "chunkIndex": 23,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "84f47acfeacd49c515d546d3091ffdbecb17dc8e00fac52eefb010bdf4b426fd",
+    "approxTokens": 118
+  },
+  {
+    "id": "project-terminal-chat::terminal-chat-2025-systems::0",
+    "parentDocumentId": "project-terminal-chat",
+    "sectionHeading": "Terminal Chat (2025, Systems)",
+    "content": "## Terminal Chat (2025, Systems)\n\nConcurrent TCP chat server with private messages, group rooms, offline delivery, and end-to-end encryption.",
+    "normalizedText": "Terminal Chat (2025, Systems) Concurrent TCP chat server with private messages, group rooms, offline delivery, and end-to-end encryption.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/terminal-chat.mdx",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Terminal Chat (2025, Systems)"
+      ],
+      "chunkIndex": 24,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "02fef47b2b83897c3057400079b0d1290f7f6beecfec49aacd58992ceddbea2b",
+    "approxTokens": 36
+  },
+  {
+    "id": "project-terminal-chat::key-metrics::0",
+    "parentDocumentId": "project-terminal-chat",
+    "sectionHeading": "Key Metrics",
+    "content": "## Terminal Chat (2025, Systems) > Key Metrics\n\n- Key Exchange: RSA-2048\n- Cipher: AES-256-GCM\n- Storage: SQLite",
+    "normalizedText": "Terminal Chat (2025, Systems) > Key Metrics - Key Exchange: RSA-2048 - Cipher: AES-256-GCM - Storage: SQLite",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/terminal-chat.mdx",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Terminal Chat (2025, Systems)",
+        "Key Metrics"
+      ],
+      "chunkIndex": 25,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "e285ae6a4ad88ce88e84daf52e5b7975b79750ce69806f9f190c1e056c7f6ed3",
+    "approxTokens": 28
+  },
+  {
+    "id": "project-terminal-chat::problem::0",
+    "parentDocumentId": "project-terminal-chat",
+    "sectionHeading": "Problem",
+    "content": "## Terminal Chat (2025, Systems) > Problem\n\nRaw TCP streams do not preserve message boundaries, and concurrent terminal clients need reliable framing, offline message persistence, and strong transport encryption.",
+    "normalizedText": "Terminal Chat (2025, Systems) > Problem Raw TCP streams do not preserve message boundaries, and concurrent terminal clients need reliable framing, offline message persistence, and strong transport encryption.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/terminal-chat.mdx",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Terminal Chat (2025, Systems)",
+        "Problem"
+      ],
+      "chunkIndex": 26,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "12fb8fd5d7312911dc16f07c2b998a0454bebbbb9e78cbea9b1b95c967812c3c",
+    "approxTokens": 53
+  },
+  {
+    "id": "project-terminal-chat::technical-approach::0",
+    "parentDocumentId": "project-terminal-chat",
+    "sectionHeading": "Technical Approach",
+    "content": "## Terminal Chat (2025, Systems) > Technical Approach\n\n- **Length-Prefixed TCP Framing**: Designed a binary length-prefixed protocol so concurrent goroutines parse message boundaries deterministically.\n- **Hybrid Encryption**: Implemented RSA-2048 key exchange paired with AES-256-GCM authenticated message encryption.\n- **Offline Delivery**: Persisted private messages and group room history in SQLite so offline recipients receive queued messages on reconnect.",
+    "normalizedText": "Terminal Chat (2025, Systems) > Technical Approach - Length-Prefixed TCP Framing: Designed a binary length-prefixed protocol so concurrent goroutines parse message boundaries deterministically. - Hybrid Encryption: Implemented RSA-2048 key exchange paired with AES-256-GCM authenticated message encryption. - Offline Delivery: Persisted private messages and group room history in SQLite so offline recipients receive queued messages on reconnect.",
+    "sourceReference": "https://github.com/ravirraj",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA / AES-GCM"
+    ],
+    "metadata": {
+      "sourceType": "project-mdx",
+      "sourcePath": "src/content/projects/terminal-chat.mdx",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Terminal Chat (2025, Systems)",
+        "Technical Approach"
+      ],
+      "chunkIndex": 27,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "26b878bdef5ea847f912264168f3cabb0980a9f230a95618348b563ec3325d91",
+    "approxTokens": 116
+  },
+  {
+    "id": "project-anatomy::overview::0",
+    "parentDocumentId": "project-anatomy",
+    "sectionHeading": "Overview",
+    "content": "## Overview\n\nAnatomy turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as `github.com/sindresorhus/p-limit`) and Anatomy parses the source, folds files into folders, draws imports as edges, and answers structural questions without guessing connections between files.",
+    "normalizedText": "Overview Anatomy turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as github.com/sindresorhus/p-limit) and Anatomy parses the source, folds files into folders, draws imports as edges, and answers structural questions without guessing connections between files.",
+    "sourceReference": "https://github.com/ravirraj/anatomy",
+    "category": "project",
+    "entities": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker",
+      "Anatomy"
+    ],
+    "technologies": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/anatomy.md",
+      "projectOrRepo": "Anatomy",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Overview"
+      ],
+      "chunkIndex": 28,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "1e165a54783990bb27dcbfa5c8b696b067d9aea2c4918445863c87153d94c1c7",
+    "approxTokens": 85
+  },
+  {
+    "id": "project-anatomy::problem-solved::0",
+    "parentDocumentId": "project-anatomy",
+    "sectionHeading": "Problem Solved",
+    "content": "## Problem Solved\n\nCodebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from source rather than relying on heuristic guesses.",
+    "normalizedText": "Problem Solved Codebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from source rather than relying on heuristic guesses.",
+    "sourceReference": "https://github.com/ravirraj/anatomy",
+    "category": "project",
+    "entities": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker",
+      "Anatomy"
+    ],
+    "technologies": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/anatomy.md",
+      "projectOrRepo": "Anatomy",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Problem Solved"
+      ],
+      "chunkIndex": 29,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "4e4055e88d07f9cd000ed90a785d8803d828de061babc288840a51e03c3c87e4",
+    "approxTokens": 76
+  },
+  {
+    "id": "project-anatomy::setup-deployment-modes::0",
+    "parentDocumentId": "project-anatomy",
+    "sectionHeading": "Setup & Deployment Modes",
+    "content": "## Setup & Deployment Modes\n\nAnatomy supports two local development setups: running the app alongside local Supabase services via Docker Compose (`pnpm dev:docker`), or running Node.js locally with hosted Supabase in the cloud (`pnpm dev`), authenticated with Clerk and configured with Gemini keys.",
+    "normalizedText": "Setup & Deployment Modes Anatomy supports two local development setups: running the app alongside local Supabase services via Docker Compose (pnpm dev:docker), or running Node.js locally with hosted Supabase in the cloud (pnpm dev), authenticated with Clerk and configured with Gemini keys.",
+    "sourceReference": "https://github.com/ravirraj/anatomy",
+    "category": "project",
+    "entities": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker",
+      "Anatomy"
+    ],
+    "technologies": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/anatomy.md",
+      "projectOrRepo": "Anatomy",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Setup & Deployment Modes"
+      ],
+      "chunkIndex": 30,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "5ea71aadbac5fc4aafe0a9de0007b762809810e0a2c3e3c13094b471be03ddaa",
+    "approxTokens": 75
+  },
+  {
+    "id": "project-echoid-readme::fingerprinting-pipeline::0",
+    "parentDocumentId": "project-echoid-readme",
+    "sectionHeading": "Fingerprinting Pipeline",
+    "content": "## Fingerprinting Pipeline\n\nEchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio fingerprinting engine. It converts audio to mono samples, builds a spectrogram via STFT with a Hann window, detects local maxima in time-frequency space, pairs nearby peaks into `(freq1, freq2, Δt, anchorTime)` hashes, and matches queries by voting on consistent time offsets.",
+    "normalizedText": "Fingerprinting Pipeline EchoID (https://github.com/ravirraj/echoId) is a Go 1.26+ command-line audio fingerprinting engine. It converts audio to mono samples, builds a spectrogram via STFT with a Hann window, detects local maxima in time-frequency space, pairs nearby peaks into (freq1, freq2, Δt, anchorTime) hashes, and matches queries by voting on consistent time offsets.",
+    "sourceReference": "https://github.com/ravirraj/echoId",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/echoid-notes.md",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Fingerprinting Pipeline"
+      ],
+      "chunkIndex": 31,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "1589bbf1d25b82719b573e8aa2b124dd1e073062d07f932b4a3fe2eec80477b2",
+    "approxTokens": 96
+  },
+  {
+    "id": "project-echoid-readme::cli-commands-configuration::0",
+    "parentDocumentId": "project-echoid-readme",
+    "sectionHeading": "CLI Commands & Configuration",
+    "content": "## CLI Commands & Configuration\n\nSupported subcommands include `echoid add` (with optional `-artist` and `-album` flags), `echoid match` for audio clip queries, `echoid listen` for live microphone capture (via PulseAudio on Linux, defaulting to 10 seconds), and `echoid youtube` (via `yt-dlp`) to download and index tracks.\n\nConfiguration uses `ECHOID_DB_PATH` (default `fingerprints.db`) and `ECHOID_TEMP_DIR` (default `temp`). The test suite runs 27 tests under Go's `-race` detector alongside benchmarks (`make test`, `make bench`, `make vet`).",
+    "normalizedText": "CLI Commands & Configuration Supported subcommands include echoid add (with optional -artist and -album flags), echoid match for audio clip queries, echoid listen for live microphone capture (via PulseAudio on Linux, defaulting to 10 seconds), and echoid youtube (via yt-dlp) to download and index tracks. Configuration uses ECHOID_DB_PATH (default fingerprints.db) and ECHOID_TEMP_DIR (default temp). The test suite runs 27 tests under Go's -race detector alongside benchmarks (make test, make bench, make vet).",
+    "sourceReference": "https://github.com/ravirraj/echoId",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/echoid-notes.md",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "CLI Commands & Configuration"
+      ],
+      "chunkIndex": 32,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "003bc85f657118e95eda324f9732d533553f7e6fad1e4f38fb1cd9ed1e4dc844",
+    "approxTokens": 137
+  },
+  {
+    "id": "project-inkrush-readme::multiplayer-canvas-sync::0",
+    "parentDocumentId": "project-inkrush-readme",
+    "sectionHeading": "Multiplayer & Canvas Sync",
+    "content": "## Multiplayer & Canvas Sync\n\nInkRush (`https://github.com/ravirraj/inkRush`) is a real-time multiplayer drawing and guessing game built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
+    "normalizedText": "Multiplayer & Canvas Sync InkRush (https://github.com/ravirraj/inkRush) is a real-time multiplayer drawing and guessing game built with a Go + Gin WebSocket backend and a React + Vite frontend using the HTML5 Canvas API. Stroke coordinates are normalized against canvas bounds so drawings render consistently across different screen sizes.",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/inkrush-notes.md",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Multiplayer & Canvas Sync"
+      ],
+      "chunkIndex": 33,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "088193fee0375e83c4960b53aa52847141376725d589a998295d2cfffce25235",
+    "approxTokens": 87
+  },
+  {
+    "id": "project-inkrush-readme::game-loop-resilience::0",
+    "parentDocumentId": "project-inkrush-readme",
+    "sectionHeading": "Game Loop & Resilience",
+    "content": "## Game Loop & Resilience\n\nThe server drives room lifecycles, word selection, turn timers, and live scoreboards. High-entropy session IDs replace predictable identifiers, graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
+    "normalizedText": "Game Loop & Resilience The server drives room lifecycles, word selection, turn timers, and live scoreboards. High-entropy session IDs replace predictable identifiers, graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/inkrush-notes.md",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Game Loop & Resilience"
+      ],
+      "chunkIndex": 34,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "4ce5a8d49ad7f44c9b6b640464f70d4dd2c234fffac17a163fd52e221019055a",
+    "approxTokens": 82
+  },
+  {
+    "id": "project-shat-readme::protocol-security-architecture::0",
+    "parentDocumentId": "project-shat-readme",
+    "sectionHeading": "Protocol & Security Architecture",
+    "content": "## Protocol & Security Architecture\n\nShat (`https://github.com/ravirraj/shat`, featured as Terminal Chat on the portfolio) is a Go TCP chat application with end-to-end encryption using RSA-2048 key pairs and AES-256-GCM so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol carrying JSON envelopes.",
+    "normalizedText": "Protocol & Security Architecture Shat (https://github.com/ravirraj/shat, featured as Terminal Chat on the portfolio) is a Go TCP chat application with end-to-end encryption using RSA-2048 key pairs and AES-256-GCM so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol carrying JSON envelopes.",
+    "sourceReference": "https://github.com/ravirraj/shat",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA-2048",
+      "AES-256-GCM",
+      "Bubble Tea",
+      "bcrypt",
+      "Docker",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA-2048",
+      "AES-256-GCM",
+      "Bubble Tea",
+      "bcrypt",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/shat-notes.md",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Protocol & Security Architecture"
+      ],
+      "chunkIndex": 35,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "127f68a73183e2ea812a01a9d628574f386fcbaf4ee7b082b5815e74bfbd97d6",
+    "approxTokens": 86
+  },
+  {
+    "id": "project-shat-readme::features-auth-testing::0",
+    "parentDocumentId": "project-shat-readme",
+    "sectionHeading": "Features, Auth & Testing",
+    "content": "## Features, Auth & Testing\n\nUser accounts use bcrypt password hashing and session tokens. SQLite stores users, rooms, and offline message queues. The server supports presence/typing indicators and token-bucket rate limiting per client, while the client offers both an IRC-style Bubble Tea TUI (`./bin/client localhost:8000`) and a `--cli` mode. The repository includes 30+ unit tests run with Go's race detector, a Makefile, multi-stage Dockerfile, and GitHub Actions CI.",
+    "normalizedText": "Features, Auth & Testing User accounts use bcrypt password hashing and session tokens. SQLite stores users, rooms, and offline message queues. The server supports presence/typing indicators and token-bucket rate limiting per client, while the client offers both an IRC-style Bubble Tea TUI (./bin/client localhost:8000) and a --cli mode. The repository includes 30+ unit tests run with Go's race detector, a Makefile, multi-stage Dockerfile, and GitHub Actions CI.",
+    "sourceReference": "https://github.com/ravirraj/shat",
+    "category": "project",
+    "entities": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA-2048",
+      "AES-256-GCM",
+      "Bubble Tea",
+      "bcrypt",
+      "Docker",
+      "Terminal Chat"
+    ],
+    "technologies": [
+      "Go",
+      "TCP",
+      "SQLite",
+      "RSA-2048",
+      "AES-256-GCM",
+      "Bubble Tea",
+      "bcrypt",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/shat-notes.md",
+      "projectOrRepo": "Terminal Chat",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Features, Auth & Testing"
+      ],
+      "chunkIndex": 36,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "5767c59b450fda04c8b6e6587f10e02aa4327981c9ab6c0a22174726ed7cbdc2",
+    "approxTokens": 118
+  },
+  {
+    "id": "portfolio-engineering-decisions::portfolio-architecture::0",
+    "parentDocumentId": "portfolio-engineering-decisions",
+    "sectionHeading": "Portfolio Architecture",
+    "content": "## Portfolio Architecture\n\nThe portfolio (`https://github.com/ravirraj/portfolio`) is built on Next.js 16 (App Router with Turbopack) and TypeScript, using a centered 760px editorial column, Geist Sans and Geist Mono typography, and CSS-variable light/dark themes. Project case studies are authored as MDX files in `src/content/projects/` and parsed with `gray-matter`.",
+    "normalizedText": "Portfolio Architecture The portfolio (https://github.com/ravirraj/portfolio) is built on Next.js 16 (App Router with Turbopack) and TypeScript, using a centered 760px editorial column, Geist Sans and Geist Mono typography, and CSS-variable light/dark themes. Project case studies are authored as MDX files in src/content/projects/ and parsed with gray-matter.",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "decision",
+    "entities": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js",
+      "portfolio"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/engineering-decisions.md",
+      "projectOrRepo": "portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Portfolio Architecture"
+      ],
+      "chunkIndex": 37,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "ff2d03a03f1ffd89223cf5e799dbc0d2030cca80a860c1e5d4c5d2814d06a60c",
+    "approxTokens": 93
+  },
+  {
+    "id": "portfolio-engineering-decisions::interactive-daily-chess-puzzle::0",
+    "parentDocumentId": "portfolio-engineering-decisions",
+    "sectionHeading": "Interactive Daily Chess Puzzle",
+    "content": "## Interactive Daily Chess Puzzle\n\nThe Chess section integrates `https://lichess.org/api/puzzle/daily` without third-party iframes. It reconstructs positions from PGN and `initialPly` using `chess.js`, caches daily responses in `localStorage` by UTC date, falls back to a bundled collection of verified Lichess puzzles (`lagr7`, `00sHx`, `00sJb`, `00sO1`) if offline, and uses monochrome `--board-light`/`--board-dark` tokens with Cburnett SVG pieces.",
+    "normalizedText": "Interactive Daily Chess Puzzle The Chess section integrates https://lichess.org/api/puzzle/daily without third-party iframes. It reconstructs positions from PGN and initialPly using chess.js, caches daily responses in localStorage by UTC date, falls back to a bundled collection of verified Lichess puzzles (lagr7, 00sHx, 00sJb, 00sO1) if offline, and uses monochrome --board-light/--board-dark tokens with Cburnett SVG pieces.",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "decision",
+    "entities": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js",
+      "portfolio"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/engineering-decisions.md",
+      "projectOrRepo": "portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Interactive Daily Chess Puzzle"
+      ],
+      "chunkIndex": 38,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "4907b3807bab3a5f1ce56c005c8266b6ae73615f736c5a111e74546b28d5eac2",
+    "approxTokens": 113
+  },
+  {
+    "id": "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0",
+    "parentDocumentId": "portfolio-engineering-decisions",
+    "sectionHeading": "Interactive Thorfinn PFP Mascot",
+    "content": "## Interactive Thorfinn PFP Mascot\n\nThe hero profile picture uses two preloaded 3×3 transparent PNG sprite sheets (`thorfinn-directions.png` and `thorfinn-reactions.png`) driven by a finite-state machine (`MascotEngine`) inside `requestAnimationFrame`. Pointer tracking updates CSS `background-position` directly via DOM refs to avoid React rerenders, pauses when the tab is hidden, and respects `prefers-reduced-motion`.",
+    "normalizedText": "Interactive Thorfinn PFP Mascot The hero profile picture uses two preloaded 3×3 transparent PNG sprite sheets (thorfinn-directions.png and thorfinn-reactions.png) driven by a finite-state machine (MascotEngine) inside requestAnimationFrame. Pointer tracking updates CSS background-position directly via DOM refs to avoid React rerenders, pauses when the tab is hidden, and respects prefers-reduced-motion.",
+    "sourceReference": "https://ravirraj.dev",
+    "category": "decision",
+    "entities": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js",
+      "portfolio"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/engineering-decisions.md",
+      "projectOrRepo": "portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Interactive Thorfinn PFP Mascot"
+      ],
+      "chunkIndex": 39,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728",
+    "approxTokens": 106
+  }
+]
