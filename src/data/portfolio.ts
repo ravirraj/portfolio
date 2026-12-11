@@ -58,7 +58,7 @@ export const PORTFOLIO = {
       prs: [
         {
           number: 745,
-          title: "feat: add GitHub as a sign-in method",
+          title: "GitHub authentication",
           url: "https://github.com/answerLoops/answerLoops/pull/745",
           mergedAt: "Dec 2, 2026",
           description:
@@ -66,7 +66,7 @@ export const PORTFOLIO = {
         },
         {
           number: 701,
-          title: "feat: add activity channel breakdown and ticket channel filter",
+          title: "Activity breakdown & filtering",
           url: "https://github.com/answerLoops/answerLoops/pull/701",
           mergedAt: "Nov 24, 2026",
           description:
@@ -74,7 +74,7 @@ export const PORTFOLIO = {
         },
         {
           number: 653,
-          title: "feat: add Mark all as seen to dashboard Activity panel",
+          title: "Transaction-safe bulk ticket updates",
           url: "https://github.com/answerLoops/answerLoops/pull/653",
           mergedAt: "Nov 22, 2026",
           description:
@@ -82,7 +82,7 @@ export const PORTFOLIO = {
         },
         {
           number: 637,
-          title: "fix: collapse dashboard Activity panel by default",
+          title: "Dashboard activity preview",
           url: "https://github.com/answerLoops/answerLoops/pull/637",
           mergedAt: "Nov 20, 2026",
           description:
@@ -98,12 +98,11 @@ export const PORTFOLIO = {
       period: "Dec 2026",
       productSummary:
         "Open-source technical wiki connected directly to the systems it documents.",
-      stack: ["Go", "WebSockets", "Session Auth"],
+      stack: ["TypeScript", "WebSockets", "Session Auth"],
       prs: [
         {
           number: 605,
-          title:
-            "fix(auth-realtime): revalidate sessions before handling realtime messages",
+          title: "Real-time session revalidation",
           url: "https://github.com/oxynote/oxynote/pull/605",
           mergedAt: "Dec 10, 2026",
           description:

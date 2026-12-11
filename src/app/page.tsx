@@ -22,17 +22,13 @@ export default function HomePage() {
         <Reveal>
           <section id="work" className="scroll-mt-16 py-12 sm:py-16">
             <p className="eyebrow mb-2">Experience</p>
-            <h2 className="mb-10 text-[22px] font-medium tracking-[-0.02em] text-fg sm:text-[24px]">
+            <h2 className="mb-8 text-[22px] font-medium tracking-[-0.02em] text-fg sm:text-[24px]">
               Open source contributions
             </h2>
 
-            <ol className="space-y-10">
-              {PORTFOLIO.contributions.map((item, index) => (
-                <ExperienceRow
-                  key={item.company}
-                  item={item}
-                  defaultExpandedFirstPr={index === 0}
-                />
+            <ol className="space-y-8">
+              {PORTFOLIO.contributions.map((item) => (
+                <ExperienceRow key={item.company} item={item} />
               ))}
             </ol>
           </section>
@@ -69,26 +65,53 @@ export default function HomePage() {
               What I work with
             </h2>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {PORTFOLIO.stack.map((group) => (
-                <div
-                  key={group.label}
-                  className="rounded-xl border border-line bg-card p-4 shadow-[var(--shadow)]"
-                >
-                  <h3 className="eyebrow mb-3">{group.label}</h3>
-                  <ul className="flex flex-wrap gap-1.5">
-                    {group.items.map((tech) => (
-                      <li
-                        key={tech}
-                        className="rounded-md border border-line bg-tint px-2.5 py-1 font-mono text-xs text-muted"
-                      >
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <dl className="divide-y divide-line border-y border-line">
+              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[120px_1fr] sm:items-baseline sm:gap-6 sm:py-4">
+                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-subtle">
+                  Systems
+                </dt>
+                <dd className="text-[14.5px] leading-[1.6] text-muted">
+                  <span className="font-medium text-fg">Go</span> for concurrent
+                  services, network protocols, and backend systems built from
+                  scratch.
+                </dd>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[120px_1fr] sm:items-baseline sm:gap-6 sm:py-4">
+                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-subtle">
+                  Web
+                </dt>
+                <dd className="text-[14.5px] leading-[1.6] text-muted">
+                  <span className="font-medium text-fg">TypeScript</span>,{" "}
+                  <span className="font-medium text-fg">React</span>, and{" "}
+                  <span className="font-medium text-fg">Next.js</span> for
+                  building functional, thoughtful web interfaces.
+                </dd>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[120px_1fr] sm:items-baseline sm:gap-6 sm:py-4">
+                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-subtle">
+                  Data
+                </dt>
+                <dd className="text-[14.5px] leading-[1.6] text-muted">
+                  <span className="font-medium text-fg">PostgreSQL</span> and{" "}
+                  <span className="font-medium text-fg">SQLite</span> for
+                  everything from transactional workflows to local persistence.
+                </dd>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[120px_1fr] sm:items-baseline sm:gap-6 sm:py-4">
+                <dt className="font-mono text-xs uppercase tracking-[0.06em] text-subtle">
+                  Tools
+                </dt>
+                <dd className="text-[14.5px] leading-[1.6] text-muted">
+                  <span className="font-medium text-fg">Linux</span>,{" "}
+                  <span className="font-medium text-fg">Git</span>, and{" "}
+                  <span className="font-medium text-fg">Docker</span> are part
+                  of my everyday development workflow.
+                </dd>
+              </div>
+            </dl>
           </section>
         </Reveal>
 
@@ -98,52 +121,6 @@ export default function HomePage() {
             username={PORTFOLIO.githubUsername}
             profileUrl={`https://github.com/${PORTFOLIO.githubUsername}`}
           />
-        </Reveal>
-
-        {/* Education & Leadership */}
-        <Reveal delayMs={40}>
-          <section
-            id="education"
-            className="scroll-mt-16 space-y-6 py-12 sm:py-16"
-          >
-            <p className="eyebrow">Education &amp; Leadership</p>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <div
-                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-tint font-mono text-[11px] font-semibold text-fg"
-                  aria-hidden="true"
-                >
-                  {PORTFOLIO.education.monogram}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-[15.5px] font-medium tracking-[-0.01em] text-fg">
-                    {PORTFOLIO.education.school}
-                  </h3>
-                  <p className="text-[13.5px] text-muted">
-                    {PORTFOLIO.education.degree}
-                    <span className="text-subtle">
-                      {" "}
-                      · {PORTFOLIO.education.location}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              <span className="shrink-0 font-mono text-xs text-subtle tabular-nums">
-                {PORTFOLIO.education.period}
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-line bg-card p-4 text-sm">
-              <span className="font-medium text-fg">
-                {PORTFOLIO.leadership.title}
-              </span>
-              <span className="text-muted">
-                {" "}
-                — {PORTFOLIO.leadership.detail}
-              </span>
-            </div>
-          </section>
         </Reveal>
 
         {/* Contact */}
