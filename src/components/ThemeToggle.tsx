@@ -19,18 +19,24 @@ export function ThemeToggle() {
   function toggleTheme() {
     const nextTheme = isDark ? "light" : "dark";
     const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => void;
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
     };
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
 
     if (
       typeof doc.startViewTransition === "function" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      doc.startViewTransition(() => {
+      const transition = doc.startViewTransition(() => {
         setTheme(nextTheme);
+      });
+      transition.finished.finally(() => {
+        root.classList.remove("theme-switching");
       });
     } else {
       setTheme(nextTheme);
+      requestAnimationFrame(() => root.classList.remove("theme-switching"));
     }
   }
 

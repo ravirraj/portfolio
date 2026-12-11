@@ -16,7 +16,7 @@ function PullRequestRow({ pr }: { pr: PullRequestItem }) {
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="group flex w-full items-center justify-between gap-3 px-2 py-3 text-start transition-colors hover:bg-tint/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group flex w-full items-center justify-between gap-3 rounded-lg px-2 py-3 text-start transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-tint/50"
       >
         <div className="flex min-w-0 items-baseline gap-2.5">
           <GitMerge

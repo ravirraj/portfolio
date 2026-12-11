@@ -5,7 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Footer() {
   return (
-    <footer className="no-print mx-auto mt-16 max-w-[760px] px-5 pb-24 sm:mt-20 sm:px-8 lg:pb-14">
+    <footer className="no-print mx-auto mt-16 max-w-[760px] px-5 pb-14 sm:mt-20 sm:px-8">
       <div className="flex flex-col justify-between gap-6 border-t border-line pt-8 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <p className="text-sm font-medium text-fg">{PORTFOLIO.name}</p>

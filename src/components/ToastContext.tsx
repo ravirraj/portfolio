@@ -30,14 +30,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setMessage(msg);
-    setVisible(true);
+  const scheduleHide = useCallback((delay = 2000) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
       setVisible(false);
-    }, 2000);
+    }, delay);
   }, []);
+
+  const showToast = useCallback(
+    (msg: string) => {
+      setMessage(msg);
+      setVisible(true);
+      scheduleHide(2000);
+    },
+    [scheduleHide],
+  );
 
   useEffect(() => {
     return () => {
@@ -51,10 +58,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className={`no-print pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        onPointerEnter={() => {
+          if (hideTimer.current) clearTimeout(hideTimer.current);
+        }}
+        onPointerLeave={() => {
+          if (visible) scheduleHide(1000);
+        }}
+        className={`no-print fixed bottom-6 left-1/2 z-50 -translate-x-1/2 transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
           visible && message
-            ? "translate-y-0 opacity-100 blur-0"
-            : "translate-y-2 opacity-0 blur-[2px]"
+            ? "pointer-events-auto translate-y-0 opacity-100 blur-0"
+            : "pointer-events-none translate-y-2 opacity-0 blur-[2px]"
         }`}
       >
         {message && (

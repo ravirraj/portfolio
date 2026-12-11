@@ -49,7 +49,7 @@ export function CommandDeckHero() {
 
         <nav
           aria-label="Primary links"
-          className="reveal reveal-4 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-mono text-[13px] text-muted"
+          className="reveal reveal-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 font-mono text-[13px] text-muted sm:gap-x-3"
         >
           <Link
             href="/resume"
@@ -59,7 +59,7 @@ export function CommandDeckHero() {
           </Link>
 
           {PORTFOLIO.socials.map((s) => (
-            <span key={s.label} className="inline-flex items-center gap-3">
+            <span key={s.label} className="inline-flex items-center gap-2.5 sm:gap-3">
               <span aria-hidden="true" className="text-subtle">
                 ·
               </span>
@@ -78,7 +78,7 @@ export function CommandDeckHero() {
             </span>
           ))}
 
-          <span className="inline-flex items-center gap-3">
+          <span className="inline-flex items-center gap-2.5 sm:gap-3">
             <span aria-hidden="true" className="text-subtle">
               ·
             </span>

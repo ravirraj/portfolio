@@ -6,7 +6,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group -m-2 flex flex-col justify-between rounded-xl p-2 transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-tint/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+      className="group -m-2 flex flex-col justify-between rounded-xl p-2 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-tint/40"
     >
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-3">
@@ -15,7 +15,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
               {project.title}
             </h3>
             <ArrowUpRight
-              className="h-3.5 w-3.5 text-subtle opacity-50 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 motion-reduce:transition-none"
+              className="h-3.5 w-3.5 text-subtle opacity-50 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
               aria-hidden="true"
             />
           </div>

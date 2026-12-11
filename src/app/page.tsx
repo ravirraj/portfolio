@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { ChessSection } from "@/components/ChessSection";
 import { CommandDeckHero } from "@/components/CommandDeckHero";
 import { ContactSection } from "@/components/ContactSection";
 import { ExperienceRow } from "@/components/ExperienceItem";
@@ -121,6 +122,11 @@ export default function HomePage() {
             username={PORTFOLIO.githubUsername}
             profileUrl={`https://github.com/${PORTFOLIO.githubUsername}`}
           />
+        </Reveal>
+
+        {/* Daily Chess Puzzle */}
+        <Reveal delayMs={40}>
+          <ChessSection />
         </Reveal>
 
         {/* Contact */}
