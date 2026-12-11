@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CommandDeckHero } from "@/components/CommandDeckHero";
 import { ContactSection } from "@/components/ContactSection";
 import { ExperienceRow } from "@/components/ExperienceItem";
 import { GitHubActivity } from "@/components/GitHubActivity";
-import { HeroActions } from "@/components/HeroActions";
 import { ProjectsFilterGrid } from "@/components/ProjectsFilterGrid";
 import { Reveal } from "@/components/Reveal";
 import { ScrollProgressRail } from "@/components/ScrollProgressRail";
@@ -18,46 +18,7 @@ export default function HomePage() {
       <ScrollProgressRail />
 
       <div className="mx-auto max-w-[760px] px-5 sm:px-8">
-        {/* Hero */}
-        <section id="top" className="pb-16 pt-24 sm:pb-20 sm:pt-32">
-          <div className="space-y-7">
-            <div className="reveal reveal-1 flex items-center gap-4">
-              <div className="flex size-12 items-center justify-center rounded-xl border border-line bg-tint font-mono text-sm font-semibold text-fg">
-                {PORTFOLIO.monogram}
-              </div>
-              <div>
-                <h1 className="text-[20px] font-medium tracking-[-0.025em] text-fg">
-                  {PORTFOLIO.name}
-                </h1>
-                <p className="text-[14px] text-subtle">{PORTFOLIO.role}</p>
-              </div>
-            </div>
-
-            <p className="reveal reveal-2 max-w-[620px] text-[26px] font-medium leading-[1.15] tracking-[-0.03em] text-fg sm:text-[34px] sm:leading-[1.12]">
-              {PORTFOLIO.headlineLead}{" "}
-              <span className="text-subtle">{PORTFOLIO.headlineRest}</span>
-            </p>
-
-            <p className="reveal reveal-3 max-w-[580px] text-[15px] leading-[1.85] text-muted">
-              I build distributed web apps &amp; developer tools using{" "}
-              <span className="skill-pill">TypeScript</span>,{" "}
-              <span className="skill-pill">Next.js</span>,{" "}
-              <span className="skill-pill">React</span>, and{" "}
-              <span className="skill-pill">ClickHouse</span>.{" "}
-              {PORTFOLIO.availability.active && (
-                <span className="text-subtle">
-                  {PORTFOLIO.availability.label}.
-                </span>
-              )}
-            </p>
-
-            <div className="reveal reveal-3 font-mono text-xs text-subtle tabular-nums">
-              Based in {PORTFOLIO.location}
-            </div>
-
-            <HeroActions />
-          </div>
-        </section>
+        <CommandDeckHero />
 
         {/* Experience */}
         <Reveal>
