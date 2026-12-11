@@ -13,9 +13,9 @@ interface GitHubActivityProps {
 
 const emptySubscribe = () => () => {};
 
-const CALENDAR_THEME = {
-  light: ["#f0f0f0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
-  dark: ["#1c1c1c", "#0e4429", "#006d32", "#26a641", "#39d353"],
+const HALLOWEEN_THEME = {
+  light: ["#ebebef", "#ffee4a", "#ffc501", "#fe9600", "#d94e04"],
+  dark: ["#1c1c20", "#631c03", "#bd561d", "#fa7a18", "#fddf68"],
 };
 
 export function GitHubActivity({ username, profileUrl }: GitHubActivityProps) {
@@ -49,17 +49,17 @@ export function GitHubActivity({ username, profileUrl }: GitHubActivityProps) {
         </a>
       </div>
 
-      <div className="rounded-xl border border-dashed border-line-strong bg-card/60 p-4 sm:p-5">
+      <div className="rounded-xl border border-line bg-card p-4 shadow-[var(--shadow)] sm:p-5">
         {mounted ? (
           <div className="fade-enter overflow-x-auto text-muted [&_svg]:max-w-full">
             <GitHubCalendar
               username={username}
               year="last"
               colorScheme={colorScheme}
-              theme={CALENDAR_THEME}
+              theme={HALLOWEEN_THEME}
               blockSize={10}
               blockMargin={3}
-              blockRadius={2}
+              blockRadius={3}
               fontSize={12}
               showWeekdayLabels={false}
             />
