@@ -50,15 +50,20 @@ export default function ResumePage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-sm font-medium text-fg">
                     {item.company} ·{" "}
-                    <span className="text-muted">{item.mode}</span>
+                    <span className="text-muted">{item.role}</span>
                   </h3>
                   <span className="font-mono text-xs text-subtle tabular-nums">
                     {item.period}
                   </span>
                 </div>
                 <ul className="list-disc space-y-1.5 ps-4 text-sm leading-relaxed text-muted marker:text-subtle">
-                  {item.highlights.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
+                  {item.prs.map((pr) => (
+                    <li key={pr.number}>
+                      <span className="font-mono text-xs text-fg">
+                        #{pr.number}
+                      </span>{" "}
+                      — {pr.description}
+                    </li>
                   ))}
                 </ul>
               </div>

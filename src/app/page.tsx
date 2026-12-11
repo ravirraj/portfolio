@@ -18,20 +18,20 @@ export default function HomePage() {
       <div className="mx-auto max-w-[760px] px-5 sm:px-8">
         <CommandDeckHero />
 
-        {/* Open Source Contributions */}
+        {/* Experience */}
         <Reveal>
           <section id="work" className="scroll-mt-16 py-12 sm:py-16">
-            <p className="eyebrow mb-2">Open Source</p>
+            <p className="eyebrow mb-2">Experience</p>
             <h2 className="mb-10 text-[22px] font-medium tracking-[-0.02em] text-fg sm:text-[24px]">
-              Contributions &amp; merged PRs
+              Open source contributions
             </h2>
 
-            <ol className="space-y-12">
+            <ol className="space-y-10">
               {PORTFOLIO.contributions.map((item, index) => (
                 <ExperienceRow
-                  key={`${item.company}-${item.period}`}
+                  key={item.company}
                   item={item}
-                  defaultExpanded={index === 0}
+                  defaultExpandedFirstPr={index === 0}
                 />
               ))}
             </ol>

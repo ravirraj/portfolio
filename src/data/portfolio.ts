@@ -1,17 +1,20 @@
+export interface PullRequestItem {
+  number: number;
+  title: string;
+  url: string;
+  mergedAt: string;
+  description: string;
+}
+
 export interface ContributionItem {
   company: string;
-  monogram: string;
-  badgeBg?: string;
-  badgeFg?: string;
-  active?: boolean;
+  logoUrl: string;
+  repoUrl: string;
   role: string;
-  mode: string;
   period: string;
-  location: string;
-  summary: string;
+  productSummary: string;
   stack: string[];
-  highlights: string[];
-  url?: string;
+  prs: PullRequestItem[];
 }
 
 export interface StackGroup {
@@ -45,20 +48,67 @@ export const PORTFOLIO = {
   contributions: [
     {
       company: "answerLoops",
-      monogram: "AL",
-      active: false,
+      logoUrl: "https://avatars.githubusercontent.com/u/296853550?v=4",
+      repoUrl: "https://github.com/answerLoops/answerLoops",
       role: "Open Source Contributor",
-      mode: "Merged PRs: #637, #653, #745",
       period: "Nov — Dec 2026",
-      location: "AI Customer Support Platform",
-      summary:
-        "Shipped authentication, transactional bulk ticket actions, and accessible dashboard previews.",
+      productSummary:
+        "AI-powered community Q&A and support platform connecting Discord, GitHub, and Slack.",
       stack: ["TypeScript", "Next.js", "PostgreSQL"],
-      url: "https://github.com/ravirraj",
-      highlights: [
-        "Implemented GitHub sign-in with verified email checks alongside Google; now live on answerLoops.",
-        "Built a bulk action to mark tickets as seen without losing new replies, using PostgreSQL transactions.",
-        "Added a five-ticket dashboard preview with accessible controls and wrote automated auth & PostgreSQL regression tests.",
+      prs: [
+        {
+          number: 745,
+          title: "feat: add GitHub as a sign-in method",
+          url: "https://github.com/answerLoops/answerLoops/pull/745",
+          mergedAt: "Dec 2, 2026",
+          description:
+            "Added GitHub OAuth sign-in alongside Google, gated on environment credentials and requiring a verified primary GitHub email before resolving or creating an account.",
+        },
+        {
+          number: 701,
+          title: "feat: add activity channel breakdown and ticket channel filter",
+          url: "https://github.com/answerLoops/answerLoops/pull/701",
+          mergedAt: "Nov 24, 2026",
+          description:
+            "Added channel breakdown chips to the dashboard Activity panel and a matching channel filter on the tickets view so teams can jump straight to unseen replies by source.",
+        },
+        {
+          number: 653,
+          title: "feat: add Mark all as seen to dashboard Activity panel",
+          url: "https://github.com/answerLoops/answerLoops/pull/653",
+          mergedAt: "Nov 22, 2026",
+          description:
+            "Built a transactional PostgreSQL bulk action with inline confirmation, Escape/focus handling, and duplicate-submit protection to mark unseen tickets as seen without dropping newer replies.",
+        },
+        {
+          number: 637,
+          title: "fix: collapse dashboard Activity panel by default",
+          url: "https://github.com/answerLoops/answerLoops/pull/637",
+          mergedAt: "Nov 20, 2026",
+          description:
+            "Updated the dashboard Activity panel to start collapsed while keeping the unseen count visible, revealing a five-ticket preview on demand without extra fetches.",
+        },
+      ],
+    },
+    {
+      company: "Oxynote",
+      logoUrl: "https://avatars.githubusercontent.com/u/224791987?v=4",
+      repoUrl: "https://github.com/oxynote/oxynote",
+      role: "Open Source Contributor",
+      period: "Dec 2026",
+      productSummary:
+        "Open-source technical wiki connected directly to the systems it documents.",
+      stack: ["Go", "WebSockets", "Session Auth"],
+      prs: [
+        {
+          number: 605,
+          title:
+            "fix(auth-realtime): revalidate sessions before handling realtime messages",
+          url: "https://github.com/oxynote/oxynote/pull/605",
+          mergedAt: "Dec 10, 2026",
+          description:
+            "Revalidated realtime WebSocket sessions when their stored expiry is reached so expired sessions cannot continue modifying documents, updating connection context on renewal without extending lifetime.",
+        },
       ],
     },
   ] satisfies ContributionItem[],
