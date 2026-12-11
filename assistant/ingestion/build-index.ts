@@ -29,6 +29,29 @@ export interface BuildIndexResult {
   skippedIncremental: boolean;
 }
 
+function computePipelineHash(
+  rootDir: string,
+  chunking?: ChunkingOptions,
+): string {
+  const files = [
+    "assistant/ingestion/schema.ts",
+    "assistant/ingestion/normalize.ts",
+    "assistant/ingestion/chunk.ts",
+  ];
+  const fileContents = files.map((f) => {
+    const p = path.join(rootDir, f);
+    return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
+  });
+  return sha256(
+    JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      indexFormatVersion: INDEX_FORMAT_VERSION,
+      chunking: chunking ?? {},
+      fileContents,
+    }),
+  );
+}
+
 export function buildKnowledgeIndex(
   options: BuildIndexOptions = {},
 ): BuildIndexResult {
@@ -41,6 +64,7 @@ export function buildKnowledgeIndex(
     throw new Error("No approved source documents discovered.");
   }
 
+  const pipelineHash = computePipelineHash(rootDir, options.chunking);
   const sourceHashes: Record<string, string> = {};
   for (const doc of documents) {
     validateSourceDocument(doc);
@@ -62,34 +86,54 @@ export function buildKnowledgeIndex(
       const existingManifest = JSON.parse(
         fs.readFileSync(manifestPath, "utf8"),
       ) as IndexManifest;
+      validateIndexManifest(existingManifest);
       if (
-        existingManifest.schemaVersion === SCHEMA_VERSION &&
-        existingManifest.indexFormatVersion === INDEX_FORMAT_VERSION &&
+        existingManifest.pipelineHash === pipelineHash &&
         JSON.stringify(existingManifest.sourceHashes) ===
           JSON.stringify(sourceHashes)
       ) {
         const existingChunks = JSON.parse(
           fs.readFileSync(chunksPath, "utf8"),
         ) as KnowledgeChunk[];
-        return {
-          manifest: existingManifest,
-          chunks: existingChunks,
-          skippedIncremental: true,
-        };
+        if (
+          Array.isArray(existingChunks) &&
+          existingChunks.length === existingManifest.chunkCount
+        ) {
+          for (const c of existingChunks) validateKnowledgeChunk(c);
+          return {
+            manifest: existingManifest,
+            chunks: existingChunks,
+            skippedIncremental: true,
+          };
+        }
       }
     } catch {
-      // Rebuild cleanly if existing index files are unreadable.
+      // Rebuild cleanly if existing index files are missing, corrupted, or stale.
     }
   }
 
   const allChunks: KnowledgeChunk[] = [];
-  const globalSeenHashes = new Set<string>();
+  const globalSeenByHash = new Map<string, number>();
   const seenChunkIds = new Set<string>();
 
   for (const doc of documents) {
     const docChunks = chunkDocument(doc, options.chunking);
     for (const chunk of docChunks) {
-      if (globalSeenHashes.has(chunk.contentHash)) continue;
+      const existingIdx = globalSeenByHash.get(chunk.contentHash);
+      if (existingIdx !== undefined) {
+        const existing = allChunks[existingIdx];
+        const alts = new Set(existing.metadata.alternateSources ?? []);
+        if (chunk.sourceReference !== existing.sourceReference) {
+          alts.add(chunk.sourceReference);
+        }
+        if (chunk.metadata.sourcePath !== existing.metadata.sourcePath) {
+          alts.add(chunk.metadata.sourcePath);
+        }
+        if (alts.size > 0) {
+          existing.metadata.alternateSources = Array.from(alts);
+        }
+        continue;
+      }
       if (seenChunkIds.has(chunk.id)) {
         throw new Error(`Duplicate chunk ID generated: ${chunk.id}`);
       }
@@ -97,7 +141,7 @@ export function buildKnowledgeIndex(
         throw new Error(`Invalid sourceReference on chunk ${chunk.id}`);
       }
       validateKnowledgeChunk(chunk);
-      globalSeenHashes.add(chunk.contentHash);
+      globalSeenByHash.set(chunk.contentHash, allChunks.length);
       seenChunkIds.add(chunk.id);
       allChunks.push({
         ...chunk,
@@ -117,6 +161,7 @@ export function buildKnowledgeIndex(
   const manifest: IndexManifest = {
     schemaVersion: SCHEMA_VERSION,
     indexFormatVersion: INDEX_FORMAT_VERSION,
+    pipelineHash,
     sourceHashes,
     documentCount: documents.length,
     chunkCount: allChunks.length,

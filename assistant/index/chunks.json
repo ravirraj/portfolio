@@ -73,8 +73,8 @@
     "id": "profile-raviraj-patil::public-links::0",
     "parentDocumentId": "profile-raviraj-patil",
     "sectionHeading": "Public Links",
-    "content": "## Raviraj Patil > Public Links\n\n- Website: https://ravirraj.dev\n- GitHub: https://github.com/ravirraj\n- LinkedIn: https://linkedin.com/in/ravirraj",
-    "normalizedText": "Raviraj Patil > Public Links - Website: https://ravirraj.dev - GitHub: https://github.com/ravirraj - LinkedIn: https://linkedin.com/in/ravirraj",
+    "content": "## Raviraj Patil > Public Links\n\n- Website: https://ravirraj.dev\n- Résumé: https://ravirraj.dev/resume\n- Email: ravirrajpatil@gmail.com\n- GitHub: https://github.com/ravirraj\n- LinkedIn: https://linkedin.com/in/ravirraj",
+    "normalizedText": "Raviraj Patil > Public Links - Website: https://ravirraj.dev - Résumé: https://ravirraj.dev/resume - Email: ravirrajpatil@gmail.com - GitHub: https://github.com/ravirraj - LinkedIn: https://linkedin.com/in/ravirraj",
     "sourceReference": "https://ravirraj.dev",
     "category": "profile",
     "entities": [
@@ -100,8 +100,8 @@
       "chunkIndex": 2,
       "isUntrustedEvidence": true
     },
-    "contentHash": "b37496f4ff11b532205762e1570e377bf980aa8e6bf7e7e169de1d7600a94da5",
-    "approxTokens": 37
+    "contentHash": "3cde77c716f404ad6d695d2bb5f944a638d4f587e8866fa624647bf71f83e53b",
+    "approxTokens": 55
   },
   {
     "id": "skills-technical-stack::languages::0",

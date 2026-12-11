@@ -40,6 +40,7 @@ export interface ChunkMetadata {
   headingPath: string[];
   chunkIndex: number;
   isUntrustedEvidence: true;
+  alternateSources?: string[];
   /** Extensible hooks for Phase 2+ lexical, dense, and hybrid retrieval. */
   retrieval?: {
     bm25Terms?: Record<string, number>;
@@ -71,6 +72,7 @@ export interface KnowledgeChunk {
 export interface IndexManifest {
   schemaVersion: string;
   indexFormatVersion: string;
+  pipelineHash?: string;
   sourceHashes: Record<string, string>;
   documentCount: number;
   chunkCount: number;

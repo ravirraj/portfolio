@@ -40,6 +40,9 @@ const ALLOWLISTED_MDX_FILES = [
 
 export function isAllowedSourcePath(relPath: string): boolean {
   const normalized = relPath.replace(/\\/g, "/").replace(/^\.\//, "");
+  if (normalized.includes("..") || path.isAbsolute(relPath)) {
+    return false;
+  }
   if (SENSITIVE_PATTERNS.some((re) => re.test(normalized))) {
     return false;
   }
@@ -51,6 +54,20 @@ export function isAllowedSourcePath(relPath: string): boolean {
     return true;
   }
   return false;
+}
+
+function resolveSafeRepoFile(rootDir: string, relPath: string): string | null {
+  const absPath = path.resolve(rootDir, relPath);
+  if (!fs.existsSync(absPath)) return null;
+  const realRoot = fs.realpathSync(rootDir);
+  const realFile = fs.realpathSync(absPath);
+  const rootPrefix = realRoot.endsWith(path.sep)
+    ? realRoot
+    : realRoot + path.sep;
+  if (!realFile.startsWith(rootPrefix)) {
+    throw new Error(`Symlink or path escape blocked: ${relPath}`);
+  }
+  return realFile;
 }
 
 function makeDoc(
@@ -98,6 +115,8 @@ export function buildPortfolioConfigDocuments(): SourceDocument[] {
     `## Public Links`,
     "",
     `- Website: ${PORTFOLIO.siteUrl}`,
+    `- Résumé: ${PORTFOLIO.siteUrl}/resume`,
+    `- Email: ${PORTFOLIO.email}`,
     ...PORTFOLIO.socials.map((s) => `- ${s.label}: ${s.href}`),
   ].join("\n");
 
@@ -209,10 +228,10 @@ export function loadAllowlistedMdxProjects(rootDir: string): SourceDocument[] {
 
   for (const relPath of ALLOWLISTED_MDX_FILES) {
     if (!isAllowedSourcePath(relPath)) continue;
-    const absPath = path.join(rootDir, relPath);
-    if (!fs.existsSync(absPath)) continue;
+    const realPath = resolveSafeRepoFile(rootDir, relPath);
+    if (!realPath) continue;
 
-    const raw = fs.readFileSync(absPath, "utf8");
+    const raw = fs.readFileSync(realPath, "utf8");
     const { data, content } = matter(raw);
     const slug = path.basename(relPath, ".mdx");
     const title = String(data.title ?? slug);
@@ -264,10 +283,10 @@ export function loadAllowlistedKnowledgeDocs(
     if (!isAllowedSourcePath(relPath)) {
       throw new Error(`Disallowed or sensitive source path blocked: ${relPath}`);
     }
-    const absPath = path.join(rootDir, relPath);
-    if (!fs.existsSync(absPath)) continue;
+    const realPath = resolveSafeRepoFile(rootDir, relPath);
+    if (!realPath) continue;
 
-    const raw = fs.readFileSync(absPath, "utf8");
+    const raw = fs.readFileSync(realPath, "utf8");
     const { data, content } = matter(raw);
     if (!content.trim()) {
       throw new Error(`Empty knowledge document: ${relPath}`);

@@ -1,0 +1,328 @@
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import type { EmbeddingProvider } from "../embeddings/interface.ts";
+import { TransformersEmbeddingProvider } from "../embeddings/provider.ts";
+import { validateKnowledgeChunk, type KnowledgeChunk } from "../ingestion/schema.ts";
+import { BM25Index } from "./bm25.ts";
+import { selectContext } from "./context.ts";
+import { reciprocalRankFusion } from "./fusion.ts";
+import { SemanticIndex } from "./semantic.ts";
+import type {
+  RankedCandidate,
+  RetrievalFilters,
+  RetrievalMode,
+  RetrievalQueryOptions,
+  RetrievalResponse,
+  RetrievedChunkResult,
+} from "./types.ts";
+
+export interface RetrieverConfig {
+  indexDir?: string;
+  provider?: EmbeddingProvider;
+}
+
+function filterChunkIds(
+  chunks: KnowledgeChunk[],
+  filters?: RetrievalFilters,
+): Set<string> | undefined {
+  if (!filters) return undefined;
+  const hasCat = filters.categories && filters.categories.length > 0;
+  const hasTech = filters.technologies && filters.technologies.length > 0;
+  const hasRepo = Boolean(filters.projectOrRepo);
+  if (!hasCat && !hasTech && !hasRepo) return undefined;
+
+  const techSet = hasTech
+    ? new Set(filters.technologies!.map((t) => t.toLowerCase()))
+    : null;
+  const repoLower = filters.projectOrRepo?.toLowerCase();
+
+  const ids = new Set<string>();
+  for (const c of chunks) {
+    if (hasCat && !filters.categories!.includes(c.category)) continue;
+    if (
+      techSet &&
+      !c.technologies.some((t) => techSet.has(t.toLowerCase()))
+    ) {
+      continue;
+    }
+    if (
+      repoLower &&
+      c.metadata.projectOrRepo?.toLowerCase() !== repoLower
+    ) {
+      continue;
+    }
+    ids.add(c.id);
+  }
+  return ids;
+}
+
+export class HybridRetriever {
+  readonly chunks: KnowledgeChunk[];
+  private readonly chunkMap: Map<string, KnowledgeChunk>;
+  private readonly bm25: BM25Index;
+  private readonly indexDir: string;
+  private readonly provider: EmbeddingProvider;
+  private semanticIndex: SemanticIndex | null = null;
+  private semanticLoadError: string | null = null;
+
+  constructor(config: RetrieverConfig = {}) {
+    this.indexDir =
+      config.indexDir ?? path.join(process.cwd(), "assistant", "index");
+    const chunksPath = path.join(this.indexDir, "chunks.json");
+    if (!fs.existsSync(chunksPath)) {
+      throw new Error(
+        `Missing chunks index at ${chunksPath}. Run \`pnpm assistant:index\`.`,
+      );
+    }
+
+    const parsed = JSON.parse(
+      fs.readFileSync(chunksPath, "utf8"),
+    ) as KnowledgeChunk[];
+    for (const c of parsed) validateKnowledgeChunk(c);
+
+    this.chunks = parsed;
+    this.chunkMap = new Map(parsed.map((c) => [c.id, c]));
+    this.bm25 = new BM25Index(parsed);
+    this.provider = config.provider ?? new TransformersEmbeddingProvider();
+  }
+
+  private getSemanticIndex(): SemanticIndex {
+    if (this.semanticIndex) return this.semanticIndex;
+    if (this.semanticLoadError) {
+      throw new Error(this.semanticLoadError);
+    }
+    try {
+      this.semanticIndex = SemanticIndex.fromFiles(
+        this.chunks,
+        path.join(this.indexDir, "embeddings.bin"),
+        path.join(this.indexDir, "embeddings-manifest.json"),
+        this.provider,
+      );
+      return this.semanticIndex;
+    } catch (err) {
+      this.semanticLoadError =
+        err instanceof Error ? err.message : String(err);
+      throw err;
+    }
+  }
+
+  private toResult(
+    chunkId: string,
+    mode: RetrievalMode,
+    rank: number,
+    scores: {
+      lexicalRank?: number;
+      lexicalScore?: number;
+      semanticRank?: number;
+      semanticScore?: number;
+      fusionScore?: number;
+    },
+  ): RetrievedChunkResult {
+    const chunk = this.chunkMap.get(chunkId)!;
+    return {
+      chunkId: chunk.id,
+      parentDocumentId: chunk.parentDocumentId,
+      sectionHeading: chunk.sectionHeading,
+      content: chunk.content,
+      sourceReference: chunk.sourceReference,
+      category: chunk.category,
+      technologies: chunk.technologies,
+      metadata: chunk.metadata,
+      approxTokens: chunk.approxTokens,
+      mode,
+      finalRank: rank,
+      ...scores,
+    };
+  }
+
+  async retrieve(
+    query: string,
+    options: RetrievalQueryOptions = {},
+  ): Promise<RetrievalResponse> {
+    const tTotal0 = performance.now();
+    const requestedMode: RetrievalMode = options.mode ?? "hybrid";
+    const topK = options.topK ?? 5;
+    const lexicalTopK = options.lexicalTopK ?? Math.max(topK * 3, 12);
+    const semanticTopK = options.semanticTopK ?? Math.max(topK * 3, 12);
+    const allowedIds = filterChunkIds(this.chunks, options.filters);
+
+    if (!query.trim()) {
+      return {
+        query,
+        requestedMode,
+        actualMode: requestedMode,
+        degraded: false,
+        insufficientEvidence: true,
+        results: [],
+        contextText: "",
+        totalContextTokens: 0,
+        timings: {
+          lexicalMs: 0,
+          embeddingInitMs: 0,
+          queryEmbeddingMs: 0,
+          similarityMs: 0,
+          fusionMs: 0,
+          contextSelectionMs: 0,
+          totalMs: Math.round(performance.now() - tTotal0),
+        },
+      };
+    }
+
+    let lexicalMs = 0;
+    let lexicalCandidates: RankedCandidate[] = [];
+    if (requestedMode === "lexical" || requestedMode === "hybrid") {
+      const tLex0 = performance.now();
+      lexicalCandidates = this.bm25.search(query, lexicalTopK, allowedIds);
+      lexicalMs = Math.round(performance.now() - tLex0);
+    }
+
+    let embeddingInitMs = 0;
+    let queryEmbeddingMs = 0;
+    let similarityMs = 0;
+    let semanticCandidates: RankedCandidate[] = [];
+    let degraded = false;
+    let degradedReason: string | undefined;
+    let actualMode: RetrievalMode = requestedMode;
+
+    if (requestedMode === "semantic" || requestedMode === "hybrid") {
+      try {
+        const sem = this.getSemanticIndex();
+        const res = await sem.search(query, semanticTopK, allowedIds);
+        semanticCandidates = res.candidates;
+        embeddingInitMs = res.initMs;
+        queryEmbeddingMs = res.queryEmbeddingMs;
+        similarityMs = res.similarityMs;
+      } catch (err) {
+        degraded = true;
+        degradedReason = err instanceof Error ? err.message : String(err);
+        actualMode = "lexical";
+        if (requestedMode === "semantic") {
+          const tLex0 = performance.now();
+          lexicalCandidates = this.bm25.search(query, lexicalTopK, allowedIds);
+          lexicalMs = Math.round(performance.now() - tLex0);
+        }
+      }
+    }
+
+    let fusionMs = 0;
+    let rawResults: RetrievedChunkResult[] = [];
+
+    if (actualMode === "lexical") {
+      rawResults = lexicalCandidates.slice(0, topK).map((c) =>
+        this.toResult(c.chunkId, "lexical", c.rank, {
+          lexicalRank: c.rank,
+          lexicalScore: c.score,
+        }),
+      );
+    } else if (actualMode === "semantic") {
+      rawResults = semanticCandidates.slice(0, topK).map((c) =>
+        this.toResult(c.chunkId, "semantic", c.rank, {
+          semanticRank: c.rank,
+          semanticScore: c.score,
+        }),
+      );
+    } else {
+      const tFus0 = performance.now();
+      const fused = reciprocalRankFusion(
+        lexicalCandidates,
+        semanticCandidates,
+        {
+          k: options.rrfK ?? 60,
+          lexicalWeight: options.lexicalWeight ?? 1,
+          semanticWeight: options.semanticWeight ?? 1,
+          topK: Math.max(topK * 2, 10),
+        },
+      );
+      fusionMs = Math.round(performance.now() - tFus0);
+      rawResults = fused.map((f) =>
+        this.toResult(f.chunkId, "hybrid", f.finalRank, {
+          lexicalRank: f.lexicalRank,
+          lexicalScore: f.lexicalScore,
+          semanticRank: f.semanticRank,
+          semanticScore: f.semanticScore,
+          fusionScore: f.fusionScore,
+        }),
+      );
+    }
+
+    const tCtx0 = performance.now();
+    const ctx = selectContext(rawResults, this.chunkMap, {
+      maxContextTokens: options.maxContextTokens,
+      minSemanticScore: options.minSemanticScore,
+    });
+    const contextSelectionMs = Math.round(performance.now() - tCtx0);
+
+    return {
+      query,
+      requestedMode,
+      actualMode,
+      degraded,
+      degradedReason,
+      insufficientEvidence: ctx.insufficientEvidence,
+      results: ctx.selected.slice(0, topK),
+      contextText: ctx.contextText,
+      totalContextTokens: ctx.totalContextTokens,
+      timings: {
+        lexicalMs,
+        embeddingInitMs,
+        queryEmbeddingMs,
+        similarityMs,
+        fusionMs,
+        contextSelectionMs,
+        totalMs: Math.round(performance.now() - tTotal0),
+      },
+    };
+  }
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  const args = process.argv.slice(2);
+  let mode: RetrievalMode = "hybrid";
+  const queryParts: string[] = [];
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--mode" && args[i + 1]) {
+      const m = args[++i] as RetrievalMode;
+      if (m === "lexical" || m === "semantic" || m === "hybrid") mode = m;
+    } else {
+      queryParts.push(args[i]);
+    }
+  }
+
+  const query = queryParts.join(" ").trim();
+  if (!query) {
+    console.error(
+      'Usage: pnpm assistant:search "<query>" [--mode lexical|semantic|hybrid]',
+    );
+    process.exit(1);
+  }
+
+  const retriever = new HybridRetriever();
+  retriever
+    .retrieve(query, { mode, topK: 5 })
+    .then((res) => {
+      console.log(
+        `Query: "${res.query}" | requested=${res.requestedMode} actual=${res.actualMode} degraded=${res.degraded} insufficientEvidence=${res.insufficientEvidence}`,
+      );
+      if (res.degradedReason) {
+        console.log(`Degraded reason: ${res.degradedReason}`);
+      }
+      console.log(
+        `Timings (ms): total=${res.timings.totalMs} lexical=${res.timings.lexicalMs} init=${res.timings.embeddingInitMs} embed=${res.timings.queryEmbeddingMs} sim=${res.timings.similarityMs} fusion=${res.timings.fusionMs} ctx=${res.timings.contextSelectionMs}`,
+      );
+      for (const r of res.results) {
+        console.log(
+          `#${r.finalRank} ${r.chunkId} [${r.sectionHeading}] (${r.sourceReference}) | lex=${r.lexicalRank ?? "-"}(${r.lexicalScore?.toFixed(3) ?? "-"}) sem=${r.semanticRank ?? "-"}(${r.semanticScore?.toFixed(3) ?? "-"}) rrf=${r.fusionScore?.toFixed(4) ?? "-"}`,
+        );
+      }
+      console.log(`\nContext (~${res.totalContextTokens} tokens):\n${res.contextText}`);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
