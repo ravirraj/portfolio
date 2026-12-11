@@ -1,0 +1,38 @@
+---
+title: "Forma UI"
+summary: "Accessible, zero-runtime-overhead React component primitives with origin-aware popovers, keyboard navigation, and spring physics."
+role: "Author & Maintainer"
+year: "2025"
+timeline: "Ongoing"
+featured: true
+order: 2
+stack: ["React", "TypeScript", "Tailwind CSS", "CSS @starting-style", "Playwright"]
+metrics: ["3.8 kB gzipped", "100% keyboard navigable", "24 primitives"]
+image: "/images/projects/forma-ui.svg"
+liveUrl: "https://example.com/forma"
+repoUrl: "https://github.com/alexrivera/forma-ui"
+---
+
+## Problem
+
+Product teams kept rebuilding the same dialogs, command palettes, and toast stacks—often shipping broken focus traps, sluggish `ease-in` dropdowns, or `scale(0)` popovers that felt disconnected from their triggers.
+
+## Technical Approach
+
+Forma UI packages 24 unstyled-first primitives with sensible, tactile defaults out of the box:
+
+- **Origin-aware motion**: Popovers and menus compute `--transform-origin` relative to their anchor element so they expand naturally from the trigger rather than the center.
+- **Interruptible CSS transitions**: State changes use CSS transitions and `@starting-style` rather than keyframes, so rapid open/close interactions retarget smoothly without restarting from zero.
+- **Instant subsequent tooltips**: Once a tooltip is open, hovering adjacent controls skips the initial delay and transition duration so toolbars feel immediate.
+
+## Architecture Decisions
+
+Instead of shipping a JS animation runtime as a peer dependency, Forma relies on compositor-only `transform` and `opacity` transitions by default, with optional spring hooks for draggable sheets and drawers.
+
+Every component ships with Playwright accessibility tests verifying roving `tabIndex`, `aria-activedescendant`, and `prefers-reduced-motion` behavior.
+
+## Outcomes
+
+- Reduced component bundle footprint to **3.8 kB gzipped** (tree-shakeable).
+- Eliminated focus-management regressions across 8 production web apps.
+- Documented with interactive live playgrounds where every timing curve can be inspected in slow motion.

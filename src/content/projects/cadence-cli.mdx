@@ -1,0 +1,30 @@
+---
+title: "Cadence CLI"
+summary: "Zero-config local dev orchestrator that pairs parallel service runners with instant HTTPS preview tunnels and unified log filtering."
+role: "Creator"
+year: "2024"
+timeline: "2 months"
+featured: true
+order: 4
+stack: ["Go", "TypeScript", "WebSockets", "SQLite", "Docker"]
+metrics: ["1.2s cold start", "Single 11MB binary", "Cross-platform"]
+image: "/images/projects/cadence-cli.svg"
+repoUrl: "https://github.com/alexrivera/cadence-cli"
+---
+
+## Problem
+
+Full-stack local development required juggling four terminal tabs, remembering port numbers, and manually restarting ngrok tunnels whenever webhook URLs changed.
+
+## Technical Approach
+
+Cadence reads a single `cadence.toml` manifest (or auto-detects `package.json` workspaces) and boots every service behind deterministic `.localhost` routes.
+
+- **Multiplexed terminal UI**: Color-coded, prefix-aligned log streams with instant regex filtering and keyboard-only pane switching.
+- **Stable preview URLs**: Built-in reverse proxy with persistent subdomain mapping so Stripe and OAuth callbacks never need reconfiguring.
+- **Graceful shutdown**: Sends `SIGTERM` trees cleanly across child process groups so orphan Node/Go processes never linger on ports.
+
+## Outcomes
+
+- Cut new-engineer local environment setup from **45 minutes to under 3 minutes**.
+- Ships as a single **11MB static binary** with zero runtime dependencies.

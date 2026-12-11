@@ -1,0 +1,44 @@
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import type { ProjectMeta } from "@/lib/projects";
+
+export function ProjectCard({ project }: { project: ProjectMeta }) {
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className="group flex flex-col justify-between rounded-xl p-2 -m-2 transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-tint/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    >
+      <div className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-[15.5px] font-medium tracking-[-0.01em] text-fg">
+              {project.title}
+            </h3>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 -translate-x-1 translate-y-0.5 text-subtle opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+              aria-hidden="true"
+            />
+          </div>
+          <span className="font-mono text-xs text-subtle tabular-nums">
+            {project.year}
+          </span>
+        </div>
+
+        <p className="text-[14px] leading-[1.65] text-muted">
+          {project.tagline}
+        </p>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        {project.stack.slice(0, 4).map((tech) => (
+          <span
+            key={tech}
+            className="rounded-md border border-line bg-tint px-2 py-0.5 font-mono text-[11px] text-subtle transition-colors group-hover:border-line-strong group-hover:text-muted"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </Link>
+  );
+}

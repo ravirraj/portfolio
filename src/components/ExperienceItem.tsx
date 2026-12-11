@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import type { ExperienceItem } from "@/data/portfolio";
+
+export function ExperienceRow({ item }: { item: ExperienceItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const isCurrent = item.period.toLowerCase().includes("now");
+
+  return (
+    <li className="space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line font-mono text-xs font-semibold"
+            style={{
+              backgroundColor: item.badgeBg,
+              color: item.badgeFg,
+            }}
+            aria-hidden="true"
+          >
+            {item.monogram}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-[15.5px] font-medium tracking-[-0.01em] text-fg">
+                {item.company}
+              </h3>
+              {isCurrent && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-tint px-2 py-0.5 font-mono text-[10.5px] font-medium text-fg">
+                  <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green" />
+                  </span>
+                  Working
+                </span>
+              )}
+            </div>
+            <p className="text-[13.5px] text-muted">
+              {item.role}
+              <span className="text-subtle"> · {item.location}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="shrink-0 text-end font-mono text-xs text-subtle tabular-nums">
+          <p>{item.mode}</p>
+          <p>{item.period}</p>
+        </div>
+      </div>
+
+      <p className="text-[14.5px] leading-[1.65] text-muted">{item.summary}</p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          className="pressable inline-flex items-center gap-2 text-xs font-medium text-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className="relative inline-flex size-3.5 items-center justify-center">
+            <span className="h-[1px] w-2.5 bg-current" />
+            <span
+              className={`absolute h-2.5 w-[1px] bg-current transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                expanded ? "scale-y-0" : "scale-y-100"
+              }`}
+            />
+          </span>
+          <span>
+            {expanded ? "Show less" : `${item.highlights.length} highlights`}
+          </span>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {item.stack.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-md border border-line bg-tint px-2 py-0.5 font-mono text-[11px] text-subtle"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          expanded
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0"
+        }`}
+        aria-hidden={!expanded}
+      >
+        <div className="overflow-hidden">
+          <ul className="grid gap-x-8 gap-y-2.5 pt-2 sm:grid-cols-2">
+            {item.highlights.map((bullet) => (
+              <li
+                key={bullet}
+                className="flex items-start gap-2.5 text-[13.5px] leading-[1.6] text-muted"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-[10px] h-[1px] w-2.5 shrink-0 bg-line-strong"
+                />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </li>
+  );
+}

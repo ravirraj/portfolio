@@ -1,0 +1,32 @@
+---
+title: "Ledgerflow"
+summary: "Idempotent webhook orchestrator and usage-based billing engine built on PostgreSQL advisory locks and deterministic state machines."
+role: "Full-Stack Engineer"
+year: "2025"
+timeline: "3 months"
+featured: true
+order: 3
+stack: ["Node.js", "TypeScript", "PostgreSQL", "Stripe API", "Redis"]
+metrics: ["0 duplicate charges", "99.99% delivery", "< 18ms lock overhead"]
+image: "/images/projects/ledgerflow.svg"
+liveUrl: "https://example.com/ledgerflow"
+repoUrl: "https://github.com/alexrivera/ledgerflow"
+---
+
+## Problem
+
+Out-of-order Stripe webhooks and concurrent usage-aggregation jobs were causing race conditions during plan upgrades and end-of-cycle invoicing.
+
+## Technical Approach
+
+I designed a deterministic state machine backed by PostgreSQL rather than adding a separate distributed workflow cluster:
+
+- **Idempotency keys & deduplication**: Every incoming webhook event is persisted in an append-only `webhook_events` table keyed by provider event ID before any side effect runs.
+- **Advisory locks per customer**: Processing acquires a transaction-scoped `pg_advisory_xact_lock` hashed to the customer ID, serializing concurrent state transitions without locking unrelated tenants.
+- **Dead-letter replay UI**: Failed handlers capture structured diffs and can be replayed safely from an internal audit console.
+
+## Outcomes
+
+- Eliminated duplicate invoice and entitlement drift incidents (**0 incidents** over 14 months).
+- Kept per-event lock acquisition under **18ms** at peak billing-cycle rollover.
+- Simplified onboarding for new engineers by keeping all billing state in standard SQL migrations.

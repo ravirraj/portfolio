@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#09090b"/>
+  <defs>
+    <radialGradient id="glow2" cx="80%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#glow2)"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#18181b" stroke-width="1">
+    <line x1="200" y1="0" x2="200" y2="675"/>
+    <line x1="400" y1="0" x2="400" y2="675"/>
+    <line x1="600" y1="0" x2="600" y2="675"/>
+    <line x1="800" y1="0" x2="800" y2="675"/>
+    <line x1="1000" y1="0" x2="1000" y2="675"/>
+    <line x1="0" y1="168" x2="1200" y2="168"/>
+    <line x1="0" y1="337" x2="1200" y2="337"/>
+    <line x1="0" y1="506" x2="1200" y2="506"/>
+  </g>
+
+  <!-- Spring Curve Card -->
+  <rect x="130" y="120" width="440" height="435" rx="16" fill="#111114" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="166" y="158" width="120" height="10" rx="5" fill="#71717a"/>
+  <path d="M166 440 C 230 440, 240 205, 315 205 C 365 205, 385 268, 430 250 C 460 238, 480 245, 534 245" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="315" cy="205" r="6" fill="#10b981"/>
+  <circle cx="534" cy="245" r="5" fill="#fafafa"/>
+  <rect x="166" y="484" width="108" height="32" rx="8" fill="#18181b" stroke="#27272a"/>
+  <rect x="290" y="484" width="108" height="32" rx="8" fill="#18181b" stroke="#27272a"/>
+  <rect x="414" y="484" width="120" height="32" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-opacity="0.4"/>
+
+  <!-- Origin-Aware Popover Anatomy -->
+  <rect x="630" y="120" width="440" height="435" rx="16" fill="#111114" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="674" y="164" width="144" height="40" rx="10" fill="#fafafa"/>
+  <rect x="702" y="180" width="88" height="8" rx="4" fill="#09090b"/>
+
+  <!-- Origin Anchor Dot -->
+  <circle cx="746" cy="212" r="5" fill="#10b981"/>
+  <path d="M746 218 L746 244" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <rect x="674" y="248" width="352" height="260" rx="14" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+  <rect x="702" y="282" width="180" height="12" rx="6" fill="#e4e4e7"/>
+  <rect x="702" y="310" width="280" height="8" rx="4" fill="#52525b"/>
+  <line x1="702" y1="344" x2="998" y2="344" stroke="#27272a"/>
+  <rect x="702" y="370" width="296" height="36" rx="8" fill="#27272a"/>
+  <rect x="702" y="422" width="296" height="36" rx="8" fill="#111114" stroke="#27272a"/>
+</svg>

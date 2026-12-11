@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#09090b"/>
+  <defs>
+    <radialGradient id="glow3" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#glow3)"/>
+
+  <!-- Sync Connections -->
+  <path d="M350 220 C 460 220, 480 337, 560 337" stroke="#3f3f46" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M350 455 C 460 455, 480 337, 560 337" stroke="#10b981" stroke-width="2"/>
+  <path d="M640 337 C 720 337, 740 220, 850 220" stroke="#10b981" stroke-width="2"/>
+  <path d="M640 337 C 720 337, 740 455, 850 455" stroke="#3f3f46" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <!-- Left Client Nodes -->
+  <rect x="130" y="160" width="220" height="120" rx="14" fill="#111114" stroke="#27272a" stroke-width="1.5"/>
+  <circle cx="164" cy="196" r="6" fill="#71717a"/>
+  <rect x="182" y="191" width="96" height="10" rx="5" fill="#e4e4e7"/>
+  <rect x="164" y="226" width="150" height="8" rx="4" fill="#3f3f46"/>
+
+  <rect x="130" y="395" width="220" height="120" rx="14" fill="#111114" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.5"/>
+  <circle cx="164" cy="431" r="6" fill="#10b981"/>
+  <rect x="182" y="426" width="110" height="10" rx="5" fill="#fafafa"/>
+  <rect x="164" y="461" width="140" height="8" rx="4" fill="#52525b"/>
+
+  <!-- Center CRDT Hub -->
+  <rect x="520" y="265" width="160" height="144" rx="20" fill="#18181b" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.5"/>
+  <circle cx="600" cy="318" r="18" fill="#10b981" fill-opacity="0.16" stroke="#10b981"/>
+  <circle cx="600" cy="318" r="6" fill="#10b981"/>
+  <rect x="556" y="356" width="88" height="10" rx="5" fill="#fafafa"/>
+  <rect x="570" y="378" width="60" height="7" rx="3.5" fill="#71717a"/>
+
+  <!-- Right Replica Nodes -->
+  <rect x="850" y="160" width="220" height="120" rx="14" fill="#111114" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.5"/>
+  <circle cx="884" cy="196" r="6" fill="#10b981"/>
+  <rect x="902" y="191" width="104" height="10" rx="5" fill="#fafafa"/>
+  <rect x="884" y="226" width="144" height="8" rx="4" fill="#52525b"/>
+
+  <rect x="850" y="395" width="220" height="120" rx="14" fill="#111114" stroke="#27272a" stroke-width="1.5"/>
+  <circle cx="884" cy="431" r="6" fill="#71717a"/>
+  <rect x="902" y="426" width="90" height="10" rx="5" fill="#e4e4e7"/>
+  <rect x="884" y="461" width="136" height="8" rx="4" fill="#3f3f46"/>
+</svg>
