@@ -10,6 +10,7 @@
     "assistant:index": "node assistant/ingestion/build-index.ts",
     "assistant:embed": "node assistant/embeddings/build-embeddings.ts",
     "assistant:search": "node assistant/retrieval/retrieve.ts",
+    "assistant:chat": "node assistant/conversation/chat-cli.ts",
     "assistant:test": "node --test assistant/evaluation/*.test.ts"
   },
   "dependencies": {

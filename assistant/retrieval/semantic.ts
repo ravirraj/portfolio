@@ -1,9 +1,11 @@
 import fs from "node:fs";
-import { validateEmbeddingsManifest } from "../embeddings/build-embeddings.ts";
+import { BoundedTtlCache } from "../cache/lru.ts";
+import { validateEmbeddingsManifest } from "../embeddings/manifest.ts";
 import { embeddingConfigKey } from "../embeddings/config.ts";
 import type { EmbeddingProvider, EmbeddingsManifest } from "../embeddings/interface.ts";
 import { assertValidVector, cosineSimilarity } from "../embeddings/similarity.ts";
 import type { KnowledgeChunk } from "../ingestion/schema.ts";
+import { sharedTelemetry } from "../security/telemetry.ts";
 import type { RankedCandidate } from "./types.ts";
 
 export interface SemanticSearchResult {
@@ -17,6 +19,10 @@ export class SemanticIndex {
   readonly manifest: EmbeddingsManifest;
   private readonly vectorsByChunkId = new Map<string, Float32Array>();
   private readonly provider: EmbeddingProvider;
+  private readonly queryCache = new BoundedTtlCache<Float32Array>({
+    maxEntries: 256,
+    ttlMs: 30 * 60_000,
+  });
 
   constructor(
     chunks: KnowledgeChunk[],
@@ -102,7 +108,16 @@ export class SemanticIndex {
 
     const initMs = await this.provider.init();
     const tEmbed0 = performance.now();
-    const queryVec = await this.provider.embedQuery(query);
+    const embedKey = `${embeddingConfigKey(this.provider.config)}:${query.trim().toLowerCase()}`;
+    const { value: queryVec, cacheHit } =
+      await this.queryCache.getOrComputeInflight(embedKey, () =>
+        this.provider.embedQuery(query),
+      );
+    if (cacheHit) {
+      sharedTelemetry.recordCacheHit("embedding");
+    } else {
+      sharedTelemetry.recordCacheMiss("embedding");
+    }
     const queryEmbeddingMs = Math.round(performance.now() - tEmbed0);
     assertValidVector(queryVec, this.manifest.dimensions, "query");
 

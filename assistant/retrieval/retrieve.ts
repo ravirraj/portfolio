@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { BoundedTtlCache } from "../cache/lru.ts";
 import {
   createEmbeddingProvider,
   resolveEmbeddingArtifactPaths,
 } from "../embeddings/factory.ts";
 import type { EmbeddingProvider } from "../embeddings/interface.ts";
+import { sha256 } from "../ingestion/normalize.ts";
 import { validateKnowledgeChunk, type KnowledgeChunk } from "../ingestion/schema.ts";
+import { sharedTelemetry } from "../security/telemetry.ts";
 import { BM25Index } from "./bm25.ts";
 import { selectContext } from "./context.ts";
 import { reciprocalRankFusion } from "./fusion.ts";
@@ -62,9 +65,14 @@ function filterChunkIds(
 
 export class HybridRetriever {
   readonly chunks: KnowledgeChunk[];
+  readonly corpusHash: string;
   private readonly chunkMap: Map<string, KnowledgeChunk>;
   private readonly bm25: BM25Index;
   private readonly indexDir: string;
+  private readonly retrievalCache = new BoundedTtlCache<RetrievalResponse>({
+    maxEntries: 256,
+    ttlMs: 15 * 60_000,
+  });
   private provider: EmbeddingProvider | null;
   private semanticIndex: SemanticIndex | null = null;
   private semanticLoadError: string | null = null;
@@ -79,11 +87,11 @@ export class HybridRetriever {
       );
     }
 
-    const parsed = JSON.parse(
-      fs.readFileSync(chunksPath, "utf8"),
-    ) as KnowledgeChunk[];
+    const chunksRaw = fs.readFileSync(chunksPath, "utf8");
+    const parsed = JSON.parse(chunksRaw) as KnowledgeChunk[];
     for (const c of parsed) validateKnowledgeChunk(c);
 
+    this.corpusHash = sha256(chunksRaw);
     this.chunks = parsed;
     this.chunkMap = new Map(parsed.map((c) => [c.id, c]));
     this.bm25 = new BM25Index(parsed);
@@ -183,6 +191,14 @@ export class HybridRetriever {
         },
       };
     }
+
+    const cacheKey = `${this.corpusHash}:${requestedMode}:${options.strategy ?? "auto"}:${topK}:${this.provider?.config.modelId ?? process.env.EMBEDDING_PROVIDER ?? "local"}:${JSON.stringify(options.filters ?? {})}:${query.trim().toLowerCase()}`;
+    const cached = this.retrievalCache.get(cacheKey);
+    if (cached) {
+      sharedTelemetry.recordCacheHit("retrieval");
+      return cached;
+    }
+    sharedTelemetry.recordCacheMiss("retrieval");
 
     let lexicalMs = 0;
     let lexicalCandidates: RankedCandidate[] = [];
@@ -294,7 +310,7 @@ export class HybridRetriever {
         ? ctx.selected
         : ctx.selected.slice(0, topK);
 
-    return {
+    const response: RetrievalResponse = {
       query,
       requestedMode,
       actualMode,
@@ -319,6 +335,14 @@ export class HybridRetriever {
         totalMs: Math.round(performance.now() - tTotal0),
       },
     };
+
+    if (degraded) {
+      sharedTelemetry.recordDegradedRetrieval();
+    } else {
+      this.retrievalCache.set(cacheKey, response);
+    }
+
+    return response;
   }
 }
 
@@ -326,6 +350,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
+  const { loadLocalEnv } = await import(/*turbopackIgnore: true*/ "../env.ts");
+  loadLocalEnv();
   const args = process.argv.slice(2);
   let mode: RetrievalMode = "hybrid";
   const queryParts: string[] = [];

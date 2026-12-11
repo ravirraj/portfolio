@@ -14,17 +14,25 @@ export interface GeminiProviderOptions {
  */
 export class GeminiEmbeddingProvider implements EmbeddingProvider {
   readonly config: EmbeddingConfig;
-  private readonly apiKey: string | undefined;
+  private readonly apiKeyOverride: string | undefined;
   private readonly timeoutMs: number;
 
   constructor(options: GeminiProviderOptions = {}) {
     this.config = options.config ?? GEMINI_EMBEDDING_CONFIG;
-    this.apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
-    this.timeoutMs = options.timeoutMs ?? 8000;
+    this.apiKeyOverride = options.apiKey;
+    this.timeoutMs = options.timeoutMs ?? 15_000;
+  }
+
+  private getApiKey(): string | undefined {
+    return (
+      this.apiKeyOverride ??
+      process.env.GEMINI_API_KEY ??
+      process.env.GOOGLE_API_KEY
+    );
   }
 
   async init(): Promise<number> {
-    if (!this.apiKey) {
+    if (!this.getApiKey()) {
       throw new Error(
         "GEMINI_API_KEY is not set; hosted Gemini embedding inference unavailable",
       );
@@ -51,7 +59,7 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": this.apiKey!,
+          "x-goog-api-key": this.getApiKey()!,
         },
         body: JSON.stringify({
           content: { parts: [{ text: trimmed }] },
@@ -94,11 +102,68 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
   }
 
   async embedDocuments(texts: string[]): Promise<Float32Array[]> {
-    const out: Float32Array[] = [];
-    for (const t of texts) {
-      out.push(await this.embedDocument(t));
+    await this.init();
+    if (texts.length === 0) return [];
+
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      Math.max(this.timeoutMs, 25_000),
+    );
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/${this.config.revision}/models/${this.config.modelId}:batchEmbedContents`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": this.getApiKey()!,
+        },
+        body: JSON.stringify({
+          requests: texts.map((t) => ({
+            model: `models/${this.config.modelId}`,
+            content: {
+              parts: [{ text: `${this.config.documentPrefix}${t}`.trim() }],
+            },
+            taskType: "RETRIEVAL_DOCUMENT",
+            outputDimensionality: this.config.dimensions,
+          })),
+        }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        // Fallback to sequential single-item calls if batchEmbedContents is rejected
+        const out: Float32Array[] = [];
+        for (const t of texts) {
+          out.push(await this.embedDocument(t));
+        }
+        return out;
+      }
+
+      const json = (await res.json()) as {
+        embeddings?: Array<{ values?: number[] }>;
+      };
+      const items = json.embeddings;
+      if (!Array.isArray(items) || items.length !== texts.length) {
+        throw new Error(
+          "Gemini batchEmbedContents returned mismatched embedding count",
+        );
+      }
+
+      return items.map((item, idx) => {
+        if (!Array.isArray(item.values)) {
+          throw new Error(`Missing embedding values at index ${idx}`);
+        }
+        const vec = this.config.normalize
+          ? l2Normalize(item.values)
+          : new Float32Array(item.values);
+        assertValidVector(vec, this.config.dimensions, "gemini-embedding");
+        return vec;
+      });
+    } finally {
+      clearTimeout(timer);
     }
-    return out;
   }
 
   async embedQuery(query: string): Promise<Float32Array> {

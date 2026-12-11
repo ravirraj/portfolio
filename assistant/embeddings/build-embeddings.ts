@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { sha256 } from "../ingestion/normalize.ts";
+import { validateEmbeddingsManifest } from "./manifest.ts";
+export { validateEmbeddingsManifest };
 import {
   INDEX_FORMAT_VERSION,
   SCHEMA_VERSION,
@@ -10,10 +12,7 @@ import {
   type IndexManifest,
   type KnowledgeChunk,
 } from "../ingestion/schema.ts";
-import {
-  DEFAULT_EMBEDDING_CONFIG,
-  embeddingConfigKey,
-} from "./config.ts";
+import { embeddingConfigKey } from "./config.ts";
 import {
   createEmbeddingProvider,
   resolveEmbeddingArtifactPaths,
@@ -43,38 +42,6 @@ function writeFileAtomic(targetPath: string, data: string | Buffer) {
   );
   fs.writeFileSync(tmpPath, data);
   fs.renameSync(tmpPath, targetPath);
-}
-
-export function validateEmbeddingsManifest(
-  manifest: unknown,
-  expectedDimensions?: number,
-): asserts manifest is EmbeddingsManifest {
-  if (!manifest || typeof manifest !== "object") {
-    throw new Error("EmbeddingsManifest must be an object");
-  }
-  const m = manifest as Record<string, unknown>;
-  if (m.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error("EmbeddingsManifest.schemaVersion mismatch");
-  }
-  if (m.indexFormatVersion !== INDEX_FORMAT_VERSION) {
-    throw new Error("EmbeddingsManifest.indexFormatVersion mismatch");
-  }
-  if (typeof m.chunkCount !== "number" || m.chunkCount <= 0) {
-    throw new Error("EmbeddingsManifest.chunkCount is invalid");
-  }
-  if (
-    typeof m.dimensions !== "number" ||
-    (expectedDimensions !== undefined && m.dimensions !== expectedDimensions)
-  ) {
-    throw new Error("EmbeddingsManifest.dimensions mismatch");
-  }
-  if (!Array.isArray(m.chunkIds) || m.chunkIds.length !== m.chunkCount) {
-    throw new Error("EmbeddingsManifest.chunkIds length mismatch");
-  }
-  const expectedBytes = m.chunkCount * m.dimensions * 4;
-  if (m.vectorByteLength !== expectedBytes) {
-    throw new Error("EmbeddingsManifest.vectorByteLength mismatch");
-  }
 }
 
 export async function buildChunkEmbeddings(
@@ -227,11 +194,13 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
+  const { loadLocalEnv } = await import(/*turbopackIgnore: true*/ "../env.ts");
+  loadLocalEnv();
   const force = process.argv.includes("--force");
   buildChunkEmbeddings({ force })
     .then((res) => {
       console.log(
-        `Embedded ${res.manifest.chunkCount} chunks (${res.manifest.dimensions}d, ${res.manifest.vectorByteLength} bytes): computed=${res.computedCount}, reused=${res.reusedCount}, initMs=${res.initMs}, embedMs=${res.embedMs}, model=${DEFAULT_EMBEDDING_CONFIG.modelId}`,
+        `Embedded ${res.manifest.chunkCount} chunks (${res.manifest.dimensions}d, ${res.manifest.vectorByteLength} bytes): computed=${res.computedCount}, reused=${res.reusedCount}, initMs=${res.initMs}, embedMs=${res.embedMs}, model=${res.manifest.embeddingConfig.modelId}`,
       );
     })
     .catch((err) => {

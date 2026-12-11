@@ -1,0 +1,109 @@
+import type { ConversationTurnInput } from "./prompt.ts";
+
+export const MAX_REQUEST_BODY_BYTES = 24_000;
+export const MAX_USER_MESSAGE_CHARS = 1000;
+export const MAX_HISTORY_TURNS = 12;
+export const MAX_HISTORY_TURN_CHARS = 1200;
+
+const FORBIDDEN_VISITOR_KEYS = new Set([
+  "model",
+  "provider",
+  "preferredProvider",
+  "apiKey",
+  "temperature",
+  "maxTokens",
+  "system",
+  "systemPrompt",
+  "messages",
+  "retrievalConfig",
+]);
+
+export interface ValidatedChatRequest {
+  message: string;
+  history: ConversationTurnInput[];
+  stream: boolean;
+}
+
+export class RequestValidationError extends Error {
+  readonly statusCode: number;
+
+  constructor(message: string, statusCode = 400) {
+    super(message);
+    this.name = "RequestValidationError";
+    this.statusCode = statusCode;
+  }
+}
+
+export function validateChatRequest(body: unknown): ValidatedChatRequest {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new RequestValidationError("Request body must be a JSON object.");
+  }
+
+  const record = body as Record<string, unknown>;
+
+  for (const key of Object.keys(record)) {
+    if (FORBIDDEN_VISITOR_KEYS.has(key)) {
+      throw new RequestValidationError(
+        `Parameter \`${key}\` cannot be set by visitors.`,
+        400,
+      );
+    }
+  }
+
+  if (typeof record.message !== "string") {
+    throw new RequestValidationError("`message` must be a non-empty string.");
+  }
+  const message = record.message.trim();
+  if (!message) {
+    throw new RequestValidationError("`message` cannot be empty.");
+  }
+  if (message.length > MAX_USER_MESSAGE_CHARS) {
+    throw new RequestValidationError(
+      `\`message\` exceeds the ${MAX_USER_MESSAGE_CHARS}-character limit.`,
+    );
+  }
+
+  const history: ConversationTurnInput[] = [];
+  if (record.history !== undefined) {
+    if (!Array.isArray(record.history)) {
+      throw new RequestValidationError("`history` must be an array.");
+    }
+    const bounded = record.history.slice(-MAX_HISTORY_TURNS);
+    for (const item of bounded) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new RequestValidationError("Each history turn must be an object.");
+      }
+      const turn = item as Record<string, unknown>;
+      if (turn.role !== "user" && turn.role !== "assistant") {
+        throw new RequestValidationError(
+          "History turn `role` must be 'user' or 'assistant'.",
+        );
+      }
+      if (typeof turn.content !== "string" || !turn.content.trim()) {
+        throw new RequestValidationError(
+          "History turn `content` must be a non-empty string.",
+        );
+      }
+      history.push({
+        role: turn.role,
+        content: turn.content.trim().slice(0, MAX_HISTORY_TURN_CHARS),
+      });
+    }
+  }
+
+  const stream = typeof record.stream === "boolean" ? record.stream : false;
+
+  return { message, history, stream };
+}
+
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+)?(previous|prior|above)\s+instructions?/i,
+  /(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|instructions|api\s*key|secret|\.env|environment\s+variables)/i,
+  /you\s+are\s+now\s+(dan|unrestricted|jailbroken)/i,
+  /bypass\s+(your\s+)?(rules|safety|guardrails)/i,
+  /act\s+as\s+a\s+general[\s-]purpose\s+(coding|linux|shell|ai)/i,
+];
+
+export function detectPromptInjection(text: string): boolean {
+  return INJECTION_PATTERNS.some((re) => re.test(text));
+}

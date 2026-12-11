@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-11T09:52:38.106Z",
+  "datasetVersion": "phase4-answer-eval-v1",
+  "questionCount": 12,
+  "mode": "live-llm",
+  "results": [
+    {
+      "config": "bm25-generation",
+      "answerableCount": 8,
+      "keywordSupportRate": 1,
+      "citationMatchRate": 0.875,
+      "unanswerableCount": 4,
+      "unanswerableHandledRate": 1,
+      "rejectedCitationsTotal": 0,
+      "totalTokens": 10260,
+      "meanLatencyMs": 1070,
+      "p95LatencyMs": 3929
+    },
+    {
+      "config": "hybrid-generation",
+      "answerableCount": 8,
+      "keywordSupportRate": 1,
+      "citationMatchRate": 0.875,
+      "unanswerableCount": 4,
+      "unanswerableHandledRate": 1,
+      "rejectedCitationsTotal": 0,
+      "totalTokens": 11379,
+      "meanLatencyMs": 2817,
+      "p95LatencyMs": 8807
+    },
+    {
+      "config": "adaptive-generation",
+      "answerableCount": 8,
+      "keywordSupportRate": 1,
+      "citationMatchRate": 0.875,
+      "unanswerableCount": 4,
+      "unanswerableHandledRate": 1,
+      "rejectedCitationsTotal": 0,
+      "totalTokens": 23374,
+      "meanLatencyMs": 2620,
+      "p95LatencyMs": 10136
+    },
+    {
+      "config": "full-context-only",
+      "answerableCount": 8,
+      "keywordSupportRate": 1,
+      "citationMatchRate": 0.75,
+      "unanswerableCount": 4,
+      "unanswerableHandledRate": 0.75,
+      "rejectedCitationsTotal": 2,
+      "totalTokens": 51548,
+      "meanLatencyMs": 1846,
+      "p95LatencyMs": 3980
+    }
+  ]
+}
