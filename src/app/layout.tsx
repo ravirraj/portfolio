@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -56,6 +57,7 @@ export default function RootLayout({
           <ToastProvider>
             <main className="flex-1">{children}</main>
             <Footer />
+            <FloatingAssistant />
           </ToastProvider>
         </ThemeProvider>
       </body>
