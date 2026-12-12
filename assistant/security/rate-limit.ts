@@ -360,7 +360,7 @@ export class DistributedRateLimiter implements AssistantRateLimiter {
     this.restUrl = config.restUrl.replace(/\/+$/, "");
     this.restToken = config.restToken;
     this.keyPrefix = config.keyPrefix ?? "assistant:rl";
-    this.timeoutMs = config.timeoutMs ?? 2000;
+    this.timeoutMs = config.timeoutMs ?? 4000;
     this.windowSeconds = Math.max(
       1,
       Math.ceil((config.windowMs ?? 60_000) / 1000),
