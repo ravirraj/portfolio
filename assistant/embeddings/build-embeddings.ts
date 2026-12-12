@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { sha256 } from "../ingestion/normalize.ts";
+import { sha256Canonical } from "../ingestion/normalize.ts";
 import { validateEmbeddingsManifest } from "./manifest.ts";
 export { validateEmbeddingsManifest };
 import {
@@ -75,7 +75,7 @@ export async function buildChunkEmbeddings(
   const dims = cfg.dimensions;
   const { binPath, manifestPath: embManifestPath } =
     resolveEmbeddingArtifactPaths(indexDir, cfg);
-  const chunkIndexHash = sha256(chunksRaw);
+  const chunkIndexHash = sha256Canonical(chunksRaw);
 
   const reusableVectors = new Map<string, Float32Array>();
   if (!options.force && fs.existsSync(binPath) && fs.existsSync(embManifestPath)) {

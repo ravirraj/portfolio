@@ -1,5 +1,11 @@
+import {
+  extractNormalizedChunkIds,
+  normalizeCitationBrackets,
+} from "../../src/lib/assistant/citations-shared.ts";
 import type { KnowledgeChunk } from "../ingestion/schema.ts";
 import type { RetrievedChunkResult } from "../retrieval/types.ts";
+
+export { normalizeCitationBrackets };
 
 export interface ValidatedCitation {
   id: string;
@@ -54,32 +60,8 @@ export function resolveSafeCitationUrl(sourceReference: string): string {
   return "/";
 }
 
-const CHUNK_ID_CORE = "[a-z0-9-]+::[a-z0-9-]+::\\d+";
-
-export function normalizeCitationBrackets(text: string): string {
-  // Replace Unicode lenticular brackets with ASCII brackets.
-  let out = text
-    .replace(/【([^】]+)】/g, "[$1]")
-    .replace(/［([^］]+)］/g, "[$1]");
-
-  // Normalize non-breaking / typographic hyphens and expand comma-separated chunk IDs
-  // inside brackets (e.g. "[id1, id2]" -> "[id1] [id2]") so they match reliably.
-  out = out.replace(/\[([^\]]*::[^\]]*)\]/g, (_full, inner: string) => {
-    const normalizedInner = inner.replace(/[\u2010-\u2014\u2212]/g, "-");
-    const ids = normalizedInner.match(new RegExp(CHUNK_ID_CORE, "gi"));
-    if (!ids || ids.length === 0) return `[${normalizedInner}]`;
-    return ids.map((id) => `[${id}]`).join(" ");
-  });
-
-  return out;
-}
-
 export function extractBracketCitations(text: string): string[] {
-  const normalized = normalizeCitationBrackets(text);
-  const matches = normalized.match(new RegExp(`\\[(${CHUNK_ID_CORE})\\]`, "gi")) ?? [];
-  return Array.from(
-    new Set(matches.map((m) => m.slice(1, -1).trim()).filter(Boolean)),
-  );
+  return extractNormalizedChunkIds(text);
 }
 
 export function validateCitations(params: {

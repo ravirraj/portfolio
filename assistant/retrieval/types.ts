@@ -29,6 +29,8 @@ export interface RetrievalQueryOptions {
   mode?: RetrievalMode;
   adaptive?: boolean;
   strategy?: ContextStrategy | "auto";
+  /** Pre-resolved intent hint indicating a broad overview query. */
+  isBroadOverview?: boolean;
   topK?: number;
   lexicalTopK?: number;
   semanticTopK?: number;
@@ -41,6 +43,10 @@ export interface RetrievalQueryOptions {
   maxChunksPerDocument?: number;
   minSemanticScore?: number;
   filters?: RetrievalFilters;
+  /** Optional distributed upstream provider-call budget check for hosted query embeddings. */
+  consumeProviderBudget?: (
+    kind: "embedding" | "rewrite" | "generation" | "retry" | "failover",
+  ) => Promise<boolean>;
 }
 
 export interface RankedCandidate {

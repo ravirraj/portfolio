@@ -7,7 +7,7 @@ import {
   resolveEmbeddingArtifactPaths,
 } from "../embeddings/factory.ts";
 import type { EmbeddingProvider } from "../embeddings/interface.ts";
-import { sha256 } from "../ingestion/normalize.ts";
+import { sha256Canonical } from "../ingestion/normalize.ts";
 import { validateKnowledgeChunk, type KnowledgeChunk } from "../ingestion/schema.ts";
 import { sharedTelemetry } from "../security/telemetry.ts";
 import { BM25Index } from "./bm25.ts";
@@ -91,7 +91,7 @@ export class HybridRetriever {
     const parsed = JSON.parse(chunksRaw) as KnowledgeChunk[];
     for (const c of parsed) validateKnowledgeChunk(c);
 
-    this.corpusHash = sha256(chunksRaw);
+    this.corpusHash = sha256Canonical(chunksRaw);
     this.chunks = parsed;
     this.chunkMap = new Map(parsed.map((c) => [c.id, c]));
     this.bm25 = new BM25Index(parsed);
@@ -219,7 +219,16 @@ export class HybridRetriever {
     if (requestedMode === "semantic" || requestedMode === "hybrid") {
       try {
         const sem = await this.getSemanticIndex();
-        const res = await sem.search(query, semanticTopK, allowedIds);
+        const isHostedEmbed =
+          sem.manifest.embeddingConfig.providerName === "google-gemini";
+        const res = await sem.search(
+          query,
+          semanticTopK,
+          allowedIds,
+          isHostedEmbed && options.consumeProviderBudget
+            ? () => options.consumeProviderBudget!("embedding")
+            : undefined,
+        );
         semanticCandidates = res.candidates;
         embeddingInitMs = res.initMs;
         queryEmbeddingMs = res.queryEmbeddingMs;
@@ -295,6 +304,7 @@ export class HybridRetriever {
     const ctx = selectContext(rawResults, this.chunkMap, {
       query,
       strategy: options.strategy,
+      isBroadOverview: options.isBroadOverview,
       maxContextTokens: options.maxContextTokens,
       maxFullContextCorpusTokens: options.maxFullContextCorpusTokens,
       maxFullContextTokens: options.maxFullContextTokens,

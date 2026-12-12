@@ -1,4 +1,5 @@
 import type { GenerationRouter } from "../generation/router.ts";
+import { findMentionedEntities, KNOWN_ENTITIES } from "./entities.ts";
 import type { ConversationMessage } from "./history.ts";
 import { classifyIntent, type QueryIntent } from "./intent.ts";
 
@@ -9,15 +10,6 @@ export interface RewriteResult {
   intent: QueryIntent;
   usedModel: boolean;
 }
-
-const KNOWN_ENTITY_PATTERNS: Array<{ label: string; re: RegExp }> = [
-  { label: "EchoID", re: /\bechoid\b/i },
-  { label: "InkRush", re: /\binkrush\b/i },
-  { label: "Terminal Chat", re: /\b(terminal\s+chat|shat)\b/i },
-  { label: "Anatomy", re: /\banatomy\b/i },
-  { label: "answerLoops", re: /\banswerloops\b/i },
-  { label: "Oxynote", re: /\boxynote\b/i },
-];
 
 function extractOrderedEntitiesFromTurn(turn: ConversationMessage): string[] {
   const entities: string[] = [];
@@ -35,10 +27,10 @@ function extractOrderedEntitiesFromTurn(turn: ConversationMessage): string[] {
 
   // 2. Extract project/repo names in order of appearance
   const indexedHits: Array<{ idx: number; label: string }> = [];
-  for (const { label, re } of KNOWN_ENTITY_PATTERNS) {
-    const m = re.exec(turn.content);
+  for (const entity of KNOWN_ENTITIES) {
+    const m = entity.matchRe.exec(turn.content);
     if (m && m.index !== undefined) {
-      indexedHits.push({ idx: m.index, label });
+      indexedHits.push({ idx: m.index, label: entity.label });
     }
   }
   indexedHits.sort((a, b) => a.idx - b.idx);
@@ -129,10 +121,7 @@ function deterministicFollowupRewrite(
 }
 
 function splitMultiIntentSubQueries(query: string): string[] {
-  const lower = query.toLowerCase();
-  const matched = KNOWN_ENTITY_PATTERNS.filter((p) => p.re.test(lower)).map(
-    (p) => p.label,
-  );
+  const matched = findMentionedEntities(query).map((e) => e.label);
   if (matched.length >= 2) {
     return [query, ...matched.slice(0, 2).map((ent) => `${query} ${ent}`)];
   }
@@ -143,8 +132,11 @@ export async function rewriteQuery(params: {
   query: string;
   history: ConversationMessage[];
   router?: GenerationRouter;
+  consumeProviderBudget?: (
+    kind: "embedding" | "rewrite" | "generation" | "retry" | "failover",
+  ) => Promise<boolean>;
 }): Promise<RewriteResult> {
-  const { query, history, router } = params;
+  const { query, history, router, consumeProviderBudget } = params;
   const intent = classifyIntent(query, history.length > 0);
 
   if (intent === "greeting" || intent === "prompt_injection") {
@@ -186,6 +178,18 @@ export async function rewriteQuery(params: {
         .some((p) => p.id !== "local-fallback" && p.isConfigured());
       if (hasHosted) {
         try {
+          const allowed = consumeProviderBudget
+            ? await consumeProviderBudget("rewrite")
+            : true;
+          if (!allowed) {
+            return {
+              originalQuery: query,
+              rewrittenQuery: query,
+              subQueries: [query],
+              intent,
+              usedModel: false,
+            };
+          }
           const recentText = history
             .slice(-4)
             .map((m) => `${m.role}: ${m.content}`)
@@ -205,6 +209,13 @@ export async function rewriteQuery(params: {
             temperature: 0,
             maxTokens: 80,
             timeoutMs: 6000,
+            // First rewrite call was already billed under "rewrite"; meter any retry/failover.
+            consumeProviderBudget: consumeProviderBudget
+              ? (kind) =>
+                  kind === "generation"
+                    ? Promise.resolve(true)
+                    : consumeProviderBudget(kind)
+              : undefined,
           });
           const rewritten = res.text.trim();
           if (rewritten) {

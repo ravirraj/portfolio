@@ -1,3 +1,7 @@
+import {
+  CHUNK_ID_CORE,
+  normalizeCitationBrackets,
+} from "./citations-shared.ts";
 import type { ValidatedSource } from "./types.ts";
 
 export interface DisplaySource {
@@ -197,21 +201,10 @@ export function replaceChunkIdsForDisplay(
   sources: ValidatedSource[] = [],
 ): string {
   const { numberByChunkId } = deduplicateSources(sources);
-
-  let normalized = decodeHtmlEntities(text)
-    .replace(/【([^】]+)】/g, "[$1]")
-    .replace(/［([^］]+)］/g, "[$1]");
-
-  // Normalize typographic hyphens and expand comma-separated chunk IDs inside brackets.
-  normalized = normalized.replace(/\[([^\]]*::[^\]]*)\]/g, (_full, inner: string) => {
-    const fixed = inner.replace(/[\u2010-\u2014\u2212]/g, "-");
-    const ids = fixed.match(/[a-z0-9-]+::[a-z0-9-]+::\d+/gi);
-    if (!ids || ids.length === 0) return `[${fixed}]`;
-    return ids.map((id) => `[${id}]`).join(" ");
-  });
+  const normalized = normalizeCitationBrackets(decodeHtmlEntities(text));
 
   return normalized
-    .replace(/\[([a-z0-9-]+::[a-z0-9-]+::\d+)\]/gi, (_full, id: string) => {
+    .replace(new RegExp(`\\[(${CHUNK_ID_CORE})\\]`, "gi"), (_full, id: string) => {
       const num = numberByChunkId.get(id);
       return num ? `[${num}]` : "";
     })

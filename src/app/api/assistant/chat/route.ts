@@ -113,6 +113,8 @@ export async function POST(request: Request): Promise<Response> {
         query: validated.message,
         history: history.getMessages(),
         signal: request.signal,
+        consumeProviderBudget: (kind) =>
+          rateLimiter.consumeProviderCallAsync(kind),
       });
 
       return Response.json({
@@ -136,7 +138,7 @@ export async function POST(request: Request): Promise<Response> {
         { status: 503 },
       );
     } finally {
-      decision.release();
+      await decision.release();
     }
   }
 
@@ -154,6 +156,8 @@ export async function POST(request: Request): Promise<Response> {
           query: validated.message,
           history: history.getMessages(),
           signal: request.signal,
+          consumeProviderBudget: (kind) =>
+            rateLimiter.consumeProviderCallAsync(kind),
         })) {
           if (request.signal.aborted) break;
           sendEvent(ev);
@@ -167,12 +171,12 @@ export async function POST(request: Request): Promise<Response> {
           });
         }
       } finally {
-        decision.release();
+        await decision.release();
         controller.close();
       }
     },
-    cancel() {
-      decision.release();
+    async cancel() {
+      await decision.release();
     },
   });
 

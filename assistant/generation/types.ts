@@ -69,6 +69,10 @@ export interface GenerationRequest {
   timeoutMs?: number;
   signal?: AbortSignal;
   responseFormat?: "text" | "json";
+  /** Optional distributed upstream provider-call budget check (generation / retry / failover / rewrite). */
+  consumeProviderBudget?: (
+    kind: "embedding" | "rewrite" | "generation" | "retry" | "failover",
+  ) => Promise<boolean>;
   fallbackContext?: {
     query: string;
     insufficientEvidence: boolean;

@@ -11,6 +11,8 @@ import type {
 export interface ContextSelectionOptions {
   query?: string;
   strategy?: ContextStrategy | "auto";
+  /** Pre-resolved intent hint from `classifyQueryScope()` (avoids re-regexing). */
+  isBroadOverview?: boolean;
   maxContextTokens?: number;
   maxFullContextCorpusTokens?: number;
   maxFullContextTokens?: number;
@@ -123,7 +125,7 @@ export function selectContext(
   // Determine whether full_context fallback is warranted.
   const canUseFullContext =
     corpusChunks.length > 0 && corpusTokens <= maxFullCorpusTokens;
-  const isBroad = isBroadOrComparativeQuery(query);
+  const isBroad = options.isBroadOverview ?? isBroadOrComparativeQuery(query);
   const isLowConfidenceHybrid =
     meaningful.length > 0 && maxLex < 3.5 && maxSem < 0.42;
   const hasAnySignal =

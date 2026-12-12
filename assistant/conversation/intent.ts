@@ -1,5 +1,11 @@
 import { detectPromptInjection } from "../generation/validation.ts";
 import type { DocumentCategory } from "../ingestion/schema.ts";
+import {
+  findMentionedEntities,
+  mentionsAnyEntity,
+  mentionsContribution,
+  mentionsPersonalProject,
+} from "./entities.ts";
 
 export type QueryIntent =
   | "greeting"
@@ -21,6 +27,8 @@ export type QueryScopeName =
 export interface QueryScope {
   name: QueryScopeName;
   categories?: DocumentCategory[];
+  /** Hint passed directly to retrieval so context selection skips duplicate query regexes. */
+  isBroadOverview?: boolean;
   /** Hint for generation prompt to keep separation clear. */
   promptNote?: string;
 }
@@ -31,19 +39,6 @@ const GREETING_RE =
 const FOLLOWUP_REFERENCE_RE =
   /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
 
-const KNOWN_PROJECTS = [
-  "echoid",
-  "inkrush",
-  "terminal chat",
-  "shat",
-  "anatomy",
-  "answerloops",
-  "oxynote",
-];
-
-const PERSONAL_PROJECT_NAMES_RE =
-  /\b(echoid|inkrush|terminal\s*chat|shat|anatomy)\b/i;
-const OSS_NAMES_RE = /\b(answerloops|oxynote)\b|\bpr\s*#?\d{2,5}\b|#\d{2,5}\b/i;
 const PORTFOLIO_META_RE =
   /\b(portfolio\s+(?:site|website|app|repo|architecture|implementation|design|build|stack)|this\s+(?:site|website|portfolio|page|app)|how\s+(?:is|was)\s+(?:this|the)\s+(?:site|website|portfolio)|mascot|thorfinn|sprite\s*sheet|chess\s*(?:puzzle|board|section)|lichess|daily\s+puzzle)\b/i;
 
@@ -81,16 +76,13 @@ export function classifyIntent(
 
   if (hasHistory && FOLLOWUP_REFERENCE_RE.test(trimmed)) {
     // Only treat as follow-up if the query doesn't already name a specific project/PR
-    const lower = trimmed.toLowerCase();
-    const mentionsProject =
-      KNOWN_PROJECTS.some((p) => lower.includes(p)) || /#\d{2,5}/.test(lower);
-    if (!mentionsProject) {
+    if (!mentionsAnyEntity(trimmed) && !/#\d{2,5}/.test(trimmed)) {
       return "followup";
     }
   }
 
   const lower = trimmed.toLowerCase();
-  const projectHits = KNOWN_PROJECTS.filter((p) => lower.includes(p)).length;
+  const projectHits = findMentionedEntities(trimmed).length;
   if (
     projectHits >= 2 ||
     /\b(compare|comparison|difference|vs|versus)\b/i.test(lower)
@@ -113,8 +105,8 @@ export function classifyQueryScope(
   const orig = originalQuery.trim();
   const combined = `${orig} ${rewrittenQuery ?? ""}`.trim();
 
-  const mentionsPersonalProject = PERSONAL_PROJECT_NAMES_RE.test(combined);
-  const mentionsOss = OSS_NAMES_RE.test(combined);
+  const hasPersonalProject = mentionsPersonalProject(combined);
+  const hasOss = mentionsContribution(combined);
   const mentionsPortfolioMeta = PORTFOLIO_META_RE.test(orig);
 
   const asksProjects = ASKS_PERSONAL_PROJECTS_RE.test(orig);
@@ -125,10 +117,11 @@ export function classifyQueryScope(
   const asksProfile = ASKS_PROFILE_RE.test(orig);
 
   // Explicit portfolio-site implementation questions (mascot, chess, Next.js setup, etc.)
-  if (mentionsPortfolioMeta && !mentionsPersonalProject && !mentionsOss) {
+  if (mentionsPortfolioMeta && !hasPersonalProject && !hasOss) {
     return {
       name: "portfolio_meta",
       categories: ["portfolio", "decision"],
+      isBroadOverview: false,
       promptNote:
         "Focus on the portfolio website implementation details (architecture, chess puzzle, mascot, or design decisions). Do not dump unrelated project lists.",
     };
@@ -138,7 +131,7 @@ export function classifyQueryScope(
   if (
     asksCombined ||
     (asksProjects && asksOss) ||
-    (mentionsPersonalProject && mentionsOss)
+    (hasPersonalProject && hasOss)
   ) {
     const cats: DocumentCategory[] = [
       "project",
@@ -151,16 +144,18 @@ export function classifyQueryScope(
     return {
       name: "experience_combined",
       categories: cats,
+      isBroadOverview: true,
       promptNote:
         "Separate **Personal Projects** and **Open-Source Contributions** into two clearly distinct sections. Do not mix them in one list or table.",
     };
   }
 
   // Open-source contribution questions
-  if ((asksOss || mentionsOss) && !mentionsPersonalProject) {
+  if ((asksOss || hasOss) && !hasPersonalProject) {
     return {
       name: "open_source",
       categories: ["contribution"],
+      isBroadOverview: !/#\d{2,5}/.test(orig),
       promptNote:
         "Focus strictly on Raviraj's documented open-source contributions (repositories and merged PRs). Do not mix in personal projects or the portfolio site.",
     };
@@ -168,14 +163,18 @@ export function classifyQueryScope(
 
   // Personal / featured projects questions (strictly excludes portfolio site, OSS PRs, chess, mascot)
   if (
-    (asksProjects || mentionsPersonalProject) &&
+    (asksProjects || hasPersonalProject) &&
     !asksOss &&
-    !mentionsOss &&
+    !hasOss &&
     !mentionsPortfolioMeta
   ) {
+    const singleNamedProject =
+      findMentionedEntities(combined).filter((e) => e.kind === "project")
+        .length === 1 && !/\ball\b/i.test(orig);
     return {
       name: "personal_projects",
       categories: ["project"],
+      isBroadOverview: !singleNamedProject,
       promptNote:
         "Focus strictly on Raviraj's featured personal projects (EchoID, InkRush, Terminal Chat, Anatomy). Do NOT include the portfolio website, answerLoops, Oxynote, the chess puzzle, or the Thorfinn mascot.",
     };

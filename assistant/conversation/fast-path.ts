@@ -1,6 +1,7 @@
 import { PORTFOLIO } from "../../src/data/portfolio.ts";
 import type { ValidatedCitation } from "../generation/citations.ts";
 import type { KnowledgeChunk } from "../ingestion/schema.ts";
+import { mentionsAnyEntity } from "./entities.ts";
 import type { ResponseLanguage } from "./language.ts";
 
 export interface FastPathMatch {
@@ -103,12 +104,8 @@ export function tryFactualFastPath(
   }
 
   // 3. Direct social / contact links (only when no specific project is named)
-  const mentionsProject =
-    /\b(echoid|inkrush|terminal\s*chat|shat|anatomy|answerloops|oxynote)\b/i.test(
-      lower,
-    );
   if (
-    !mentionsProject &&
+    !mentionsAnyEntity(lower) &&
     /\b(github|linkedin|email|contact)\b/i.test(lower) &&
     /\b(link|url|profile|address|reach|what is|where|share|handle|kya hai|batao|bhejo|kahan)\b/i.test(
       lower,

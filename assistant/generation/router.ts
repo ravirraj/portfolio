@@ -231,7 +231,26 @@ export class GenerationRouter {
       const maxAttempts = 1 + this.maxTransientRetries;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
-          if (provider.id !== "local-fallback") triedHosted = true;
+          if (provider.id !== "local-fallback") {
+            if (request.consumeProviderBudget) {
+              const callKind =
+                attempt > 0
+                  ? "retry"
+                  : triedHosted
+                    ? "failover"
+                    : "generation";
+              const allowed = await request.consumeProviderBudget(callKind);
+              if (!allowed) {
+                attempts.push({
+                  provider: provider.id,
+                  model: request.model ?? provider.defaultModel,
+                  errorCode: "QUOTA_EXHAUSTED",
+                });
+                break;
+              }
+            }
+            triedHosted = true;
+          }
           const result = await provider.generate(request);
           if (!result.text || !result.text.trim()) {
             throw new GenerationError({
@@ -316,11 +335,20 @@ export class GenerationRouter {
       });
     }
 
+    let triedHostedStream = false;
     for (const provider of this.getOrderedProviders(preferredProvider)) {
       if (!provider.isConfigured()) continue;
       if (this.isCircuitOpen(provider.id)) continue;
       if (provider.id !== "local-fallback" && !this.consumeHostedBudget()) {
         continue;
+      }
+      if (provider.id !== "local-fallback" && request.consumeProviderBudget) {
+        const callKind = triedHostedStream ? "failover" : "generation";
+        const allowed = await request.consumeProviderBudget(callKind);
+        if (!allowed) continue;
+      }
+      if (provider.id !== "local-fallback") {
+        triedHostedStream = true;
       }
 
       let hasEmittedDelta = false;

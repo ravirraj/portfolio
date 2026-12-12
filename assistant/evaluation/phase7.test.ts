@@ -13,13 +13,115 @@ import { validateEmbeddingsManifest } from "../embeddings/manifest.ts";
 import { assertValidVector } from "../embeddings/similarity.ts";
 import { LocalFallbackGenerationProvider } from "../generation/providers/local-fallback.ts";
 import { GenerationRouter } from "../generation/router.ts";
-import { sha256 } from "../ingestion/normalize.ts";
+import { sha256Canonical } from "../ingestion/normalize.ts";
 import type { KnowledgeChunk } from "../ingestion/schema.ts";
 import { HybridRetriever } from "../retrieval/retrieve.ts";
 import {
+  ADMIT_LUA_SCRIPT,
+  createAssistantRateLimiter,
   DistributedRateLimiter,
+  FailClosedRateLimiter,
   isAssistantEnabled,
+  PROVIDER_BUDGET_LUA_SCRIPT,
 } from "../security/rate-limit.ts";
+
+/**
+ * Faithful stateful fake Redis implementing the exact semantics of
+ * `ADMIT_LUA_SCRIPT`, `PROVIDER_BUDGET_LUA_SCRIPT`, and `ZREM`.
+ * Used strictly for deterministic unit tests (NOT a substitute for live Redis).
+ */
+function createStatefulRedisFake() {
+  const counters = new Map<string, { value: number; expiresAtMs: number }>();
+  const leases = new Map<string, Map<string, number>>();
+  const commands: string[][] = [];
+
+  function getCounter(key: string, nowMs: number): number {
+    const entry = counters.get(key);
+    if (!entry) return 0;
+    if (nowMs >= entry.expiresAtMs) {
+      counters.delete(key);
+      return 0;
+    }
+    return entry.value;
+  }
+
+  function incrCounter(key: string, ttlSec: number, nowMs: number): number {
+    const cur = getCounter(key, nowMs);
+    const next = cur + 1;
+    const prevExpiry = counters.get(key)?.expiresAtMs;
+    counters.set(key, {
+      value: next,
+      expiresAtMs: cur === 0 ? nowMs + ttlSec * 1000 : (prevExpiry ?? nowMs + ttlSec * 1000),
+    });
+    return next;
+  }
+
+  function handle(cmd: string[]): unknown {
+    commands.push(cmd);
+    const op = cmd[0];
+    if (op === "ZREM") {
+      const [, key, member] = cmd;
+      const set = leases.get(key);
+      if (!set) return 0;
+      const existed = set.delete(member);
+      return existed ? 1 : 0;
+    }
+
+    if (op === "EVAL" && cmd[1] === ADMIT_LUA_SCRIPT) {
+      const [, , , globalKey, burstKey, windowKey, leaseZsetKey] = cmd;
+      const nowMs = Number(cmd[7]);
+      const globalBudget = Number(cmd[8]);
+      const globalTtl = Number(cmd[9]);
+      const burstLimit = Number(cmd[10]);
+      const burstTtl = Number(cmd[11]);
+      const windowLimit = Number(cmd[12]);
+      const windowTtl = Number(cmd[13]);
+      const maxConcurrent = Number(cmd[14]);
+      const leaseTtlMs = Number(cmd[15]);
+      const leaseId = cmd[16];
+
+      let set = leases.get(leaseZsetKey);
+      if (!set) {
+        set = new Map();
+        leases.set(leaseZsetKey, set);
+      }
+      for (const [id, exp] of set.entries()) {
+        if (exp <= nowMs) set.delete(id);
+      }
+
+      if (set.size >= maxConcurrent) return ["deny", "concurrency", 2];
+      if (getCounter(burstKey, nowMs) >= burstLimit) {
+        return ["deny", "burst", Math.max(1, burstTtl)];
+      }
+      if (getCounter(windowKey, nowMs) >= windowLimit) {
+        return ["deny", "rate_limit", Math.max(1, windowTtl)];
+      }
+      if (getCounter(globalKey, nowMs) >= globalBudget) {
+        return ["deny", "global_budget", Math.min(300, Math.max(1, globalTtl))];
+      }
+
+      incrCounter(globalKey, globalTtl, nowMs);
+      incrCounter(burstKey, burstTtl, nowMs);
+      incrCounter(windowKey, windowTtl, nowMs);
+      set.set(leaseId, nowMs + leaseTtlMs);
+      return ["allow", leaseId];
+    }
+
+    if (op === "EVAL" && cmd[1] === PROVIDER_BUDGET_LUA_SCRIPT) {
+      const [, , , key] = cmd;
+      const limit = Number(cmd[4]);
+      const ttl = Number(cmd[5]);
+      const nowMs = Date.now();
+      if (getCounter(key, nowMs) >= limit) return 0;
+      incrCounter(key, ttl, nowMs);
+      return 1;
+    }
+
+    throw new Error(`Unexpected fake Redis command: ${op}`);
+  }
+
+  return { handle, counters, leases, commands };
+}
 
 test("Phase 7 Kill Switch: ASSISTANT_ENABLED disables /api/assistant/chat with 503", async () => {
   const prev = process.env.ASSISTANT_ENABLED;
@@ -46,106 +148,116 @@ test("Phase 7 Kill Switch: ASSISTANT_ENABLED disables /api/assistant/chat with 5
   }
 });
 
-test("Phase 7 Distributed Rate Limiting: atomic multi-exec, concurrency, global budget, and fail-closed on Redis error", async () => {
+test("Phase 7 Distributed Rate Limiting: check-before-increment prevents rejected spam from burning global budget", async () => {
   const originalFetch = globalThis.fetch;
+  const fake = createStatefulRedisFake();
   try {
-    const calledUrls: string[] = [];
-
-    // 1. Allowed request via atomic /multi-exec + DECR on release
-    globalThis.fetch = async (input) => {
-      const url = typeof input === "string" ? input : input.toString();
-      calledUrls.push(url);
-      if (url.endsWith("/multi-exec")) {
-        return new Response(
-          JSON.stringify([
-            { result: 1 }, // global INCR
-            { result: 1 },
-            { result: 1 }, // active concurrency INCR
-            { result: 1 },
-            { result: 1 }, // burst INCR
-            { result: 1 },
-            { result: 1 }, // window INCR
-            { result: 1 },
-          ]),
-          { status: 200 },
-        );
-      }
-      return new Response(JSON.stringify({ result: 0 }), { status: 200 });
+    globalThis.fetch = async (_input, init) => {
+      const cmd = JSON.parse(String(init?.body ?? "[]")) as string[];
+      return new Response(JSON.stringify({ result: fake.handle(cmd) }), {
+        status: 200,
+      });
     };
 
     const limiter = new DistributedRateLimiter({
       restUrl: "https://example.upstash.io",
       restToken: "test-token",
-      maxRequestsPerWindow: 2,
+      burstWindowMs: 10_000,
       maxBurstRequests: 2,
-      maxConcurrentPerClient: 2,
-      globalRequestBudget: 5,
+      windowMs: 60_000,
+      maxRequestsPerWindow: 4,
+      maxConcurrentPerClient: 1,
+      globalWindowMs: 3_600_000,
+      globalRequestBudget: 4,
+      concurrencyLeaseMs: 15_000,
+      maxProviderCallsPerWindow: 2,
       failClosedOnError: true,
     });
 
-    const ok = await limiter.acquireAsync("client-a", 1000);
-    assert.equal(ok.allowed, true);
-    assert.ok(calledUrls.some((u) => u.endsWith("/multi-exec")));
-    if (ok.allowed) ok.release();
-    // Wait a microtask for fire-and-forget DECR
-    await new Promise((r) => setTimeout(r, 10));
-    assert.ok(calledUrls.some((u) => u.includes("/decr/")));
+    // 1. First request from abusive client is allowed and holds unique lease
+    const r1 = await limiter.acquireAsync("spammer", 1000);
+    assert.equal(r1.allowed, true);
 
-    // 2. Distributed concurrency limit exceeded
-    globalThis.fetch = async () =>
-      new Response(
-        JSON.stringify([
-          { result: 2 }, // global
-          { result: 1 },
-          { result: 3 }, // active > maxConcurrentPerClient (2)
-          { result: 1 },
-          { result: 1 }, // burst
-          { result: 1 },
-          { result: 1 }, // window
-          { result: 1 },
-        ]),
-        { status: 200 },
-      );
+    // 2. Concurrent request from same client is denied (and must NOT burn global budget)
+    const rConc = await limiter.acquireAsync("spammer", 1001);
+    assert.equal(rConc.allowed, false);
+    if (!rConc.allowed) assert.equal(rConc.reason, "concurrency");
 
-    const blockedConc = await limiter.acquireAsync("client-conc", 1000);
-    assert.equal(blockedConc.allowed, false);
-    if (!blockedConc.allowed) {
-      assert.equal(blockedConc.reason, "concurrency");
+    // 3. Release twice (idempotent) — only one ZREM should be emitted
+    if (r1.allowed) {
+      await r1.release();
+      await r1.release();
+    }
+    const zremCount = fake.commands.filter((c) => c[0] === "ZREM").length;
+    assert.equal(zremCount, 1);
+
+    // 4. Second request allowed; spammer now hits burst (2/10s)
+    const r2 = await limiter.acquireAsync("spammer", 2000);
+    assert.equal(r2.allowed, true);
+    if (r2.allowed) await r2.release();
+
+    // 5. Ten rejected burst requests MUST NOT exhaust global budget (3)
+    for (let i = 0; i < 10; i++) {
+      const denied = await limiter.acquireAsync("spammer", 2500 + i);
+      assert.equal(denied.allowed, false);
+      if (!denied.allowed) assert.equal(denied.reason, "burst");
     }
 
-    // 3. Global hourly quota exhausted across instances
-    globalThis.fetch = async () =>
-      new Response(
-        JSON.stringify([
-          { result: 6 }, // > globalRequestBudget (5)
-          { result: 1 },
-          { result: 1 }, // active
-          { result: 1 },
-          { result: 1 }, // burst
-          { result: 1 },
-          { result: 1 }, // window
-          { result: 1 },
-        ]),
-        { status: 200 },
-      );
+    // 6. Legitimate second visitor STILL gets admitted because global count is 2 < 3!
+    const legit = await limiter.acquireAsync("legit-user", 3000);
+    assert.equal(legit.allowed, true);
 
-    const blockedGlobal = await limiter.acquireAsync("client-b", 1000);
-    assert.equal(blockedGlobal.allowed, false);
-    if (!blockedGlobal.allowed) {
-      assert.equal(blockedGlobal.reason, "global_budget");
-    }
+    // 7. Expired lease (15s later) does not block newer request, and delayed release
+    //    of the old lease does NOT delete the newer request's active lease.
+    const newer = await limiter.acquireAsync("legit-user", 20_000);
+    assert.equal(newer.allowed, true);
+    if (legit.allowed) await legit.release(); // delayed release of old leaseId
+    assert.equal(fake.leases.get("assistant:rl:l:legit-user")?.size, 1);
+    if (newer.allowed) await newer.release();
+    assert.equal(fake.leases.get("assistant:rl:l:legit-user")?.size, 0);
 
-    // 4. Redis unreachable with failClosedOnError=true (production default) -> DENY
+    // 8. Global provider-call budget enforced atomically
+    assert.equal(await limiter.consumeProviderCallAsync("generation"), true);
+    assert.equal(await limiter.consumeProviderCallAsync("retry"), true);
+    assert.equal(await limiter.consumeProviderCallAsync("failover"), false);
+
+    // 9. Redis failure with failClosedOnError=true denies admission & provider budget
     globalThis.fetch = async () => {
       throw new Error("Redis timeout");
     };
-    const deniedFailClosed = await limiter.acquireAsync("client-c", 2000);
-    assert.equal(deniedFailClosed.allowed, false);
-    if (!deniedFailClosed.allowed) {
-      assert.equal(deniedFailClosed.reason, "global_budget");
-    }
+    const deniedErr = await limiter.acquireAsync("any-user", 30_000);
+    assert.equal(deniedErr.allowed, false);
+    assert.equal(await limiter.consumeProviderCallAsync("generation"), false);
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+test("Phase 7 Production Fail-Closed: missing Redis config fails closed when NODE_ENV=production", async () => {
+  const prevEnv = {
+    NODE_ENV: process.env.NODE_ENV,
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    ALLOW_IN_MEMORY_RATE_LIMIT: process.env.ALLOW_IN_MEMORY_RATE_LIMIT,
+  };
+  try {
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.ALLOW_IN_MEMORY_RATE_LIMIT;
+
+    const limiter = createAssistantRateLimiter();
+    assert.ok(limiter instanceof FailClosedRateLimiter);
+    assert.equal(limiter.mode, "fail-closed");
+
+    const decision = await limiter.acquireAsync("visitor");
+    assert.equal(decision.allowed, false);
+    assert.equal(await limiter.consumeProviderCallAsync("embedding"), false);
+  } finally {
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
+      else (process.env as Record<string, string | undefined>)[k] = v;
+    }
   }
 });
 
@@ -153,7 +265,7 @@ test("Phase 7 Embedding Integrity: local 384d and hosted Gemini 768d artifacts m
   const indexDir = path.join(process.cwd(), "assistant", "index");
   const chunksRaw = fs.readFileSync(path.join(indexDir, "chunks.json"), "utf8");
   const chunks = JSON.parse(chunksRaw) as KnowledgeChunk[];
-  const expectedHash = sha256(chunksRaw);
+  const expectedHash = sha256Canonical(chunksRaw);
 
   for (const cfg of [DEFAULT_EMBEDDING_CONFIG, GEMINI_EMBEDDING_CONFIG]) {
     const { binPath, manifestPath } = resolveEmbeddingArtifactPaths(indexDir, cfg);

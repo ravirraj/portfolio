@@ -96,6 +96,7 @@ export class SemanticIndex {
     query: string,
     topK = 10,
     allowedChunkIds?: Set<string>,
+    beforeEmbedQuery?: () => Promise<boolean>,
   ): Promise<SemanticSearchResult> {
     if (!query.trim() || topK <= 0) {
       return {
@@ -110,9 +111,15 @@ export class SemanticIndex {
     const tEmbed0 = performance.now();
     const embedKey = `${embeddingConfigKey(this.provider.config)}:${query.trim().toLowerCase()}`;
     const { value: queryVec, cacheHit } =
-      await this.queryCache.getOrComputeInflight(embedKey, () =>
-        this.provider.embedQuery(query),
-      );
+      await this.queryCache.getOrComputeInflight(embedKey, async () => {
+        if (beforeEmbedQuery) {
+          const allowed = await beforeEmbedQuery();
+          if (!allowed) {
+            throw new Error("Hosted embedding provider budget exhausted");
+          }
+        }
+        return this.provider.embedQuery(query);
+      });
     if (cacheHit) {
       sharedTelemetry.recordCacheHit("embedding");
     } else {

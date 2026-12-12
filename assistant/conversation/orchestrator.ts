@@ -8,7 +8,9 @@ import { GenerationRouter } from "../generation/router.ts";
 import {
   GenerationError,
   type AssistantAnswerStatus,
+  type GenerationMessage,
   type GenerationProviderId,
+  type GenerationRequest,
   type StructuredAssistantOutput,
   type TokenUsage,
 } from "../generation/types.ts";
@@ -19,8 +21,9 @@ import type {
   RetrievalResponse,
   RetrievedChunkResult,
 } from "../retrieval/types.ts";
+import type { ProviderCallKind } from "../security/rate-limit.ts";
 import { sharedTelemetry } from "../security/telemetry.ts";
-import { tryFactualFastPath } from "./fast-path.ts";
+import { tryFactualFastPath, type FastPathMatch } from "./fast-path.ts";
 import type { ConversationMessage } from "./history.ts";
 import {
   classifyQueryScope,
@@ -35,6 +38,28 @@ import { rewriteQuery } from "./rewrite.ts";
 
 const PROMPT_CACHE_VERSION = "p6-v3";
 
+const GUARDRAIL_REFUSALS: Record<
+  ResponseLanguage,
+  { answer: string; followUps: string[] }
+> = {
+  en: {
+    answer:
+      "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.",
+    followUps: [
+      "What projects has Raviraj built?",
+      "What are Raviraj's open-source contributions?",
+    ],
+  },
+  hinglish: {
+    answer:
+      "Main Raviraj ka AI portfolio assistant hoon aur sirf uske public projects, open-source work, aur technical background ke baare mein jawab de sakta hoon.",
+    followUps: [
+      "Raviraj ne kaunse projects banaye hain?",
+      "Raviraj ke open-source contributions kya hain?",
+    ],
+  },
+};
+
 export interface AssistantTurnRequest {
   query: string;
   history?: ConversationMessage[];
@@ -43,6 +68,8 @@ export interface AssistantTurnRequest {
   preferredProvider?: GenerationProviderId;
   signal?: AbortSignal;
   structuredOutput?: boolean;
+  /** Optional distributed upstream provider-call budget check. */
+  consumeProviderBudget?: (kind: ProviderCallKind) => Promise<boolean>;
 }
 
 export interface AssistantTurnResponse {
@@ -95,6 +122,32 @@ export type AssistantStreamEvent =
     }
   | { type: "error"; code: string; message: string };
 
+type ResolvedTurn =
+  | {
+      kind: "fast_path";
+      language: ResponseLanguage;
+      scope: QueryScope;
+      match: FastPathMatch;
+    }
+  | {
+      kind: "guardrail";
+      language: ResponseLanguage;
+      scope: QueryScope;
+      intent: "prompt_injection";
+      rewrittenQuery: string;
+    }
+  | {
+      kind: "generate";
+      language: ResponseLanguage;
+      scope: QueryScope;
+      intent: QueryIntent;
+      rewrittenQuery: string;
+      rewriteUsedModel: boolean;
+      retrieval?: RetrievalResponse;
+      messages: GenerationMessage[];
+      fallbackContext: NonNullable<GenerationRequest["fallbackContext"]>;
+    };
+
 function mergeSubQueryRetrievals(
   responses: RetrievalResponse[],
 ): RetrievalResponse {
@@ -136,7 +189,9 @@ function deriveRelatedProjects(
   return Array.from(projects);
 }
 
-function parseStructuredOrText(rawText: string): Partial<StructuredAssistantOutput> {
+function parseStructuredOrText(
+  rawText: string,
+): Partial<StructuredAssistantOutput> {
   try {
     const parsed = JSON.parse(rawText) as Partial<StructuredAssistantOutput>;
     if (parsed && typeof parsed.answer === "string") {
@@ -181,64 +236,12 @@ export class ConversationalOrchestrator {
     this.router = options?.router ?? new GenerationRouter();
   }
 
-  private async prepareTurn(req: AssistantTurnRequest): Promise<{
-    intent: QueryIntent;
-    scope: QueryScope;
-    language: ResponseLanguage;
-    rewrittenQuery: string;
-    rewriteUsedModel: boolean;
-    retrieval?: RetrievalResponse;
-  }> {
+  private async resolveTurn(
+    req: AssistantTurnRequest,
+    responseFormat: "text" | "json",
+    language: ResponseLanguage,
+  ): Promise<ResolvedTurn> {
     const history = req.history ?? [];
-    // Always determine response language from the ORIGINAL user message, never rewrittenQuery.
-    const language = detectResponseLanguage(req.query, history);
-
-    const rewrite = await rewriteQuery({
-      query: req.query,
-      history,
-      router: this.router,
-    });
-
-    const scope = classifyQueryScope(req.query, rewrite.rewrittenQuery);
-
-    if (rewrite.intent === "prompt_injection" || rewrite.intent === "greeting") {
-      return {
-        intent: rewrite.intent,
-        scope,
-        language,
-        rewrittenQuery: rewrite.rewrittenQuery,
-        rewriteUsedModel: false,
-      };
-    }
-
-    const mode = req.retrievalMode ?? "hybrid";
-    const strategy = req.strategy ?? "auto";
-    const filters = scope.categories
-      ? { categories: scope.categories }
-      : undefined;
-
-    const responses = await Promise.all(
-      rewrite.subQueries.map((q) =>
-        this.retriever.retrieve(q, { mode, strategy, filters }),
-      ),
-    );
-    const retrieval = mergeSubQueryRetrievals(responses);
-
-    return {
-      intent: rewrite.intent,
-      scope,
-      language,
-      rewrittenQuery: rewrite.rewrittenQuery,
-      rewriteUsedModel: rewrite.usedModel,
-      retrieval,
-    };
-  }
-
-  async answer(req: AssistantTurnRequest): Promise<AssistantTurnResponse> {
-    const started = performance.now();
-    const history = req.history ?? [];
-    const language = detectResponseLanguage(req.query, history);
-    const scope = classifyQueryScope(req.query);
 
     const fastMatch = tryFactualFastPath(
       req.query,
@@ -247,38 +250,103 @@ export class ConversationalOrchestrator {
       language,
     );
     if (fastMatch) {
-      sharedTelemetry.recordFastPathHit();
-      const latencyMs = Math.round(performance.now() - started);
-      sharedTelemetry.recordUsageAndLatency(latencyMs, 0, 0);
+      const scope = classifyQueryScope(req.query);
+      return { kind: "fast_path", language, scope, match: fastMatch };
+    }
+
+    const rewrite = await rewriteQuery({
+      query: req.query,
+      history,
+      router: this.router,
+      consumeProviderBudget: req.consumeProviderBudget,
+    });
+    const scope = classifyQueryScope(req.query, rewrite.rewrittenQuery);
+
+    if (rewrite.intent === "prompt_injection") {
       return {
-        answer: fastMatch.answer,
-        sources: fastMatch.sources,
-        rejectedCitationIds: [],
-        status: "answered",
-        suggestedFollowUps: fastMatch.suggestedFollowUps,
-        relatedProjects: fastMatch.relatedProjects,
-        retrievalStrategy: "direct_lookup",
-        providerMetadata: {
-          provider: "fast-path",
-          model: "structured-portfolio-lookup",
-          failoverUsed: false,
-          fallbackUsed: false,
-          latencyMs,
-        },
-        debug: {
-          intent: "portfolio_query",
-          scope: scope.name,
-          language,
-          rewrittenQuery: req.query,
-          rewriteUsedModel: false,
-        },
+        kind: "guardrail",
+        language,
+        scope,
+        intent: "prompt_injection",
+        rewrittenQuery: rewrite.rewrittenQuery,
       };
     }
 
+    let retrieval: RetrievalResponse | undefined;
+    if (rewrite.intent !== "greeting") {
+      const mode = req.retrievalMode ?? "hybrid";
+      const strategy = req.strategy ?? "auto";
+      const filters = scope.categories
+        ? { categories: scope.categories }
+        : undefined;
+
+      const responses = await Promise.all(
+        rewrite.subQueries.map((q) =>
+          this.retriever.retrieve(q, {
+            mode,
+            strategy,
+            isBroadOverview: scope.isBroadOverview,
+            filters,
+            consumeProviderBudget: req.consumeProviderBudget,
+          }),
+        ),
+      );
+      retrieval = mergeSubQueryRetrievals(responses);
+    }
+
+    const messages = buildAssistantMessages({
+      originalQuery: req.query,
+      rewrittenQuery: rewrite.rewrittenQuery,
+      history: history.map((h) => ({
+        role: h.role,
+        content: h.content,
+        sourceIds: h.sourceIds,
+      })),
+      retrieval,
+      isGreeting: rewrite.intent === "greeting",
+      responseFormat,
+      language,
+      scopeNote: scope.promptNote,
+    });
+
+    const fallbackContext: NonNullable<GenerationRequest["fallbackContext"]> = {
+      query: rewrite.rewrittenQuery,
+      insufficientEvidence:
+        retrieval?.insufficientEvidence ?? rewrite.intent !== "greeting",
+      isGreeting: rewrite.intent === "greeting",
+      language,
+      evidence: (retrieval?.results ?? []).map((r) => ({
+        sourceId: r.chunkId,
+        sectionHeading: r.sectionHeading,
+        content: r.content,
+      })),
+    };
+
+    return {
+      kind: "generate",
+      language,
+      scope,
+      intent: rewrite.intent,
+      rewrittenQuery: rewrite.rewrittenQuery,
+      rewriteUsedModel: rewrite.usedModel,
+      retrieval,
+      messages,
+      fallbackContext,
+    };
+  }
+
+  async answer(req: AssistantTurnRequest): Promise<AssistantTurnResponse> {
+    const started = performance.now();
+    const history = req.history ?? [];
+    const language = detectResponseLanguage(req.query, history);
+
     const canUseAnswerCache =
       history.length === 0 && !req.preferredProvider && !req.structuredOutput;
+    const initialScope = canUseAnswerCache
+      ? classifyQueryScope(req.query).name
+      : "";
     const answerCacheKey = canUseAnswerCache
-      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${language}:${scope.name}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
+      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${language}:${initialScope}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
       : null;
 
     if (answerCacheKey) {
@@ -290,28 +358,49 @@ export class ConversationalOrchestrator {
       sharedTelemetry.recordCacheMiss("answer");
     }
 
-    const prep = await this.prepareTurn(req);
+    const turn = await this.resolveTurn(
+      req,
+      req.structuredOutput ? "json" : "text",
+      language,
+    );
 
-    if (prep.intent === "prompt_injection") {
-      const refusal =
-        prep.language === "hinglish"
-          ? "Main Raviraj ka AI portfolio assistant hoon aur sirf uske public projects, open-source work, aur technical background ke baare mein jawab de sakta hoon."
-          : "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.";
+    if (turn.kind === "fast_path") {
+      sharedTelemetry.recordFastPathHit();
+      const latencyMs = Math.round(performance.now() - started);
+      sharedTelemetry.recordUsageAndLatency(latencyMs, 0, 0);
       return {
-        answer: refusal,
+        answer: turn.match.answer,
+        sources: turn.match.sources,
+        rejectedCitationIds: [],
+        status: "answered",
+        suggestedFollowUps: turn.match.suggestedFollowUps,
+        relatedProjects: turn.match.relatedProjects,
+        retrievalStrategy: "direct_lookup",
+        providerMetadata: {
+          provider: "fast-path",
+          model: "structured-portfolio-lookup",
+          failoverUsed: false,
+          fallbackUsed: false,
+          latencyMs,
+        },
+        debug: {
+          intent: "portfolio_query",
+          scope: turn.scope.name,
+          language: turn.language,
+          rewrittenQuery: req.query,
+          rewriteUsedModel: false,
+        },
+      };
+    }
+
+    if (turn.kind === "guardrail") {
+      const refusal = GUARDRAIL_REFUSALS[turn.language];
+      return {
+        answer: refusal.answer,
         sources: [],
         rejectedCitationIds: [],
         status: "out_of_scope",
-        suggestedFollowUps:
-          prep.language === "hinglish"
-            ? [
-                "Raviraj ne kaunse projects banaye hain?",
-                "Raviraj ke open-source contributions kya hain?",
-              ]
-            : [
-                "What projects has Raviraj built?",
-                "What are Raviraj's open-source contributions?",
-              ],
+        suggestedFollowUps: refusal.followUps,
         relatedProjects: [],
         retrievalStrategy: "none",
         providerMetadata: {
@@ -322,47 +411,22 @@ export class ConversationalOrchestrator {
           latencyMs: Math.round(performance.now() - started),
         },
         debug: {
-          intent: prep.intent,
-          scope: prep.scope.name,
-          language: prep.language,
-          rewrittenQuery: prep.rewrittenQuery,
+          intent: turn.intent,
+          scope: turn.scope.name,
+          language: turn.language,
+          rewrittenQuery: turn.rewrittenQuery,
           rewriteUsedModel: false,
         },
       };
     }
 
-    const messages = buildAssistantMessages({
-      originalQuery: req.query,
-      rewrittenQuery: prep.rewrittenQuery,
-      history: (req.history ?? []).map((h) => ({
-        role: h.role,
-        content: h.content,
-        sourceIds: h.sourceIds,
-      })),
-      retrieval: prep.retrieval,
-      isGreeting: prep.intent === "greeting",
-      responseFormat: req.structuredOutput ? "json" : "text",
-      language: prep.language,
-      scopeNote: prep.scope.promptNote,
-    });
-
     const gen = await this.router.generate(
       {
-        messages,
+        messages: turn.messages,
         signal: req.signal,
         responseFormat: req.structuredOutput ? "json" : "text",
-        fallbackContext: {
-          query: prep.rewrittenQuery,
-          insufficientEvidence:
-            prep.retrieval?.insufficientEvidence ?? prep.intent !== "greeting",
-          isGreeting: prep.intent === "greeting",
-          language: prep.language,
-          evidence: (prep.retrieval?.results ?? []).map((r) => ({
-            sourceId: r.chunkId,
-            sectionHeading: r.sectionHeading,
-            content: r.content,
-          })),
-        },
+        consumeProviderBudget: req.consumeProviderBudget,
+        fallbackContext: turn.fallbackContext,
       },
       req.preferredProvider,
     );
@@ -372,15 +436,15 @@ export class ConversationalOrchestrator {
     const citationCheck = validateCitations({
       answerText: rawAnswer,
       explicitIds: parsed.citedSourceIds,
-      allowedChunks: prep.retrieval?.results ?? [],
+      allowedChunks: turn.retrieval?.results ?? [],
     });
 
-    const status = deriveStatus(prep.intent, prep.retrieval, parsed.status);
+    const status = deriveStatus(turn.intent, turn.retrieval, parsed.status);
     const relatedProjects =
       parsed.relatedProjects && parsed.relatedProjects.length > 0
         ? parsed.relatedProjects
         : deriveRelatedProjects(
-            prep.retrieval?.results ?? [],
+            turn.retrieval?.results ?? [],
             citationCheck.validCitations,
           );
 
@@ -398,7 +462,7 @@ export class ConversationalOrchestrator {
       status,
       suggestedFollowUps: parsed.suggestedFollowUps ?? [],
       relatedProjects,
-      retrievalStrategy: prep.retrieval?.strategyUsed ?? "none",
+      retrievalStrategy: turn.retrieval?.strategyUsed ?? "none",
       providerMetadata: {
         provider: gen.provider,
         model: gen.model,
@@ -408,12 +472,12 @@ export class ConversationalOrchestrator {
         latencyMs,
       },
       debug: {
-        intent: prep.intent,
-        scope: prep.scope.name,
-        language: prep.language,
-        rewrittenQuery: prep.rewrittenQuery,
-        rewriteUsedModel: prep.rewriteUsedModel,
-        retrieval: prep.retrieval,
+        intent: turn.intent,
+        scope: turn.scope.name,
+        language: turn.language,
+        rewrittenQuery: turn.rewrittenQuery,
+        rewriteUsedModel: turn.rewriteUsedModel,
+        retrieval: turn.retrieval,
       },
     };
 
@@ -435,27 +499,21 @@ export class ConversationalOrchestrator {
     const started = performance.now();
     const history = req.history ?? [];
     const language = detectResponseLanguage(req.query, history);
+    const turn = await this.resolveTurn(req, "text", language);
 
-    const fastMatch = tryFactualFastPath(
-      req.query,
-      this.retriever.chunks,
-      history.length > 0,
-      language,
-    );
-    if (fastMatch) {
+    if (turn.kind === "fast_path") {
       sharedTelemetry.recordFastPathHit();
-      const latencyMs = Math.round(performance.now() - started);
       yield {
         type: "meta",
         retrievalStrategy: "direct_lookup",
         intent: "portfolio_query",
       };
-      yield { type: "delta", delta: fastMatch.answer };
+      yield { type: "delta", delta: turn.match.answer };
       yield {
         type: "citations",
-        sources: fastMatch.sources,
+        sources: turn.match.sources,
         status: "answered",
-        relatedProjects: fastMatch.relatedProjects,
+        relatedProjects: turn.match.relatedProjects,
       };
       yield {
         type: "done",
@@ -463,25 +521,20 @@ export class ConversationalOrchestrator {
         model: "structured-portfolio-lookup",
         failoverUsed: false,
         fallbackUsed: false,
-        latencyMs,
+        latencyMs: Math.round(performance.now() - started),
       };
       return;
     }
 
-    const prep = await this.prepareTurn(req);
-
     yield {
       type: "meta",
-      retrievalStrategy: prep.retrieval?.strategyUsed ?? "none",
-      intent: prep.intent,
+      retrievalStrategy:
+        turn.kind === "generate" ? (turn.retrieval?.strategyUsed ?? "none") : "none",
+      intent: turn.intent,
     };
 
-    if (prep.intent === "prompt_injection") {
-      const refusal =
-        prep.language === "hinglish"
-          ? "Main Raviraj ka AI portfolio assistant hoon aur sirf uske public projects, open-source work, aur technical background ke baare mein jawab de sakta hoon."
-          : "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.";
-      yield { type: "delta", delta: refusal };
+    if (turn.kind === "guardrail") {
+      yield { type: "delta", delta: GUARDRAIL_REFUSALS[turn.language].answer };
       yield {
         type: "citations",
         sources: [],
@@ -499,21 +552,6 @@ export class ConversationalOrchestrator {
       return;
     }
 
-    const messages = buildAssistantMessages({
-      originalQuery: req.query,
-      rewrittenQuery: prep.rewrittenQuery,
-      history: (req.history ?? []).map((h) => ({
-        role: h.role,
-        content: h.content,
-        sourceIds: h.sourceIds,
-      })),
-      retrieval: prep.retrieval,
-      isGreeting: prep.intent === "greeting",
-      responseFormat: "text",
-      language: prep.language,
-      scopeNote: prep.scope.promptNote,
-    });
-
     let fullText = "";
     let usedProvider: GenerationProviderId = "local-fallback";
     let usedModel = "deterministic-evidence-fallback";
@@ -522,21 +560,11 @@ export class ConversationalOrchestrator {
     try {
       for await (const chunk of this.router.stream(
         {
-          messages,
+          messages: turn.messages,
           signal: req.signal,
           responseFormat: "text",
-          fallbackContext: {
-            query: prep.rewrittenQuery,
-            insufficientEvidence:
-              prep.retrieval?.insufficientEvidence ?? prep.intent !== "greeting",
-            isGreeting: prep.intent === "greeting",
-            language: prep.language,
-            evidence: (prep.retrieval?.results ?? []).map((r) => ({
-              sourceId: r.chunkId,
-              sectionHeading: r.sectionHeading,
-              content: r.content,
-            })),
-          },
+          consumeProviderBudget: req.consumeProviderBudget,
+          fallbackContext: turn.fallbackContext,
         },
         req.preferredProvider,
       )) {
@@ -568,20 +596,21 @@ export class ConversationalOrchestrator {
 
     const citationCheck = validateCitations({
       answerText: fullText,
-      allowedChunks: prep.retrieval?.results ?? [],
+      allowedChunks: turn.retrieval?.results ?? [],
     });
 
     yield {
       type: "citations",
       sources: citationCheck.validCitations,
-      status: deriveStatus(prep.intent, prep.retrieval),
+      status: deriveStatus(turn.intent, turn.retrieval),
       relatedProjects: deriveRelatedProjects(
-        prep.retrieval?.results ?? [],
+        turn.retrieval?.results ?? [],
         citationCheck.validCitations,
       ),
     };
 
-    const primaryId = this.router.getOrderedProviders(req.preferredProvider)[0]?.id;
+    const primaryId = this.router.getOrderedProviders(req.preferredProvider)[0]
+      ?.id;
     yield {
       type: "done",
       provider: usedProvider,

@@ -8,6 +8,14 @@ export function sha256(input: string): string {
 }
 
 /**
+ * Cross-platform SHA-256 hex digest normalizing CRLF line endings to LF so
+ * artifact generation, runtime validation, and tests agree on Windows and Linux.
+ */
+export function sha256Canonical(input: string): string {
+  return sha256(input.replace(/\r\n/g, "\n"));
+}
+
+/**
  * Normalizes line endings and trims trailing whitespace while preserving
  * Markdown headings, code blocks, versions, PR numbers, and code symbols.
  */
