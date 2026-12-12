@@ -3,10 +3,12 @@ export const INDEX_FORMAT_VERSION = "1.0.0";
 
 export type DocumentCategory =
   | "profile"
+  | "education"
   | "experience"
   | "skills"
   | "project"
   | "contribution"
+  | "portfolio"
   | "decision";
 
 export type SourceType =
@@ -86,10 +88,12 @@ export interface IndexManifest {
 
 const VALID_CATEGORIES = new Set<DocumentCategory>([
   "profile",
+  "education",
   "experience",
   "skills",
   "project",
   "contribution",
+  "portfolio",
   "decision",
 ]);
 

@@ -54,15 +54,29 @@ export function resolveSafeCitationUrl(sourceReference: string): string {
   return "/";
 }
 
+const CHUNK_ID_CORE = "[a-z0-9-]+::[a-z0-9-]+::\\d+";
+
 export function normalizeCitationBrackets(text: string): string {
-  return text
-    .replace(/【([a-z0-9-]+::[a-z0-9-]+::\d+)】/gi, "[$1]")
-    .replace(/［([a-z0-9-]+::[a-z0-9-]+::\d+)］/gi, "[$1]");
+  // Replace Unicode lenticular brackets with ASCII brackets.
+  let out = text
+    .replace(/【([^】]+)】/g, "[$1]")
+    .replace(/［([^］]+)］/g, "[$1]");
+
+  // Normalize non-breaking / typographic hyphens and expand comma-separated chunk IDs
+  // inside brackets (e.g. "[id1, id2]" -> "[id1] [id2]") so they match reliably.
+  out = out.replace(/\[([^\]]*::[^\]]*)\]/g, (_full, inner: string) => {
+    const normalizedInner = inner.replace(/[\u2010-\u2014\u2212]/g, "-");
+    const ids = normalizedInner.match(new RegExp(CHUNK_ID_CORE, "gi"));
+    if (!ids || ids.length === 0) return `[${normalizedInner}]`;
+    return ids.map((id) => `[${id}]`).join(" ");
+  });
+
+  return out;
 }
 
 export function extractBracketCitations(text: string): string[] {
   const normalized = normalizeCitationBrackets(text);
-  const matches = normalized.match(/\[([a-z0-9-]+::[a-z0-9-]+::\d+)\]/gi) ?? [];
+  const matches = normalized.match(new RegExp(`\\[(${CHUNK_ID_CORE})\\]`, "gi")) ?? [];
   return Array.from(
     new Set(matches.map((m) => m.slice(1, -1).trim()).filter(Boolean)),
   );
@@ -86,10 +100,24 @@ export function validateCitations(params: {
 
   for (const c of params.allowedChunks) {
     const id = "chunkId" in c ? c.chunkId : c.id;
+    let sourceReference = c.sourceReference;
+    // Use exact GitHub PR URL when a contribution chunk documents a specific PR.
+    if (
+      c.category === "contribution" &&
+      /\bPR\s*#\d+/i.test(c.sectionHeading) &&
+      !sourceReference.includes("/pull/")
+    ) {
+      const prUrlMatch = c.content.match(
+        /https:\/\/github\.com\/[^\s)\]]+\/pull\/\d+/i,
+      );
+      if (prUrlMatch) {
+        sourceReference = prUrlMatch[0];
+      }
+    }
     chunkLookup.set(id, {
       id,
       sectionHeading: c.sectionHeading,
-      sourceReference: c.sourceReference,
+      sourceReference,
       category: c.category,
       projectOrRepo: c.metadata.projectOrRepo,
     });
@@ -125,7 +153,7 @@ export function validateCitations(params: {
   for (const badId of rejectedIds) {
     sanitizedAnswer = sanitizedAnswer.replaceAll(`[${badId}]`, "");
   }
-  sanitizedAnswer = sanitizedAnswer.replace(/\s{2,}/g, " ").trim();
+  sanitizedAnswer = sanitizedAnswer.replace(/[ \t]{2,}/g, " ").trim();
 
   return {
     validCitations,

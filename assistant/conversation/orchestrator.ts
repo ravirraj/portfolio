@@ -22,10 +22,18 @@ import type {
 import { sharedTelemetry } from "../security/telemetry.ts";
 import { tryFactualFastPath } from "./fast-path.ts";
 import type { ConversationMessage } from "./history.ts";
-import type { QueryIntent } from "./intent.ts";
+import {
+  classifyQueryScope,
+  type QueryIntent,
+  type QueryScope,
+} from "./intent.ts";
+import {
+  detectResponseLanguage,
+  type ResponseLanguage,
+} from "./language.ts";
 import { rewriteQuery } from "./rewrite.ts";
 
-const PROMPT_CACHE_VERSION = "p5-v1";
+const PROMPT_CACHE_VERSION = "p6-v3";
 
 export interface AssistantTurnRequest {
   query: string;
@@ -55,6 +63,8 @@ export interface AssistantTurnResponse {
   };
   debug?: {
     intent: QueryIntent;
+    scope?: string;
+    language?: ResponseLanguage;
     rewrittenQuery: string;
     rewriteUsedModel: boolean;
     retrieval?: RetrievalResponse;
@@ -173,20 +183,29 @@ export class ConversationalOrchestrator {
 
   private async prepareTurn(req: AssistantTurnRequest): Promise<{
     intent: QueryIntent;
+    scope: QueryScope;
+    language: ResponseLanguage;
     rewrittenQuery: string;
     rewriteUsedModel: boolean;
     retrieval?: RetrievalResponse;
   }> {
     const history = req.history ?? [];
+    // Always determine response language from the ORIGINAL user message, never rewrittenQuery.
+    const language = detectResponseLanguage(req.query, history);
+
     const rewrite = await rewriteQuery({
       query: req.query,
       history,
       router: this.router,
     });
 
+    const scope = classifyQueryScope(req.query, rewrite.rewrittenQuery);
+
     if (rewrite.intent === "prompt_injection" || rewrite.intent === "greeting") {
       return {
         intent: rewrite.intent,
+        scope,
+        language,
         rewrittenQuery: rewrite.rewrittenQuery,
         rewriteUsedModel: false,
       };
@@ -194,15 +213,21 @@ export class ConversationalOrchestrator {
 
     const mode = req.retrievalMode ?? "hybrid";
     const strategy = req.strategy ?? "auto";
+    const filters = scope.categories
+      ? { categories: scope.categories }
+      : undefined;
+
     const responses = await Promise.all(
       rewrite.subQueries.map((q) =>
-        this.retriever.retrieve(q, { mode, strategy }),
+        this.retriever.retrieve(q, { mode, strategy, filters }),
       ),
     );
     const retrieval = mergeSubQueryRetrievals(responses);
 
     return {
       intent: rewrite.intent,
+      scope,
+      language,
       rewrittenQuery: rewrite.rewrittenQuery,
       rewriteUsedModel: rewrite.usedModel,
       retrieval,
@@ -212,11 +237,14 @@ export class ConversationalOrchestrator {
   async answer(req: AssistantTurnRequest): Promise<AssistantTurnResponse> {
     const started = performance.now();
     const history = req.history ?? [];
+    const language = detectResponseLanguage(req.query, history);
+    const scope = classifyQueryScope(req.query);
 
     const fastMatch = tryFactualFastPath(
       req.query,
       this.retriever.chunks,
       history.length > 0,
+      language,
     );
     if (fastMatch) {
       sharedTelemetry.recordFastPathHit();
@@ -239,6 +267,8 @@ export class ConversationalOrchestrator {
         },
         debug: {
           intent: "portfolio_query",
+          scope: scope.name,
+          language,
           rewrittenQuery: req.query,
           rewriteUsedModel: false,
         },
@@ -248,7 +278,7 @@ export class ConversationalOrchestrator {
     const canUseAnswerCache =
       history.length === 0 && !req.preferredProvider && !req.structuredOutput;
     const answerCacheKey = canUseAnswerCache
-      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
+      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${language}:${scope.name}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
       : null;
 
     if (answerCacheKey) {
@@ -263,16 +293,25 @@ export class ConversationalOrchestrator {
     const prep = await this.prepareTurn(req);
 
     if (prep.intent === "prompt_injection") {
+      const refusal =
+        prep.language === "hinglish"
+          ? "Main Raviraj ka AI portfolio assistant hoon aur sirf uske public projects, open-source work, aur technical background ke baare mein jawab de sakta hoon."
+          : "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.";
       return {
-        answer:
-          "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.",
+        answer: refusal,
         sources: [],
         rejectedCitationIds: [],
         status: "out_of_scope",
-        suggestedFollowUps: [
-          "What projects has Raviraj built?",
-          "What are Raviraj's open-source contributions?",
-        ],
+        suggestedFollowUps:
+          prep.language === "hinglish"
+            ? [
+                "Raviraj ne kaunse projects banaye hain?",
+                "Raviraj ke open-source contributions kya hain?",
+              ]
+            : [
+                "What projects has Raviraj built?",
+                "What are Raviraj's open-source contributions?",
+              ],
         relatedProjects: [],
         retrievalStrategy: "none",
         providerMetadata: {
@@ -284,6 +323,8 @@ export class ConversationalOrchestrator {
         },
         debug: {
           intent: prep.intent,
+          scope: prep.scope.name,
+          language: prep.language,
           rewrittenQuery: prep.rewrittenQuery,
           rewriteUsedModel: false,
         },
@@ -301,6 +342,8 @@ export class ConversationalOrchestrator {
       retrieval: prep.retrieval,
       isGreeting: prep.intent === "greeting",
       responseFormat: req.structuredOutput ? "json" : "text",
+      language: prep.language,
+      scopeNote: prep.scope.promptNote,
     });
 
     const gen = await this.router.generate(
@@ -313,6 +356,7 @@ export class ConversationalOrchestrator {
           insufficientEvidence:
             prep.retrieval?.insufficientEvidence ?? prep.intent !== "greeting",
           isGreeting: prep.intent === "greeting",
+          language: prep.language,
           evidence: (prep.retrieval?.results ?? []).map((r) => ({
             sourceId: r.chunkId,
             sectionHeading: r.sectionHeading,
@@ -365,6 +409,8 @@ export class ConversationalOrchestrator {
       },
       debug: {
         intent: prep.intent,
+        scope: prep.scope.name,
+        language: prep.language,
         rewrittenQuery: prep.rewrittenQuery,
         rewriteUsedModel: prep.rewriteUsedModel,
         retrieval: prep.retrieval,
@@ -388,11 +434,13 @@ export class ConversationalOrchestrator {
   ): AsyncIterable<AssistantStreamEvent> {
     const started = performance.now();
     const history = req.history ?? [];
+    const language = detectResponseLanguage(req.query, history);
 
     const fastMatch = tryFactualFastPath(
       req.query,
       this.retriever.chunks,
       history.length > 0,
+      language,
     );
     if (fastMatch) {
       sharedTelemetry.recordFastPathHit();
@@ -430,7 +478,9 @@ export class ConversationalOrchestrator {
 
     if (prep.intent === "prompt_injection") {
       const refusal =
-        "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.";
+        prep.language === "hinglish"
+          ? "Main Raviraj ka AI portfolio assistant hoon aur sirf uske public projects, open-source work, aur technical background ke baare mein jawab de sakta hoon."
+          : "I'm Raviraj's AI portfolio assistant and can only answer questions about his public projects, open-source work, and technical background.";
       yield { type: "delta", delta: refusal };
       yield {
         type: "citations",
@@ -460,6 +510,8 @@ export class ConversationalOrchestrator {
       retrieval: prep.retrieval,
       isGreeting: prep.intent === "greeting",
       responseFormat: "text",
+      language: prep.language,
+      scopeNote: prep.scope.promptNote,
     });
 
     let fullText = "";
@@ -478,6 +530,7 @@ export class ConversationalOrchestrator {
             insufficientEvidence:
               prep.retrieval?.insufficientEvidence ?? prep.intent !== "greeting",
             isGreeting: prep.intent === "greeting",
+            language: prep.language,
             evidence: (prep.retrieval?.results ?? []).map((r) => ({
               sourceId: r.chunkId,
               sectionHeading: r.sectionHeading,

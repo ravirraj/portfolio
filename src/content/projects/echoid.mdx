@@ -11,22 +11,22 @@ stack:
   - "FFmpeg"
   - "Signal Processing"
 metrics:
-  - label: "Query Latency"
+  - label: "Hash Lookup Latency"
     value: "0.12 ms"
   - label: "Test Index"
     value: "50 songs"
   - label: "Fingerprints"
     value: "10,000"
 image: "/images/projects/pulse-telemetry.svg"
-repoUrl: "https://github.com/ravirraj"
+repoUrl: "https://github.com/ravirraj/echoId"
 ---
 
 ## Problem
 
-Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.
+Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints quickly.
 
 ## Technical Approach
 
 - **Spectral Peak Extraction**: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows.
 - **Hash-Indexed Landmark Matching**: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup.
-- **Benchmarked Query Speed**: Measured fingerprint matching at **0.12 ms per query** across a test index of 50 songs (10,000 fingerprints).
+- **Benchmarked Matching Speed**: Measured **in-memory fingerprint hash lookup / matching at 0.12 ms per query** across a test index of 50 songs (10,000 fingerprints). This benchmark measures index matching only—not full FFmpeg decoding, STFT computation, or end-to-end audio identification latency.

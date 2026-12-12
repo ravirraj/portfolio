@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "indexFormatVersion": "1.0.0",
-  "chunkIndexHash": "0d443d1e5caa9d5266ec12208030138fba3ffe5a127fff6e9c3724501691668c",
+  "chunkIndexHash": "3259eaac3411c4063f894e86e6af0e502e399bfb0331d2b56c9760b1717d87aa",
   "embeddingConfig": {
     "providerName": "transformers-js",
     "modelId": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
@@ -13,9 +13,9 @@
     "queryPrefix": "",
     "documentPrefix": ""
   },
-  "chunkCount": 40,
+  "chunkCount": 41,
   "dimensions": 384,
-  "vectorByteLength": 61440,
+  "vectorByteLength": 62976,
   "chunkIds": [
     "profile-raviraj-patil::raviraj-patil::0",
     "profile-raviraj-patil::summary::0",
@@ -50,6 +50,7 @@
     "project-anatomy::setup-deployment-modes::0",
     "project-echoid-readme::fingerprinting-pipeline::0",
     "project-echoid-readme::cli-commands-configuration::0",
+    "project-echoid-readme::benchmark-scope-note::0",
     "project-inkrush-readme::multiplayer-canvas-sync::0",
     "project-inkrush-readme::game-loop-resilience::0",
     "project-shat-readme::protocol-security-architecture::0",
@@ -76,9 +77,9 @@
     "contribution-oxynote::oxynote-open-source-contributor-dec-2026::0": "144de1ae9375a13efe4108435a93322ba326b3777c73362f364525f8ebab0fbc",
     "contribution-oxynote::pr-605-real-time-session-revalidation::0": "eca46ea66a051c3890137ebc6b956d6a58b25621a446d5e00e4a88dbe6778951",
     "project-echoid::echoid-2026-systems::0": "2d6fd3f8d87ce4f7f217ce09d72163f1d457c8a5e2b457b8c09cc1c7c10b5451",
-    "project-echoid::key-metrics::0": "fbc25da1f083208a65532ecad398d66cba8be2706e3d2bf4f71bb3b25473f49a",
-    "project-echoid::problem::0": "6fbd551db8b6447514c3a6149c98fa3508545990fb51b4123db50cf826abe6f6",
-    "project-echoid::technical-approach::0": "bc31a3a4ec9f968308fe8b7b493a84fc61781d3ef1ddbb5be2d929c996fedbda",
+    "project-echoid::key-metrics::0": "fc5f76eec57dc2392eb70a6243b5305159421d9b46c97da3e467d66ac58f6d86",
+    "project-echoid::problem::0": "8af0c7c6a16f71157bfe0e52e2ef2811a6a662998281d930810d1e403a4fb916",
+    "project-echoid::technical-approach::0": "d06dd2a76f56cbb9586ae3371398740ffe6a42a11bfa4dcabe810e3456f7f3c4",
     "project-inkrush::inkrush-2026-full-stack::0": "6987552b66ec294a643b2db08a4ea878de9517efc18596d02b90e0e46f3c3f0f",
     "project-inkrush::key-metrics::0": "03242e3baec719cd5adfb7b25ffbd09d09c27137eeaeb60171cefb46569da230",
     "project-inkrush::problem::0": "d1d404474276e2a14166fa116db447ccedc9552bcc961033ed420b0c2e253b3c",
@@ -92,6 +93,7 @@
     "project-anatomy::setup-deployment-modes::0": "5ea71aadbac5fc4aafe0a9de0007b762809810e0a2c3e3c13094b471be03ddaa",
     "project-echoid-readme::fingerprinting-pipeline::0": "1589bbf1d25b82719b573e8aa2b124dd1e073062d07f932b4a3fe2eec80477b2",
     "project-echoid-readme::cli-commands-configuration::0": "003bc85f657118e95eda324f9732d533553f7e6fad1e4f38fb1cd9ed1e4dc844",
+    "project-echoid-readme::benchmark-scope-note::0": "e3f0a6af4e24e2b605511b536ef43a88af1f106ead9522242e73547e3778763d",
     "project-inkrush-readme::multiplayer-canvas-sync::0": "eded307c287849c5d7ca878b37dee9222fd04f2f2ddc81cbf42a48d800142d92",
     "project-inkrush-readme::game-loop-resilience::0": "4ce5a8d49ad7f44c9b6b640464f70d4dd2c234fffac17a163fd52e221019055a",
     "project-shat-readme::protocol-security-architecture::0": "127f68a73183e2ea812a01a9d628574f386fcbaf4ee7b082b5815e74bfbd97d6",
@@ -100,5 +102,5 @@
     "portfolio-engineering-decisions::interactive-daily-chess-puzzle::0": "4907b3807bab3a5f1ce56c005c8266b6ae73615f736c5a111e74546b28d5eac2",
     "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728"
   },
-  "generatedAt": "2026-12-11T08:47:55.888Z"
+  "generatedAt": "2026-12-12T05:02:22.015Z"
 }

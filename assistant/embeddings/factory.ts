@@ -57,6 +57,8 @@ export async function createEmbeddingProvider(
     return new GeminiEmbeddingProvider({ config: GEMINI_EMBEDDING_CONFIG });
   }
 
-  const { TransformersEmbeddingProvider } = await import("./provider.ts");
+  const { TransformersEmbeddingProvider } = await import(
+    /*turbopackIgnore: true*/ "./provider.ts"
+  );
   return new TransformersEmbeddingProvider(DEFAULT_EMBEDDING_CONFIG);
 }

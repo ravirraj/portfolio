@@ -175,7 +175,7 @@ export function buildPortfolioConfigDocuments(): SourceDocument[] {
     makeDoc({
       id: "education-sppu",
       title: "Education & Leadership",
-      category: "profile",
+      category: "education",
       content: educationMd,
       sourceUrl: `${PORTFOLIO.siteUrl}/resume`,
       sourcePath: "src/data/portfolio.ts",

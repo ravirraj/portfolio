@@ -374,7 +374,7 @@
     "content": "## Education & Leadership > CAYMET's Siddhant College of Engineering, Sudumbare\n\nB.E. in Computer Engineering · Avg SGPA 8.0/10 (Sem 6: 9.4/10) (Savitribai Phule Pune University, Expected 2027).",
     "normalizedText": "Education & Leadership > CAYMET's Siddhant College of Engineering, Sudumbare B.E. in Computer Engineering · Avg SGPA 8.0/10 (Sem 6: 9.4/10) (Savitribai Phule Pune University, Expected 2027).",
     "sourceReference": "https://ravirraj.dev/resume",
-    "category": "profile",
+    "category": "education",
     "entities": [],
     "technologies": [],
     "metadata": {
@@ -398,7 +398,7 @@
     "content": "## Education & Leadership > Technical In-Charge, College TechFest\n\nCoordinated coding competitions and technical workshops.",
     "normalizedText": "Education & Leadership > Technical In-Charge, College TechFest Coordinated coding competitions and technical workshops.",
     "sourceReference": "https://ravirraj.dev/resume",
-    "category": "profile",
+    "category": "education",
     "entities": [],
     "technologies": [],
     "metadata": {
@@ -662,7 +662,7 @@
     "sectionHeading": "EchoID (2026, Systems)",
     "content": "## EchoID (2026, Systems)\n\nAudio fingerprinting engine that identifies songs from short audio clips or microphone recordings.",
     "normalizedText": "EchoID (2026, Systems) Audio fingerprinting engine that identifies songs from short audio clips or microphone recordings.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
       "Go",
@@ -693,9 +693,9 @@
     "id": "project-echoid::key-metrics::0",
     "parentDocumentId": "project-echoid",
     "sectionHeading": "Key Metrics",
-    "content": "## EchoID (2026, Systems) > Key Metrics\n\n- Query Latency: 0.12 ms\n- Test Index: 50 songs\n- Fingerprints: 10,000",
-    "normalizedText": "EchoID (2026, Systems) > Key Metrics - Query Latency: 0.12 ms - Test Index: 50 songs - Fingerprints: 10,000",
-    "sourceReference": "https://github.com/ravirraj",
+    "content": "## EchoID (2026, Systems) > Key Metrics\n\n- Hash Lookup Latency: 0.12 ms\n- Test Index: 50 songs\n- Fingerprints: 10,000",
+    "normalizedText": "EchoID (2026, Systems) > Key Metrics - Hash Lookup Latency: 0.12 ms - Test Index: 50 songs - Fingerprints: 10,000",
+    "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
       "Go",
@@ -720,16 +720,16 @@
       "chunkIndex": 17,
       "isUntrustedEvidence": true
     },
-    "contentHash": "fbc25da1f083208a65532ecad398d66cba8be2706e3d2bf4f71bb3b25473f49a",
-    "approxTokens": 28
+    "contentHash": "fc5f76eec57dc2392eb70a6243b5305159421d9b46c97da3e467d66ac58f6d86",
+    "approxTokens": 30
   },
   {
     "id": "project-echoid::problem::0",
     "parentDocumentId": "project-echoid",
     "sectionHeading": "Problem",
-    "content": "## EchoID (2026, Systems) > Problem\n\nIdentifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.",
-    "normalizedText": "EchoID (2026, Systems) > Problem Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints in sub-millisecond time.",
-    "sourceReference": "https://github.com/ravirraj",
+    "content": "## EchoID (2026, Systems) > Problem\n\nIdentifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints quickly.",
+    "normalizedText": "EchoID (2026, Systems) > Problem Identifying a song from a noisy, few-second audio clip requires extracting robust spectral landmarks and matching them against thousands of stored fingerprints quickly.",
+    "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
       "Go",
@@ -754,16 +754,16 @@
       "chunkIndex": 18,
       "isUntrustedEvidence": true
     },
-    "contentHash": "6fbd551db8b6447514c3a6149c98fa3508545990fb51b4123db50cf826abe6f6",
-    "approxTokens": 56
+    "contentHash": "8af0c7c6a16f71157bfe0e52e2ef2811a6a662998281d930810d1e403a4fb916",
+    "approxTokens": 52
   },
   {
     "id": "project-echoid::technical-approach::0",
     "parentDocumentId": "project-echoid",
     "sectionHeading": "Technical Approach",
-    "content": "## EchoID (2026, Systems) > Technical Approach\n\n- **Spectral Peak Extraction**: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows.\n- **Hash-Indexed Landmark Matching**: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup.\n- **Benchmarked Query Speed**: Measured fingerprint matching at **0.12 ms per query** across a test index of 50 songs (10,000 fingerprints).",
-    "normalizedText": "EchoID (2026, Systems) > Technical Approach - Spectral Peak Extraction: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows. - Hash-Indexed Landmark Matching: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup. - Benchmarked Query Speed: Measured fingerprint matching at 0.12 ms per query across a test index of 50 songs (10,000 fingerprints).",
-    "sourceReference": "https://github.com/ravirraj",
+    "content": "## EchoID (2026, Systems) > Technical Approach\n\n- **Spectral Peak Extraction**: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows.\n- **Hash-Indexed Landmark Matching**: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup.\n- **Benchmarked Matching Speed**: Measured **in-memory fingerprint hash lookup / matching at 0.12 ms per query** across a test index of 50 songs (10,000 fingerprints). This benchmark measures index matching only—not full FFmpeg decoding, STFT computation, or end-to-end audio identification latency.",
+    "normalizedText": "EchoID (2026, Systems) > Technical Approach - Spectral Peak Extraction: Decoded audio inputs via FFmpeg and extracted prominent frequency peaks across time-frequency windows. - Hash-Indexed Landmark Matching: Paired anchor and target peaks into compact hashes stored in an in-memory index for fast lookup. - Benchmarked Matching Speed: Measured in-memory fingerprint hash lookup / matching at 0.12 ms per query across a test index of 50 songs (10,000 fingerprints). This benchmark measures index matching only—not full FFmpeg decoding, STFT computation, or end-to-end audio identification latency.",
+    "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
       "Go",
@@ -788,8 +788,8 @@
       "chunkIndex": 19,
       "isUntrustedEvidence": true
     },
-    "contentHash": "bc31a3a4ec9f968308fe8b7b493a84fc61781d3ef1ddbb5be2d929c996fedbda",
-    "approxTokens": 115
+    "contentHash": "d06dd2a76f56cbb9586ae3371398740ffe6a42a11bfa4dcabe810e3456f7f3c4",
+    "approxTokens": 155
   },
   {
     "id": "project-inkrush::inkrush-2026-full-stack::0",
@@ -797,7 +797,7 @@
     "sectionHeading": "InkRush (2026, Full-Stack)",
     "content": "## InkRush (2026, Full-Stack)\n\nReal-time multiplayer drawing game with synchronized canvases, rooms, scoring, and timed turns.",
     "normalizedText": "InkRush (2026, Full-Stack) Real-time multiplayer drawing game with synchronized canvases, rooms, scoring, and timed turns.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
       "Go",
@@ -832,7 +832,7 @@
     "sectionHeading": "Key Metrics",
     "content": "## InkRush (2026, Full-Stack) > Key Metrics\n\n- Transport: WebSockets\n- Concurrency: Mutex-safe\n- Reconnect: Session IDs",
     "normalizedText": "InkRush (2026, Full-Stack) > Key Metrics - Transport: WebSockets - Concurrency: Mutex-safe - Reconnect: Session IDs",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
       "Go",
@@ -868,7 +868,7 @@
     "sectionHeading": "Problem",
     "content": "## InkRush (2026, Full-Stack) > Problem\n\nBrowser-based multiplayer drawing games break easily when players disconnect mid-round or flood WebSocket connections with rapid stroke events.",
     "normalizedText": "InkRush (2026, Full-Stack) > Problem Browser-based multiplayer drawing games break easily when players disconnect mid-round or flood WebSocket connections with rapid stroke events.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
       "Go",
@@ -904,7 +904,7 @@
     "sectionHeading": "Technical Approach",
     "content": "## InkRush (2026, Full-Stack) > Technical Approach\n\n- **Synchronized Game Rooms**: Built room lifecycle, turn timers, word selection, and live scoring in Go + Gin with a responsive React canvas client.\n- **Session-Based Reconnection**: Used persistent session IDs to restore game progress, scores, and active canvas strokes when players reconnect.\n- **Concurrency & Flood Protection**: Guarded shared room state with mutexes and enforced per-client WebSocket rate limits.",
     "normalizedText": "InkRush (2026, Full-Stack) > Technical Approach - Synchronized Game Rooms: Built room lifecycle, turn timers, word selection, and live scoring in Go + Gin with a responsive React canvas client. - Session-Based Reconnection: Used persistent session IDs to restore game progress, scores, and active canvas strokes when players reconnect. - Concurrency & Flood Protection: Guarded shared room state with mutexes and enforced per-client WebSocket rate limits.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
       "Go",
@@ -940,7 +940,7 @@
     "sectionHeading": "Terminal Chat (2025, Systems)",
     "content": "## Terminal Chat (2025, Systems)\n\nConcurrent TCP chat server with private messages, group rooms, offline delivery, and end-to-end encryption.",
     "normalizedText": "Terminal Chat (2025, Systems) Concurrent TCP chat server with private messages, group rooms, offline delivery, and end-to-end encryption.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
       "Go",
@@ -975,7 +975,7 @@
     "sectionHeading": "Key Metrics",
     "content": "## Terminal Chat (2025, Systems) > Key Metrics\n\n- Key Exchange: RSA-2048\n- Cipher: AES-256-GCM\n- Storage: SQLite",
     "normalizedText": "Terminal Chat (2025, Systems) > Key Metrics - Key Exchange: RSA-2048 - Cipher: AES-256-GCM - Storage: SQLite",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
       "Go",
@@ -1011,7 +1011,7 @@
     "sectionHeading": "Problem",
     "content": "## Terminal Chat (2025, Systems) > Problem\n\nRaw TCP streams do not preserve message boundaries, and concurrent terminal clients need reliable framing, offline message persistence, and strong transport encryption.",
     "normalizedText": "Terminal Chat (2025, Systems) > Problem Raw TCP streams do not preserve message boundaries, and concurrent terminal clients need reliable framing, offline message persistence, and strong transport encryption.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
       "Go",
@@ -1047,7 +1047,7 @@
     "sectionHeading": "Technical Approach",
     "content": "## Terminal Chat (2025, Systems) > Technical Approach\n\n- **Length-Prefixed TCP Framing**: Designed a binary length-prefixed protocol so concurrent goroutines parse message boundaries deterministically.\n- **Hybrid Encryption**: Implemented RSA-2048 key exchange paired with AES-256-GCM authenticated message encryption.\n- **Offline Delivery**: Persisted private messages and group room history in SQLite so offline recipients receive queued messages on reconnect.",
     "normalizedText": "Terminal Chat (2025, Systems) > Technical Approach - Length-Prefixed TCP Framing: Designed a binary length-prefixed protocol so concurrent goroutines parse message boundaries deterministically. - Hybrid Encryption: Implemented RSA-2048 key exchange paired with AES-256-GCM authenticated message encryption. - Offline Delivery: Persisted private messages and group room history in SQLite so offline recipients receive queued messages on reconnect.",
-    "sourceReference": "https://github.com/ravirraj",
+    "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
       "Go",
@@ -1275,6 +1275,43 @@
     "approxTokens": 137
   },
   {
+    "id": "project-echoid-readme::benchmark-scope-note::0",
+    "parentDocumentId": "project-echoid-readme",
+    "sectionHeading": "Benchmark Scope Note",
+    "content": "## Benchmark Scope Note\n\nThe reported **0.12 ms per query** benchmark (from a 50-song, 10,000-fingerprint test index) measures **in-memory fingerprint matching/lookup latency only**—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.",
+    "normalizedText": "Benchmark Scope Note The reported 0.12 ms per query benchmark (from a 50-song, 10,000-fingerprint test index) measures in-memory fingerprint matching/lookup latency only—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.",
+    "sourceReference": "https://github.com/ravirraj/echoId",
+    "category": "project",
+    "entities": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio",
+      "EchoID"
+    ],
+    "technologies": [
+      "Go",
+      "FFmpeg",
+      "STFT",
+      "yt-dlp",
+      "PulseAudio"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/echoid-notes.md",
+      "projectOrRepo": "EchoID",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Benchmark Scope Note"
+      ],
+      "chunkIndex": 33,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "e3f0a6af4e24e2b605511b536ef43a88af1f106ead9522242e73547e3778763d",
+    "approxTokens": 81
+  },
+  {
     "id": "project-inkrush-readme::multiplayer-canvas-sync::0",
     "parentDocumentId": "project-inkrush-readme",
     "sectionHeading": "Multiplayer & Canvas Sync",
@@ -1307,7 +1344,7 @@
       "headingPath": [
         "Multiplayer & Canvas Sync"
       ],
-      "chunkIndex": 33,
+      "chunkIndex": 34,
       "isUntrustedEvidence": true
     },
     "contentHash": "eded307c287849c5d7ca878b37dee9222fd04f2f2ddc81cbf42a48d800142d92",
@@ -1346,7 +1383,7 @@
       "headingPath": [
         "Game Loop & Resilience"
       ],
-      "chunkIndex": 34,
+      "chunkIndex": 35,
       "isUntrustedEvidence": true
     },
     "contentHash": "4ce5a8d49ad7f44c9b6b640464f70d4dd2c234fffac17a163fd52e221019055a",
@@ -1389,7 +1426,7 @@
       "headingPath": [
         "Protocol & Security Architecture"
       ],
-      "chunkIndex": 35,
+      "chunkIndex": 36,
       "isUntrustedEvidence": true
     },
     "contentHash": "127f68a73183e2ea812a01a9d628574f386fcbaf4ee7b082b5815e74bfbd97d6",
@@ -1432,7 +1469,7 @@
       "headingPath": [
         "Features, Auth & Testing"
       ],
-      "chunkIndex": 36,
+      "chunkIndex": 37,
       "isUntrustedEvidence": true
     },
     "contentHash": "5767c59b450fda04c8b6e6587f10e02aa4327981c9ab6c0a22174726ed7cbdc2",
@@ -1444,8 +1481,8 @@
     "sectionHeading": "Portfolio Architecture",
     "content": "## Portfolio Architecture\n\nThe portfolio (`https://github.com/ravirraj/portfolio`) is built on Next.js 16 (App Router with Turbopack) and TypeScript, using a centered 760px editorial column, Geist Sans and Geist Mono typography, and CSS-variable light/dark themes. Project case studies are authored as MDX files in `src/content/projects/` and parsed with `gray-matter`.",
     "normalizedText": "Portfolio Architecture The portfolio (https://github.com/ravirraj/portfolio) is built on Next.js 16 (App Router with Turbopack) and TypeScript, using a centered 760px editorial column, Geist Sans and Geist Mono typography, and CSS-variable light/dark themes. Project case studies are authored as MDX files in src/content/projects/ and parsed with gray-matter.",
-    "sourceReference": "https://ravirraj.dev",
-    "category": "decision",
+    "sourceReference": "https://github.com/ravirraj/portfolio",
+    "category": "portfolio",
     "entities": [
       "Next.js",
       "React",
@@ -1469,7 +1506,7 @@
       "headingPath": [
         "Portfolio Architecture"
       ],
-      "chunkIndex": 37,
+      "chunkIndex": 38,
       "isUntrustedEvidence": true
     },
     "contentHash": "ff2d03a03f1ffd89223cf5e799dbc0d2030cca80a860c1e5d4c5d2814d06a60c",
@@ -1481,8 +1518,8 @@
     "sectionHeading": "Interactive Daily Chess Puzzle",
     "content": "## Interactive Daily Chess Puzzle\n\nThe Chess section integrates `https://lichess.org/api/puzzle/daily` without third-party iframes. It reconstructs positions from PGN and `initialPly` using `chess.js`, caches daily responses in `localStorage` by UTC date, falls back to a bundled collection of verified Lichess puzzles (`lagr7`, `00sHx`, `00sJb`, `00sO1`) if offline, and uses monochrome `--board-light`/`--board-dark` tokens with Cburnett SVG pieces.",
     "normalizedText": "Interactive Daily Chess Puzzle The Chess section integrates https://lichess.org/api/puzzle/daily without third-party iframes. It reconstructs positions from PGN and initialPly using chess.js, caches daily responses in localStorage by UTC date, falls back to a bundled collection of verified Lichess puzzles (lagr7, 00sHx, 00sJb, 00sO1) if offline, and uses monochrome --board-light/--board-dark tokens with Cburnett SVG pieces.",
-    "sourceReference": "https://ravirraj.dev",
-    "category": "decision",
+    "sourceReference": "https://github.com/ravirraj/portfolio",
+    "category": "portfolio",
     "entities": [
       "Next.js",
       "React",
@@ -1506,7 +1543,7 @@
       "headingPath": [
         "Interactive Daily Chess Puzzle"
       ],
-      "chunkIndex": 38,
+      "chunkIndex": 39,
       "isUntrustedEvidence": true
     },
     "contentHash": "4907b3807bab3a5f1ce56c005c8266b6ae73615f736c5a111e74546b28d5eac2",
@@ -1518,8 +1555,8 @@
     "sectionHeading": "Interactive Thorfinn PFP Mascot",
     "content": "## Interactive Thorfinn PFP Mascot\n\nThe hero profile picture uses two preloaded 3×3 transparent PNG sprite sheets (`thorfinn-directions.png` and `thorfinn-reactions.png`) driven by a finite-state machine (`MascotEngine`) inside `requestAnimationFrame`. Pointer tracking updates CSS `background-position` directly via DOM refs to avoid React rerenders, pauses when the tab is hidden, and respects `prefers-reduced-motion`.",
     "normalizedText": "Interactive Thorfinn PFP Mascot The hero profile picture uses two preloaded 3×3 transparent PNG sprite sheets (thorfinn-directions.png and thorfinn-reactions.png) driven by a finite-state machine (MascotEngine) inside requestAnimationFrame. Pointer tracking updates CSS background-position directly via DOM refs to avoid React rerenders, pauses when the tab is hidden, and respects prefers-reduced-motion.",
-    "sourceReference": "https://ravirraj.dev",
-    "category": "decision",
+    "sourceReference": "https://github.com/ravirraj/portfolio",
+    "category": "portfolio",
     "entities": [
       "Next.js",
       "React",
@@ -1543,7 +1580,7 @@
       "headingPath": [
         "Interactive Thorfinn PFP Mascot"
       ],
-      "chunkIndex": 39,
+      "chunkIndex": 40,
       "isUntrustedEvidence": true
     },
     "contentHash": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728",

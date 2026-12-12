@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { formatSourceLabel } from "@/lib/assistant/markdown";
+import { deduplicateSources } from "@/lib/assistant/markdown";
 import {
   MAX_ASSISTANT_MESSAGE_CHARS,
   type ChatMessage,
@@ -293,38 +293,51 @@ export function AssistantPanel({
                       </p>
                     )}
 
-                    {msg.sources && msg.sources.length > 0 && (
-                      <div className="pt-1">
-                        <p className="mb-1 font-mono text-[10.5px] uppercase tracking-wider text-subtle">
-                          Sources
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {msg.sources.map((src, idx) => {
-                            const external = src.url.startsWith("http");
-                            return (
-                              <a
-                                key={`${src.id}-${idx}`}
-                                href={src.url}
-                                target={external ? "_blank" : undefined}
-                                rel={
-                                  external ? "noopener noreferrer" : undefined
-                                }
-                                className="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted transition-colors hover:border-line-strong hover:text-fg"
-                              >
-                                <span className="text-subtle">[{idx + 1}]</span>
-                                <span>{formatSourceLabel(src)}</span>
-                                {external && (
-                                  <ArrowUpRight
-                                    className="h-3 w-3 text-subtle"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                              </a>
-                            );
-                          })}
+                    {msg.sources && msg.sources.length > 0 && (() => {
+                      const { items: displaySources } = deduplicateSources(msg.sources);
+                      if (displaySources.length === 0) return null;
+                      return (
+                        <div className="pt-1.5">
+                          <p className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-subtle">
+                            Sources
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {displaySources.map((src) => {
+                              const external = src.url.startsWith("http");
+                              return (
+                                <a
+                                  key={`${src.url}-${src.citationNumber}`}
+                                  href={src.url}
+                                  target={external ? "_blank" : undefined}
+                                  rel={
+                                    external ? "noopener noreferrer" : undefined
+                                  }
+                                  title={
+                                    src.chunkCount > 1
+                                      ? `${src.label} (${src.chunkCount} excerpts)`
+                                      : src.label
+                                  }
+                                  className="inline-flex max-w-full items-center gap-1 rounded-md border border-line bg-bg px-2 py-0.5 font-mono text-[11px] leading-snug text-muted transition-colors hover:border-line-strong hover:text-fg"
+                                >
+                                  <span className="shrink-0 whitespace-nowrap text-subtle">
+                                    [{src.citationNumber}]
+                                  </span>
+                                  <span className="min-w-0 truncate">
+                                    {src.label}
+                                  </span>
+                                  {external && (
+                                    <ArrowUpRight
+                                      className="h-3 w-3 shrink-0 text-subtle"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </a>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {(msg.interrupted || msg.error) && (
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-tint/50 px-3 py-2 text-[12.5px] text-muted">

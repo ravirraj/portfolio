@@ -74,6 +74,7 @@ export interface GenerationRequest {
     insufficientEvidence: boolean;
     evidence: FallbackEvidenceItem[];
     isGreeting?: boolean;
+    language?: "en" | "hinglish";
   };
 }
 

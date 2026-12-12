@@ -1,4 +1,5 @@
 import { detectPromptInjection } from "../generation/validation.ts";
+import type { DocumentCategory } from "../ingestion/schema.ts";
 
 export type QueryIntent =
   | "greeting"
@@ -7,11 +8,28 @@ export type QueryIntent =
   | "multi_intent"
   | "portfolio_query";
 
+export type QueryScopeName =
+  | "personal_projects"
+  | "open_source"
+  | "portfolio_meta"
+  | "experience_combined"
+  | "skills"
+  | "education"
+  | "profile"
+  | "general";
+
+export interface QueryScope {
+  name: QueryScopeName;
+  categories?: DocumentCategory[];
+  /** Hint for generation prompt to keep separation clear. */
+  promptNote?: string;
+}
+
 const GREETING_RE =
   /^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|thanks?|thank\s+you|bye+|goodbye)[!.,?\s]*$/i;
 
 const FOLLOWUP_REFERENCE_RE =
-  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|usme|uski|uske|iska|iske|woh|ye)\b/i;
+  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
 
 const KNOWN_PROJECTS = [
   "echoid",
@@ -22,6 +40,30 @@ const KNOWN_PROJECTS = [
   "answerloops",
   "oxynote",
 ];
+
+const PERSONAL_PROJECT_NAMES_RE =
+  /\b(echoid|inkrush|terminal\s*chat|shat|anatomy)\b/i;
+const OSS_NAMES_RE = /\b(answerloops|oxynote)\b|\bpr\s*#?\d{2,5}\b|#\d{2,5}\b/i;
+const PORTFOLIO_META_RE =
+  /\b(portfolio\s+(?:site|website|app|repo|architecture|implementation|design|build|stack)|this\s+(?:site|website|portfolio|page|app)|how\s+(?:is|was)\s+(?:this|the)\s+(?:site|website|portfolio)|mascot|thorfinn|sprite\s*sheet|chess\s*(?:puzzle|board|section)|lichess|daily\s+puzzle)\b/i;
+
+const ASKS_PERSONAL_PROJECTS_RE =
+  /\b(personal\s+projects?|featured\s+projects?|side\s+projects?|his\s+projects?|projects?\b|what\s+(?:has|did)\s+(?:he|raviraj)\s+(?:build|built|make|made|create|created)|what\s+have\s+you\s+built|kya\s+(?:banaya|build\s+kiya)|projects?\s+(?:batao|dikhao|kaunse|konse)|apne\s+projects?)\b/i;
+
+const ASKS_OPEN_SOURCE_RE =
+  /\b(open[\s-]?source|oss\b|contributions?|contributed|pull\s+requests?|\bprs?\b|merged\s+pr|answerloops|oxynote)\b/i;
+
+const ASKS_COMBINED_EXPERIENCE_RE =
+  /\b(overall\s+experience|engineering\s+experience|all\s+(?:his|raviraj'?s)\s+work|everything\s+(?:he|raviraj)\s+(?:has\s+)?(?:built|done|shipped|worked\s+on)|tell\s+me\s+about\s+his\s+(?:work|experience)|background\s+and\s+(?:projects|experience)|summary\s+of\s+(?:his|raviraj'?s)\s+(?:work|experience)|pura\s+experience|overall\s+kaam)\b/i;
+
+const ASKS_SKILLS_RE =
+  /\b(tech\s*stack|technical\s+stack|stack\b|skills?|languages?|frameworks?|tools?|databases?|what\s+technologies)\b/i;
+
+const ASKS_EDUCATION_RE =
+  /\b(education|college|university|degree|sppu|sgpa|cgpa|gpa|graduat(?:e|ion)|study|studying|school|techfest|leadership|padhai)\b/i;
+
+const ASKS_PROFILE_RE =
+  /\b(who\s+is\s+raviraj|about\s+raviraj|bio\b|location|where\s+is\s+(?:he|raviraj)|availability|available\s+for|internship|contact|email|linkedin|github\s+profile|kaun\s+hai)\b/i;
 
 export function classifyIntent(
   query: string,
@@ -57,4 +99,119 @@ export function classifyIntent(
   }
 
   return "portfolio_query";
+}
+
+/**
+ * Classifies the retrieval category scope from the visitor's original query
+ * so unrelated categories (e.g., portfolio site implementation or open-source
+ * PRs) do not leak into personal project overviews or vice versa.
+ */
+export function classifyQueryScope(
+  originalQuery: string,
+  rewrittenQuery?: string,
+): QueryScope {
+  const orig = originalQuery.trim();
+  const combined = `${orig} ${rewrittenQuery ?? ""}`.trim();
+
+  const mentionsPersonalProject = PERSONAL_PROJECT_NAMES_RE.test(combined);
+  const mentionsOss = OSS_NAMES_RE.test(combined);
+  const mentionsPortfolioMeta = PORTFOLIO_META_RE.test(orig);
+
+  const asksProjects = ASKS_PERSONAL_PROJECTS_RE.test(orig);
+  const asksOss = ASKS_OPEN_SOURCE_RE.test(orig);
+  const asksCombined = ASKS_COMBINED_EXPERIENCE_RE.test(orig);
+  const asksSkills = ASKS_SKILLS_RE.test(orig);
+  const asksEducation = ASKS_EDUCATION_RE.test(orig);
+  const asksProfile = ASKS_PROFILE_RE.test(orig);
+
+  // Explicit portfolio-site implementation questions (mascot, chess, Next.js setup, etc.)
+  if (mentionsPortfolioMeta && !mentionsPersonalProject && !mentionsOss) {
+    return {
+      name: "portfolio_meta",
+      categories: ["portfolio", "decision"],
+      promptNote:
+        "Focus on the portfolio website implementation details (architecture, chess puzzle, mascot, or design decisions). Do not dump unrelated project lists.",
+    };
+  }
+
+  // Explicitly asking for both personal projects AND open-source / overall engineering experience
+  if (
+    asksCombined ||
+    (asksProjects && asksOss) ||
+    (mentionsPersonalProject && mentionsOss)
+  ) {
+    const cats: DocumentCategory[] = [
+      "project",
+      "contribution",
+      "experience",
+      "profile",
+      "skills",
+    ];
+    if (mentionsPortfolioMeta) cats.push("portfolio", "decision");
+    return {
+      name: "experience_combined",
+      categories: cats,
+      promptNote:
+        "Separate **Personal Projects** and **Open-Source Contributions** into two clearly distinct sections. Do not mix them in one list or table.",
+    };
+  }
+
+  // Open-source contribution questions
+  if ((asksOss || mentionsOss) && !mentionsPersonalProject) {
+    return {
+      name: "open_source",
+      categories: ["contribution"],
+      promptNote:
+        "Focus strictly on Raviraj's documented open-source contributions (repositories and merged PRs). Do not mix in personal projects or the portfolio site.",
+    };
+  }
+
+  // Personal / featured projects questions (strictly excludes portfolio site, OSS PRs, chess, mascot)
+  if (
+    (asksProjects || mentionsPersonalProject) &&
+    !asksOss &&
+    !mentionsOss &&
+    !mentionsPortfolioMeta
+  ) {
+    return {
+      name: "personal_projects",
+      categories: ["project"],
+      promptNote:
+        "Focus strictly on Raviraj's featured personal projects (EchoID, InkRush, Terminal Chat, Anatomy). Do NOT include the portfolio website, answerLoops, Oxynote, the chess puzzle, or the Thorfinn mascot.",
+    };
+  }
+
+  // Education / leadership questions
+  if (asksEducation && !asksProjects && !asksOss) {
+    return {
+      name: "education",
+      categories: ["education", "profile"],
+      promptNote:
+        "Focus on Raviraj's education, degree, college, SGPA, graduation timeline, and leadership.",
+    };
+  }
+
+  // Skills / tech stack questions
+  if (asksSkills && !asksProjects && !asksOss) {
+    return {
+      name: "skills",
+      categories: ["skills", "project", "contribution"],
+      promptNote:
+        "Summarize Raviraj's documented technical stack concisely, grouped by area.",
+    };
+  }
+
+  // Profile / bio / contact questions
+  if (asksProfile && !asksProjects && !asksOss) {
+    return {
+      name: "profile",
+      categories: ["profile", "education", "skills"],
+    };
+  }
+
+  // General / cross-cutting fallback — still exclude portfolio meta unless asked
+  return {
+    name: "general",
+    categories: undefined,
+  };
 }

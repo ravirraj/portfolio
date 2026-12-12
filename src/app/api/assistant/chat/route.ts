@@ -6,13 +6,14 @@ import {
   validateChatRequest,
 } from "../../../../../assistant/generation/validation.ts";
 import {
+  createAssistantRateLimiter,
   extractHashedClientKey,
-  InMemoryRateLimiter,
+  isAssistantEnabled,
 } from "../../../../../assistant/security/rate-limit.ts";
 import { sharedTelemetry } from "../../../../../assistant/security/telemetry.ts";
 
 let cachedOrchestrator: ConversationalOrchestrator | null = null;
-const rateLimiter = new InMemoryRateLimiter();
+const rateLimiter = createAssistantRateLimiter();
 
 function getOrchestrator(): ConversationalOrchestrator {
   if (!cachedOrchestrator) {
@@ -24,8 +25,21 @@ function getOrchestrator(): ConversationalOrchestrator {
 export async function POST(request: Request): Promise<Response> {
   sharedTelemetry.recordRequest();
 
+  if (!isAssistantEnabled()) {
+    return Response.json(
+      {
+        error: "The AI assistant is temporarily disabled.",
+        code: "ASSISTANT_DISABLED",
+      },
+      {
+        status: 503,
+        headers: { "Retry-After": "300" },
+      },
+    );
+  }
+
   const clientKey = extractHashedClientKey(request);
-  const decision = rateLimiter.acquire(clientKey);
+  const decision = await rateLimiter.acquireAsync(clientKey);
   if (!decision.allowed) {
     sharedTelemetry.recordRateLimited();
     return Response.json(

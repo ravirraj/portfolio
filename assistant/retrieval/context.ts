@@ -58,7 +58,7 @@ function computeQueryTermCoverage(
 }
 
 function isBroadOrComparativeQuery(query: string): boolean {
-  return /\b(compare|comparison|difference|differ|across|outside|strongest|overview|summary|everything|all|what has he|has he built|has he worked|has he shipped|kya isne|kya yeh|bhai ne)\b/i.test(
+  return /\b(compare|comparison|difference|differ|across|outside|strongest|overview|summary|everything|all|personal\s+projects?|featured\s+projects?|open[\s-]?source|contributions?|projects?\b|what\s+has\s+(?:he|raviraj)|has\s+(?:he|raviraj)\s+(?:built|worked|shipped)|have\s+you\s+built|kya\s+isne|kya\s+yeh|bhai\s+ne|kaunse|konse|banaye|banaya|batao)\b/i.test(
     query,
   );
 }
@@ -95,7 +95,10 @@ export function selectContext(
   const minSemanticScore = options.minSemanticScore ?? 0.32;
   const minLexicalScore = options.minLexicalScore ?? 2.2;
 
-  const corpusChunks = options.allChunks ?? Array.from(chunkMap.values());
+  const allCorpusChunks = options.allChunks ?? Array.from(chunkMap.values());
+  const corpusChunks = options.allowedChunkIds
+    ? allCorpusChunks.filter((c) => options.allowedChunkIds!.has(c.id))
+    : allCorpusChunks;
   const corpusTokens = corpusChunks.reduce((s, c) => s + c.approxTokens, 0);
 
   const meaningful = candidates.filter((c) => {
@@ -152,6 +155,9 @@ export function selectContext(
     const seen = new Set<string>();
 
     for (const c of candidates) {
+      if (options.allowedChunkIds && !options.allowedChunkIds.has(c.chunkId)) {
+        continue;
+      }
       const k = chunkMap.get(c.chunkId);
       if (k && !seen.has(k.id)) {
         seen.add(k.id);

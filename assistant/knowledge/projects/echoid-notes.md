@@ -23,3 +23,7 @@ EchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio f
 Supported subcommands include `echoid add` (with optional `-artist` and `-album` flags), `echoid match` for audio clip queries, `echoid listen` for live microphone capture (via PulseAudio on Linux, defaulting to 10 seconds), and `echoid youtube` (via `yt-dlp`) to download and index tracks.
 
 Configuration uses `ECHOID_DB_PATH` (default `fingerprints.db`) and `ECHOID_TEMP_DIR` (default `temp`). The test suite runs 27 tests under Go's `-race` detector alongside benchmarks (`make test`, `make bench`, `make vet`).
+
+## Benchmark Scope Note
+
+The reported **0.12 ms per query** benchmark (from a 50-song, 10,000-fingerprint test index) measures **in-memory fingerprint matching/lookup latency only**—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.

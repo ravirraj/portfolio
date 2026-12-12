@@ -1,8 +1,8 @@
 ---
 id: portfolio-engineering-decisions
 title: "Portfolio Architecture & Engineering Decisions"
-category: "decision"
-sourceUrl: "https://ravirraj.dev"
+category: "portfolio"
+sourceUrl: "https://github.com/ravirraj/portfolio"
 projectOrRepo: "portfolio"
 technologies:
   - "Next.js"

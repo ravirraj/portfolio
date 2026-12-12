@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
   "indexFormatVersion": "1.0.0",
-  "pipelineHash": "4e66e6ceafdf4bd58afecc46b36ec7837c155531eb37754440c35a7363a6a89c",
+  "pipelineHash": "8301c74647dee45c181892f4b61da033c5c7930f943a372b7e72280d813dea1b",
   "sourceHashes": {
     "profile-raviraj-patil": "53be192dc336a725b4999c456fe07a4916e7ef5adb0e34f6687e57df143d413c",
     "skills-technical-stack": "1d2dfdcf51d6b62ecc336d06c2b3ca9e88f1e69c1a065c578dcf8dd3be1bef16",
-    "education-sppu": "7e787b85b5868f15703c60977374844312e7776ccb01fb546a81969e8e0520d2",
+    "education-sppu": "42398de352dd1f7c9c3e2118278c4d2d81884847e6be332d875800e0490ec1d7",
     "contribution-answerloops": "1d45a90c624e1f4633fedf91f5e558eb2c7d06db6afd7b99a74447ba5505e8d9",
     "contribution-oxynote": "efb97149868e209e041d6267acd865a1482a47ca7ce5300e6a894c72e0c963d9",
-    "project-echoid": "6a62890a12e64202d96ca5f31c4b1c284bfa9538326322fca69df561bf2a3a76",
-    "project-inkrush": "7acfa0a5de1cefbac9dcc412faf5d900812996114731f232bcd8d0d2a37ad257",
-    "project-terminal-chat": "38f9ae0084e6df469d00026c5711795ac04ff165adc228f946cab27ccb6a6372",
+    "project-echoid": "ce92b68d57e4f109da0880a15bde51768fa29076a8f0aa9e7ff07cc3b385c981",
+    "project-inkrush": "71dfe4562d40854f93d55be7a4aedfad0dbe84db6aafc53672381d67eff74318",
+    "project-terminal-chat": "38e73c2e73ee58cd0f602ecaf90f3be74e484d73c99620695290588d6088d169",
     "project-anatomy": "4cbc1428f66759f28aed439c6b1dc539d260a87e9b3710fdf6ddc5de768588f1",
-    "project-echoid-readme": "d703017bede10b8046daccb6cc284d60fd3f9c3fb6567ef11ba07119c4adaa42",
+    "project-echoid-readme": "42e3907a87e219158dbb87cd4cd9d582c0aeaa97d221c8fb7ff5c88ef8630060",
     "project-inkrush-readme": "4438ceb60aec578f7415a003f45180238d7a93c842798a42a0096a7324211693",
     "project-shat-readme": "8c384c425c26e900fa5d3ab493af5c60ad282fe00a147094894b190951e3f19c",
-    "portfolio-engineering-decisions": "d17d9ed7b1fde57d9cb7111c45ca5804b9d6ce4228be5d5dffde775198a0fe62"
+    "portfolio-engineering-decisions": "b2dc7f27f0ec802a605e4f57f8df9c627c9104df63233afa50e62a2dbb01d6dc"
   },
   "documentCount": 13,
-  "chunkCount": 40,
-  "approxTokenCount": 2814,
+  "chunkCount": 41,
+  "approxTokenCount": 2933,
   "buildMetadata": {
-    "generatedAt": "2026-12-11T08:47:55.668Z",
+    "generatedAt": "2026-12-12T05:02:19.893Z",
     "nodeVersion": "v24.21.0",
     "targetChunkTokens": {
       "min": 150,

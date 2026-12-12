@@ -11,32 +11,45 @@ function buildFallbackOutput(
   request: GenerationRequest,
 ): StructuredAssistantOutput {
   const ctx = request.fallbackContext;
+  const isHinglish = ctx?.language === "hinglish";
 
   if (ctx?.isGreeting) {
     return {
-      answer:
-        "Hi! I'm Raviraj's AI portfolio assistant. Ask me about his projects (EchoID, InkRush, Terminal Chat, Anatomy), open-source contributions to answerLoops and Oxynote, or his backend and web engineering stack.",
+      answer: isHinglish
+        ? "Hi! Main Raviraj ka AI portfolio assistant hoon. Aap mujhse uske personal projects (EchoID, InkRush, Terminal Chat, Anatomy), answerLoops aur Oxynote open-source PRs, ya tech stack ke baare mein pooch sakte ho."
+        : "Hi! I'm Raviraj's AI portfolio assistant. Ask me about his projects (EchoID, InkRush, Terminal Chat, Anatomy), open-source contributions to answerLoops and Oxynote, or his backend and web stack.",
       citedSourceIds: [],
       status: "answered",
-      suggestedFollowUps: [
-        "How does EchoID fingerprint audio?",
-        "What did Raviraj contribute to answerLoops?",
-        "Compare InkRush and Terminal Chat.",
-      ],
+      suggestedFollowUps: isHinglish
+        ? [
+            "EchoID audio fingerprinting kaise kaam karta hai?",
+            "Raviraj ne answerLoops mein kya contribute kiya?",
+          ]
+        : [
+            "How does EchoID fingerprint audio?",
+            "What did Raviraj contribute to answerLoops?",
+            "Compare InkRush and Terminal Chat.",
+          ],
       relatedProjects: ["echoid", "inkrush", "terminal-chat"],
     };
   }
 
   if (!ctx || ctx.insufficientEvidence || ctx.evidence.length === 0) {
     return {
-      answer:
-        "I couldn't find verified evidence in Raviraj's public portfolio knowledge base to answer that question. Feel free to ask about his documented projects, open-source PRs, or technical stack.",
+      answer: isHinglish
+        ? "Mujhe Raviraj ke public portfolio knowledge base mein is sawal ke liye verified evidence nahi mila. Aap uske documented projects, open-source PRs, ya tech stack ke baare mein pooch sakte ho."
+        : "I couldn't find verified evidence in Raviraj's public portfolio knowledge base to answer that question. Feel free to ask about his documented projects, open-source PRs, or technical stack.",
       citedSourceIds: [],
       status: "insufficient",
-      suggestedFollowUps: [
-        "What open-source contributions has Raviraj shipped?",
-        "What systems has Raviraj built from scratch?",
-      ],
+      suggestedFollowUps: isHinglish
+        ? [
+            "Raviraj ke open-source contributions kya hain?",
+            "Raviraj ne kaunse personal projects banaye hain?",
+          ]
+        : [
+            "What open-source contributions has Raviraj shipped?",
+            "What systems has Raviraj built from scratch?",
+          ],
       relatedProjects: [],
     };
   }
@@ -51,8 +64,12 @@ function buildFallbackOutput(
     return `- **${item.sectionHeading}**: ${snippet} [${item.sourceId}]`;
   });
 
+  const intro = isHinglish
+    ? "Raviraj ke documented portfolio records ke basis par (abhi local evidence fallback mode mein):"
+    : "Based on Raviraj's documented portfolio records (running in local evidence fallback mode):";
+
   return {
-    answer: `Based on Raviraj's documented portfolio records (running in local evidence fallback mode without a live LLM key):\n\n${bullets.join("\n")}`,
+    answer: `${intro}\n\n${bullets.join("\n")}`,
     citedSourceIds: top.map((t) => t.sourceId),
     status: "partial",
     suggestedFollowUps: [],

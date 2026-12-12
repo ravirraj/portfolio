@@ -2,6 +2,7 @@
 
 import React from "react";
 import {
+  decodeHtmlEntities,
   isSafeHref,
   replaceChunkIdsForDisplay,
 } from "@/lib/assistant/markdown";
@@ -13,7 +14,7 @@ interface MarkdownContentProps {
 }
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
-  const cleaned = text.replace(/<br\s*\/?>/gi, " · ");
+  const cleaned = decodeHtmlEntities(text).replace(/<br\s*\/?>/gi, " · ");
   const nodes: React.ReactNode[] = [];
   // Matches: [label](url), <https://...>, `code`, **bold**, *italic*, or bare https:// URLs
   const tokenRe =
@@ -70,14 +71,14 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-tint px-1 py-0.5 font-mono text-[12px] text-fg"
+          className="rounded bg-tint px-1 py-0.5 font-mono text-[11.5px] text-fg break-words"
         >
           {token.slice(1, -1)}
         </code>,
       );
     } else if (token.startsWith("**") && token.endsWith("**")) {
       nodes.push(
-        <strong key={key} className="font-medium text-fg">
+        <strong key={key} className="font-semibold text-fg">
           {token.slice(2, -2)}
         </strong>,
       );
@@ -153,7 +154,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       blocks.push(
         <pre
           key={`b-${blockKey++}`}
-          className="my-2 overflow-x-auto rounded-lg border border-line bg-tint/60 p-2.5 font-mono text-[12px] leading-relaxed text-fg"
+          className="my-2.5 max-w-full overflow-x-auto rounded-lg border border-line bg-tint/60 p-2.5 font-mono text-[11.5px] leading-relaxed text-fg"
         >
           <code>{codeLines.join("\n")}</code>
         </pre>,
@@ -161,7 +162,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       continue;
     }
 
-    // Markdown table
+    // Markdown table (only when model emits one — keep compact & horizontally contained)
     if (
       isTableRow(line) &&
       i + 1 < lines.length &&
@@ -177,13 +178,16 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       blocks.push(
         <div
           key={`b-${blockKey++}`}
-          className="my-2 overflow-x-auto rounded-lg border border-line"
+          className="my-2.5 max-w-full overflow-x-auto rounded-lg border border-line"
         >
-          <table className="w-full border-collapse text-left text-[12.5px]">
+          <table className="w-full min-w-[260px] border-collapse text-left text-[12px] leading-snug">
             <thead>
               <tr className="border-b border-line bg-tint/60">
                 {headers.map((h, hi) => (
-                  <th key={hi} className="px-2.5 py-1.5 font-medium text-fg">
+                  <th
+                    key={hi}
+                    className="px-2 py-1.5 font-medium text-fg whitespace-normal break-words"
+                  >
                     {renderInline(h, `th-${blockKey}-${hi}`)}
                   </th>
                 ))}
@@ -193,7 +197,10 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
               {rows.map((row, ri) => (
                 <tr key={ri} className="border-b border-line last:border-b-0">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="px-2.5 py-1.5 align-top text-muted">
+                    <td
+                      key={ci}
+                      className="px-2 py-1.5 align-top text-muted whitespace-normal break-words"
+                    >
                       {renderInline(cell, `td-${blockKey}-${ri}-${ci}`)}
                     </td>
                   ))}
@@ -206,14 +213,25 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       continue;
     }
 
-    // Headings (# / ## / ###)
+    // Horizontal rule (---, ***, ___)
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      blocks.push(
+        <hr key={`b-${blockKey++}`} className="my-3 border-0 border-t border-line" />,
+      );
+      i++;
+      continue;
+    }
+
+    // Headings (# / ## / ### / ####)
     const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch) {
+      const level = headingMatch[1].length;
+      const headingClass =
+        level <= 2
+          ? "mt-3.5 mb-1.5 text-[13.5px] font-semibold tracking-tight text-fg first:mt-0"
+          : "mt-3 mb-1 text-[13px] font-semibold text-fg first:mt-0";
       blocks.push(
-        <p
-          key={`b-${blockKey++}`}
-          className="mt-2.5 mb-1 text-[13px] font-semibold text-fg first:mt-0"
-        >
+        <p key={`b-${blockKey++}`} className={headingClass}>
           {renderInline(headingMatch[2], `h-${blockKey}`)}
         </p>,
       );
@@ -231,10 +249,12 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       blocks.push(
         <ul
           key={`b-${blockKey++}`}
-          className="my-1.5 list-disc space-y-1 pl-4 text-fg/95"
+          className="my-2 list-disc space-y-1.5 pl-4 text-fg/95 marker:text-subtle"
         >
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item, `ul-${blockKey}-${idx}`)}</li>
+            <li key={idx} className="pl-0.5 leading-[1.55]">
+              {renderInline(item, `ul-${blockKey}-${idx}`)}
+            </li>
           ))}
         </ul>,
       );
@@ -254,10 +274,12 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
         <ol
           key={`b-${blockKey++}`}
           start={startNum}
-          className="my-1.5 list-decimal space-y-1 pl-4 text-fg/95"
+          className="my-2 list-decimal space-y-1.5 pl-4 text-fg/95 marker:text-subtle"
         >
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item, `ol-${blockKey}-${idx}`)}</li>
+            <li key={idx} className="pl-0.5 leading-[1.55]">
+              {renderInline(item, `ol-${blockKey}-${idx}`)}
+            </li>
           ))}
         </ol>,
       );
@@ -276,6 +298,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       lines[i].trim() &&
       !lines[i].trim().startsWith("```") &&
       !lines[i].match(/^#{1,4}\s+/) &&
+      !/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i]) &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&
       !(
@@ -288,11 +311,18 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       i++;
     }
     blocks.push(
-      <p key={`b-${blockKey++}`} className="my-1.5 first:mt-0 last:mb-0">
+      <p
+        key={`b-${blockKey++}`}
+        className="my-2 leading-[1.6] first:mt-0 last:mb-0"
+      >
         {renderInline(paraLines.join(" "), `p-${blockKey}`)}
       </p>,
     );
   }
 
-  return <div className="space-y-1 text-[13.5px] leading-relaxed break-words">{blocks}</div>;
+  return (
+    <div className="min-w-0 max-w-full space-y-1 text-[13.5px] leading-[1.6] break-words">
+      {blocks}
+    </div>
+  );
 }
