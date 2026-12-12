@@ -108,12 +108,20 @@ function createStatefulRedisFake() {
     }
 
     if (op === "EVAL" && cmd[1] === PROVIDER_BUDGET_LUA_SCRIPT) {
-      const [, , , key] = cmd;
-      const limit = Number(cmd[4]);
-      const ttl = Number(cmd[5]);
+      const [, , , hourlyKey, dailyKey, monthlyKey] = cmd;
+      const hLimit = Number(cmd[6]);
+      const hTtl = Number(cmd[7]);
+      const dLimit = Number(cmd[8]);
+      const dTtl = Number(cmd[9]);
+      const mLimit = Number(cmd[10]);
+      const mTtl = Number(cmd[11]);
       const nowMs = Date.now();
-      if (getCounter(key, nowMs) >= limit) return 0;
-      incrCounter(key, ttl, nowMs);
+      if (getCounter(hourlyKey, nowMs) >= hLimit) return 0;
+      if (dailyKey && dLimit > 0 && getCounter(dailyKey, nowMs) >= dLimit) return 0;
+      if (monthlyKey && mLimit > 0 && getCounter(monthlyKey, nowMs) >= mLimit) return 0;
+      incrCounter(hourlyKey, hTtl, nowMs);
+      if (dailyKey && dLimit > 0) incrCounter(dailyKey, dTtl, nowMs);
+      if (monthlyKey && mLimit > 0) incrCounter(monthlyKey, mTtl, nowMs);
       return 1;
     }
 
