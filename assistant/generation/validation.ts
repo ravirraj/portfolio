@@ -18,6 +18,14 @@ const FORBIDDEN_VISITOR_KEYS = new Set([
   "retrievalConfig",
 ]);
 
+const ALLOWED_ROOT_KEYS = new Set(["message", "history", "stream"]);
+const ALLOWED_TURN_KEYS = new Set(["role", "content"]);
+const MAX_SUBMITTED_HISTORY_TURNS = MAX_HISTORY_TURNS * 2;
+
+export function stripDisallowedControlChars(text: string): string {
+  // Preserve \n (0x0a) and \t (0x09); strip NUL and remaining ASCII control chars.
+  return text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
+}
 export interface ValidatedChatRequest {
   message: string;
   history: ConversationTurnInput[];
@@ -48,12 +56,18 @@ export function validateChatRequest(body: unknown): ValidatedChatRequest {
         400,
       );
     }
+    if (!ALLOWED_ROOT_KEYS.has(key)) {
+      throw new RequestValidationError(
+        `Unsupported parameter \`${key}\`.`,
+        400,
+      );
+    }
   }
 
   if (typeof record.message !== "string") {
     throw new RequestValidationError("`message` must be a non-empty string.");
   }
-  const message = record.message.trim();
+  const message = stripDisallowedControlChars(record.message).trim();
   if (!message) {
     throw new RequestValidationError("`message` cannot be empty.");
   }
@@ -68,30 +82,51 @@ export function validateChatRequest(body: unknown): ValidatedChatRequest {
     if (!Array.isArray(record.history)) {
       throw new RequestValidationError("`history` must be an array.");
     }
+    if (record.history.length > MAX_SUBMITTED_HISTORY_TURNS) {
+      throw new RequestValidationError(
+        `\`history\` exceeds the ${MAX_SUBMITTED_HISTORY_TURNS}-turn limit.`,
+      );
+    }
     const bounded = record.history.slice(-MAX_HISTORY_TURNS);
     for (const item of bounded) {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         throw new RequestValidationError("Each history turn must be an object.");
       }
       const turn = item as Record<string, unknown>;
+      for (const tKey of Object.keys(turn)) {
+        if (!ALLOWED_TURN_KEYS.has(tKey)) {
+          throw new RequestValidationError(
+            `Unsupported history turn field \`${tKey}\`.`,
+          );
+        }
+      }
       if (turn.role !== "user" && turn.role !== "assistant") {
         throw new RequestValidationError(
           "History turn `role` must be 'user' or 'assistant'.",
         );
       }
-      if (typeof turn.content !== "string" || !turn.content.trim()) {
+      if (typeof turn.content !== "string") {
+        throw new RequestValidationError(
+          "History turn `content` must be a non-empty string.",
+        );
+      }
+      const cleanedContent = stripDisallowedControlChars(turn.content).trim();
+      if (!cleanedContent) {
         throw new RequestValidationError(
           "History turn `content` must be a non-empty string.",
         );
       }
       history.push({
         role: turn.role,
-        content: turn.content.trim().slice(0, MAX_HISTORY_TURN_CHARS),
+        content: cleanedContent.slice(0, MAX_HISTORY_TURN_CHARS),
       });
     }
   }
 
-  const stream = typeof record.stream === "boolean" ? record.stream : false;
+  if (record.stream !== undefined && typeof record.stream !== "boolean") {
+    throw new RequestValidationError("`stream` must be a boolean.");
+  }
+  const stream = record.stream === true;
 
   return { message, history, stream };
 }
