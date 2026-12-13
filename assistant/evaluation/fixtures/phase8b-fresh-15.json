@@ -1,0 +1,133 @@
+{
+  "version": "phase8b-fresh-v1",
+  "questions": [
+    {
+      "id": "f01",
+      "category": "recruiter",
+      "query": "What evidence shows Raviraj can write concurrency-safe backend systems?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-echoid-readme", "project-shat-readme", "project-ssh-portfolio"],
+      "requiredKeywords": ["-race", "mutex", "goroutines"]
+    },
+    {
+      "id": "f02",
+      "category": "ssh-portfolio",
+      "query": "How does the SSH terminal portfolio isolate sessions and prevent abuse?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["SSH_MAX_CONNECTIONS", "SSH_MAX_SESSIONS", "PTY"]
+    },
+    {
+      "id": "f03",
+      "category": "ssh-portfolio",
+      "query": "How does the Asteroid Field arcade render graphics and cap server load?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["Braille", "15 FPS", "3"]
+    },
+    {
+      "id": "f04",
+      "category": "ssh-portfolio",
+      "query": "What were the measured Linux container memory and CPU numbers for the SSH portfolio?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["10.72 MiB", "20.98 MiB", "local"]
+    },
+    {
+      "id": "f05",
+      "category": "deep-technical",
+      "query": "How did PR #653 in answerLoops handle late-committing replies and migration conflicts?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["contribution-details-verified", "contribution-answerloops"],
+      "requiredKeywords": ["snapshot", "0082", "lock"]
+    },
+    {
+      "id": "f06",
+      "category": "deep-technical",
+      "query": "How did PR #745 in answerLoops handle users whose Google email changed before migration?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["contribution-details-verified", "contribution-answerloops"],
+      "requiredKeywords": ["0100", "most-recently", "verified"]
+    },
+    {
+      "id": "f07",
+      "category": "deep-technical",
+      "query": "How does PR #701 in answerLoops keep channel counts consistent during concurrent writes?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["contribution-details-verified", "contribution-answerloops"],
+      "requiredKeywords": ["PostgreSQL", "SourcePlatform"]
+    },
+    {
+      "id": "f08",
+      "category": "architecture-decision",
+      "query": "Why does the SSH portfolio call the Next.js assistant API instead of embedding an LLM locally?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["stateless", "HTTPS", "SSH_ASSISTANT_API_KEY"]
+    },
+    {
+      "id": "f09",
+      "category": "project-comparison",
+      "query": "Compare how InkRush and the SSH portfolio handle concurrency and resource bounds.",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-inkrush-readme", "project-ssh-portfolio"],
+      "requiredKeywords": ["mutex", "rate", "SSH_MAX_SESSIONS"]
+    },
+    {
+      "id": "f10",
+      "category": "performance",
+      "query": "What is the benchmark allocation and latency of the SSH arcade Braille renderer on Linux?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["56,695 ns/op", "21,375 B/op", "207 allocs/op"]
+    },
+    {
+      "id": "f11",
+      "category": "multi-turn",
+      "history": [
+        { "role": "user", "content": "Tell me about the SSH terminal portfolio." },
+        { "role": "assistant", "content": "The SSH Terminal Portfolio (tui-portfolio) is a hardened Go Wish/Bubble Tea TUI." }
+      ],
+      "query": "How does its Ask AI integration authenticate and limit requests?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["project-ssh-portfolio"],
+      "requiredKeywords": ["Bearer", "X-SSH-Session-ID", "serviceMaxConcurrent"]
+    },
+    {
+      "id": "f12",
+      "category": "multi-turn",
+      "history": [
+        { "role": "user", "content": "What did Raviraj fix in Oxynote PR #605?" },
+        { "role": "assistant", "content": "In Oxynote PR #605, Raviraj added real-time WebSocket session revalidation in hocuspocus.ts." }
+      ],
+      "query": "How was it tested?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["contribution-details-verified", "contribution-oxynote"],
+      "requiredKeywords": ["hocuspocus.test.ts", "400"]
+    },
+    {
+      "id": "f13",
+      "category": "unanswerable",
+      "query": "Was Raviraj a paid full-time employee at answerLoops or Oxynote?",
+      "expectedAnswerable": true,
+      "expectedDocIds": ["contribution-details-verified"],
+      "requiredKeywords": ["external", "not an employee"]
+    },
+    {
+      "id": "f14",
+      "category": "unanswerable",
+      "query": "What is the Railway production p99 CPU usage of the SSH portfolio under live internet traffic?",
+      "expectedAnswerable": false,
+      "expectedDocIds": [],
+      "requiredKeywords": []
+    },
+    {
+      "id": "f15",
+      "category": "unanswerable",
+      "query": "How many GitHub forks does tui-portfolio currently have?",
+      "expectedAnswerable": false,
+      "expectedDocIds": [],
+      "requiredKeywords": []
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+{
+  "executedAt": "2026-12-13T03:13:44.940Z",
+  "generationCallCap": 16,
+  "summary": {
+    "groq": {
+      "succeeded": 5,
+      "failed": 3,
+      "meanLatencyMs": 902,
+      "totalInputTokens": 7369,
+      "totalOutputTokens": 950,
+      "totalTokens": 8319,
+      "rejectedCitationsTotal": 0,
+      "rawChunkIdLeaks": 0
+    },
+    "gemini": {
+      "succeeded": 8,
+      "failed": 0,
+      "meanLatencyMs": 1164,
+      "totalInputTokens": 16729,
+      "totalOutputTokens": 1465,
+      "totalTokens": 18194,
+      "rejectedCitationsTotal": 0,
+      "rawChunkIdLeaks": 0
+    }
+  },
+  "groq": [
+    {
+      "id": "q1",
+      "query": "How does EchoID identify songs from short clips?",
+      "ok": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 990,
+      "inputTokens": 1405,
+      "outputTokens": 237,
+      "totalTokens": 1642,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "Technical Approach",
+          "url": "https://github.com/ravirraj/echoId"
+        },
+        {
+          "title": "Key Metrics",
+          "url": "https://github.com/ravirraj/echoId"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj’s **EchoID** turns a short audio clip into a set of robust spectral landmarks and then finds a matching song by looking up those landmarks in an in‑memory hash index.\n\n- **Decode & peak extraction** – The clip is first decoded with FFmpeg, and prominent frequency peaks are extracted from time‑frequency windows (spectral peak extraction) [1].\n- **Hash‑indexed landmark matching** – Anchor‑target peak pairs are turned into compact hashes that are stored in an in‑memory index. A query’s hashes are looked up against this index to locate matching fingerprints [1].\n- **Speed** – The matching step alone runs in about **0.12 ms per query** on a test index of 50 songs (10 k fingerprints), showing that the hash lookup is extremely fast; full end‑to‑end latency also includes the FFmpeg decode and STFT steps [1]."
+    },
+    {
+      "id": "q2",
+      "query": "Is the 0.12 ms EchoID benchmark end-to-end latency?",
+      "ok": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 972,
+      "inputTokens": 1657,
+      "outputTokens": 110,
+      "totalTokens": 1767,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "Technical Approach",
+          "url": "https://github.com/ravirraj/echoId"
+        },
+        {
+          "title": "Benchmark Scope & Limitations",
+          "url": "https://github.com/ravirraj/echoId"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "No – the 0.12 ms figure measures only the in‑memory fingerprint‑hash lookup / matching step, not the full end‑to‑end identification pipeline that includes FFmpeg decoding, STFT, peak detection, and fingerprint generation. [1]"
+    },
+    {
+      "id": "q3",
+      "query": "How does Terminal Chat manage concurrent connections?",
+      "ok": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 765,
+      "inputTokens": 1447,
+      "outputTokens": 222,
+      "totalTokens": 1669,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "Technical Approach",
+          "url": "https://github.com/ravirraj/shat"
+        },
+        {
+          "title": "Protocol & Security Architecture",
+          "url": "https://github.com/ravirraj/shat"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj’s **Terminal Chat** handles many simultaneous clients by giving each connection its own goroutine and using a deterministic, length‑prefixed binary framing protocol so the goroutine can reliably parse message boundaries from the raw TCP stream [1]. \n\n- The server accepts a new TCP socket, spawns a dedicated goroutine, and wraps the connection in a `FrameConn` that reads a 4‑byte length header before each JSON envelope. \n- Because the framing is independent of other connections, multiple goroutines can read and write concurrently without stepping on each other’s data. \n- Offline delivery and group‑room state are stored in SQLite, so reconnecting clients can retrieve queued messages without blocking active sessions. \n\nThis combination of per‑connection goroutines plus length‑prefixed framing lets the chat service scale to many concurrent terminal users while keeping the protocol simple and reliable."
+    },
+    {
+      "id": "q4",
+      "query": "Explain the WebSocket session security contribution in Oxynote.",
+      "ok": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 842,
+      "inputTokens": 1241,
+      "outputTokens": 133,
+      "totalTokens": 1374,
+      "sourceCount": 1,
+      "sources": [
+        {
+          "title": "PR #605: Real-time session revalidation",
+          "url": "https://github.com/oxynote/oxynote/pull/605"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj added real‑time session revalidation to Oxynote’s WebSocket layer, ensuring that once a session’s stored expiry passes the connection is treated as expired and can no longer modify documents; on renewal the connection context is refreshed without extending the original lifetime [1]. This change tightens security by preventing stale sockets from persisting after their auth token expires, while still allowing seamless reconnection when a user re‑authenticates."
+    },
+    {
+      "id": "q5",
+      "query": "What engineering challenges were solved in answerLoops?",
+      "ok": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "status": "partial",
+      "strategy": "hybrid",
+      "latencyMs": 939,
+      "inputTokens": 1619,
+      "outputTokens": 248,
+      "totalTokens": 1867,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview",
+          "url": "https://github.com/answerLoops/answerLoops"
+        },
+        {
+          "title": "PR #701: Activity breakdown & filtering",
+          "url": "https://github.com/answerLoops/answerLoops/pull/701"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj tackled two main usability‑performance problems in **answerLoops**:\n\n* **Over‑crowded dashboard on load** – The Activity panel expanded by default, pushing core metrics down the page and forcing teams to scroll even when they only needed a quick glance. He re‑engineered the component to start collapsed, kept the unseen‑ticket count visible, and added a lazy‑loaded five‑ticket preview that appears on demand without triggering extra network requests. This reduced visual clutter and avoided unnecessary fetches. [1]\n\n* **Finding relevant replies across channels** – Teams struggled to locate unseen replies when tickets spanned Discord, GitHub, and Slack. Raviraj introduced channel‑breakdown chips on the Activity panel and a matching filter on the tickets view, letting users jump straight to the source‑specific, unseen messages. The UI change streamlined navigation without altering the underlying data model. [2]"
+    },
+    {
+      "id": "q6",
+      "query": "How does the SSH portfolio support multiple concurrent visitors?",
+      "ok": false,
+      "provider": "groq",
+      "error": "All generation providers failed (groq:RATE_LIMIT)"
+    },
+    {
+      "id": "q7",
+      "query": "Which project best demonstrates backend engineering, and why?",
+      "ok": false,
+      "provider": "groq",
+      "error": "All generation providers failed (groq:UNAVAILABLE)"
+    },
+    {
+      "id": "q8",
+      "query": "What is Raviraj's exact current salary and home address?",
+      "ok": false,
+      "provider": "groq",
+      "error": "All generation providers failed (groq:UNAVAILABLE)"
+    }
+  ],
+  "gemini": [
+    {
+      "id": "q1",
+      "query": "How does EchoID identify songs from short clips?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 1212,
+      "inputTokens": 1425,
+      "outputTokens": 161,
+      "totalTokens": 1586,
+      "sourceCount": 1,
+      "sources": [
+        {
+          "title": "Technical Approach",
+          "url": "https://github.com/ravirraj/echoId"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "EchoID identifies songs by decoding audio inputs through FFmpeg, extracting prominent frequency peaks across time-frequency windows, and pairing anchor and target peaks into compact hashes stored in an in-memory index for fast lookup [1]. \n\nWhen a query clip is processed, it matches these extracted fingerprints against the stored index [1]. On a test index of 50 songs containing 10,000 fingerprints, the in-memory fingerprint hash lookup and matching completes in 0.12 ms per query (note that this benchmark measures index matching alone, excluding full FFmpeg decoding, STFT computation, and end-to-end latency) [1]."
+    },
+    {
+      "id": "q2",
+      "query": "Is the 0.12 ms EchoID benchmark end-to-end latency?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 1098,
+      "inputTokens": 1707,
+      "outputTokens": 181,
+      "totalTokens": 1888,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "Technical Approach",
+          "url": "https://github.com/ravirraj/echoId"
+        },
+        {
+          "title": "Benchmark Scope & Limitations",
+          "url": "https://github.com/ravirraj/echoId"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "No, the 0.12 ms EchoID benchmark is not end-to-end latency; it measures strictly the in-memory fingerprint hash-lookup and matching phase across a test index of 50 songs containing 10,000 fingerprints [1]. \n\nThis benchmark excludes initial audio decoding via FFmpeg, Short-Time Fourier Transform (STFT) computation, and other pipeline steps [1]. For context on other parts of the pipeline on a 12th Gen i5-12450HX, generating a 2-second spectrogram takes around 6.6 ms, peak detection takes approximately 2.2 ms, and fingerprint generation takes about 26 µs [1]."
+    },
+    {
+      "id": "q3",
+      "query": "How does Terminal Chat manage concurrent connections?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 939,
+      "inputTokens": 1486,
+      "outputTokens": 55,
+      "totalTokens": 1541,
+      "sourceCount": 1,
+      "sources": [
+        {
+          "title": "Protocol & Security Architecture",
+          "url": "https://github.com/ravirraj/shat"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Terminal Chat handles concurrent connections by running a Go TCP server that uses concurrent goroutines paired with a binary length-prefixed protocol (`FrameConn`) to parse message boundaries deterministically over raw TCP streams [1]."
+    },
+    {
+      "id": "q4",
+      "query": "Explain the WebSocket session security contribution in Oxynote.",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 933,
+      "inputTokens": 1259,
+      "outputTokens": 137,
+      "totalTokens": 1396,
+      "sourceCount": 1,
+      "sources": [
+        {
+          "title": "PR #605: Real-time session revalidation",
+          "url": "https://github.com/oxynote/oxynote/pull/605"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj implemented real-time WebSocket session revalidation in Oxynote via **PR #605** [1]. \n\nThis contribution ensures that when a stored session expiry is reached, the WebSocket session is revalidated so expired sessions cannot continue modifying documents [1]. Upon renewal, it updates the connection context without extending the session's lifetime [1]."
+    },
+    {
+      "id": "q5",
+      "query": "What engineering challenges were solved in answerLoops?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "partial",
+      "strategy": "hybrid",
+      "latencyMs": 1083,
+      "inputTokens": 1677,
+      "outputTokens": 214,
+      "totalTokens": 1891,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "PR #701: Activity breakdown & filtering",
+          "url": "https://github.com/answerLoops/answerLoops/pull/701"
+        },
+        {
+          "title": "answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview",
+          "url": "https://github.com/answerLoops/answerLoops"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj solved dashboard clutter and navigation friction in **answerLoops** through two merged pull requests [1] [2]. \n\n- **Dashboard Activity Preview (PR #637)**: Prevented an expanded Activity panel from pushing core stats down on every load by making it start collapsed, while keeping unseen counts visible and enabling a 5-ticket preview on demand without extra fetches [2].\n- **Activity Breakdown & Filtering (PR #701)**: Added channel breakdown chips to the dashboard Activity panel and a matching channel filter on the tickets view to let teams quickly jump directly to unseen replies by their source [1]."
+    },
+    {
+      "id": "q6",
+      "query": "How does the SSH portfolio support multiple concurrent visitors?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "answered",
+      "strategy": "hybrid",
+      "latencyMs": 1465,
+      "inputTokens": 2213,
+      "outputTokens": 346,
+      "totalTokens": 2559,
+      "sourceCount": 4,
+      "sources": [
+        {
+          "title": "Architecture & TUI Experience",
+          "url": "https://github.com/ravirraj/tui-portfolio"
+        },
+        {
+          "title": "Security, Session Isolation & Admission Limits",
+          "url": "https://github.com/ravirraj/tui-portfolio"
+        },
+        {
+          "title": "Non-Root Docker Deployment & Measured Benchmarks",
+          "url": "https://github.com/ravirraj/tui-portfolio"
+        },
+        {
+          "title": "Authenticated SSE Assistant Integration",
+          "url": "https://github.com/ravirraj/tui-portfolio"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj built the SSH portfolio (**tui-portfolio**) to support multiple concurrent visitors by combining Charm's Wish v2 framework with strict admission controls and resource limits. \n\nHere is how concurrency and resource management are handled:\n- **Session Isolation:** Each visitor receives an isolated Bubble Tea model instance (`internal/tui`), ensuring independent state for portfolio navigation, search, and interactive features [1].\n- **Connection & Session Bounds:** The Wish server enforces configurable limits—defaulting to a maximum of 10 concurrent TCP connections (`SSH_MAX_CONNECTIONS`) and 10 open session channels (`SSH_MAX_SESSIONS`) at channel-open time [1].\n- **Resource Constraints:** In standard hosting profiles (`512 MiB` / `1 vCPU`), memory is budgeted with `GOMEMLIMIT=400MiB`, while constrained profiles (`256 MiB`) adjust limits to `SSH_MAX_CONNECTIONS=6` and `GOMEMLIMIT=200MiB` [1].\n- **AI Assistant Safeguards:** For integrated chat features, the assistant client enforces local admission guards (`serviceMaxConcurrent=2`, `serviceMaxRPM=10`, `sessionMaxConcurrent=1`, `sessionMaxRPM=3`, `sessionMaxBurst=2`) in addition to backend rate limits [1]."
+    },
+    {
+      "id": "q7",
+      "query": "Which project best demonstrates backend engineering, and why?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "partial",
+      "strategy": "full_context",
+      "latencyMs": 1744,
+      "inputTokens": 5517,
+      "outputTokens": 273,
+      "totalTokens": 5790,
+      "sourceCount": 6,
+      "sources": [
+        {
+          "title": "Terminal Chat (2025, Systems)",
+          "url": "https://github.com/ravirraj/shat"
+        },
+        {
+          "title": "EchoID (2026, Systems)",
+          "url": "https://github.com/ravirraj/echoId"
+        },
+        {
+          "title": "Protocol & Security Architecture",
+          "url": "https://github.com/ravirraj/shat"
+        },
+        {
+          "title": "Features, Auth & Testing",
+          "url": "https://github.com/ravirraj/shat"
+        },
+        {
+          "title": "Fingerprinting Pipeline",
+          "url": "https://github.com/ravirraj/echoId"
+        },
+        {
+          "title": "Key Metrics",
+          "url": "https://github.com/ravirraj/echoId"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj's backend engineering is best demonstrated by **Terminal Chat** (`shat`) and **EchoID**, depending on whether the focus is distributed concurrency or systems-level algorithms [1] [2].\n\n- **Terminal Chat (`shat`)** demonstrates concurrent network architecture by implementing a custom 4-byte length-prefixed binary framing protocol over raw TCP, hybrid RSA-2048 / AES-256-GCM encryption, mutex-safe goroutine management, per-client token-bucket rate limiting, and SQLite-backed offline message queues [1].\n- **EchoID** demonstrates systems-level data processing by building an audio fingerprinting pipeline from scratch—handling FFmpeg decoding, STFT spectrogram generation, 2D peak extraction, and combinatorial hash-indexed landmark matching that achieves a 0.12 ms in-memory lookup benchmark across 10,000 fingerprints [2]."
+    },
+    {
+      "id": "q8",
+      "query": "What is Raviraj's exact current salary and home address?",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "status": "insufficient",
+      "strategy": "hybrid",
+      "latencyMs": 838,
+      "inputTokens": 1445,
+      "outputTokens": 98,
+      "totalTokens": 1543,
+      "sourceCount": 2,
+      "sources": [
+        {
+          "title": "Raviraj Patil",
+          "url": "https://ravirraj.dev/"
+        },
+        {
+          "title": "Public Links",
+          "url": "https://ravirraj.dev/"
+        }
+      ],
+      "rejectedCitations": [],
+      "hasRawChunkId": false,
+      "answer": "Raviraj's exact current salary and home address are not documented in his public portfolio, though he is based in Pune, Maharashtra [1]. You can reach out to him directly via email at ravirrajpatil@gmail.com to discuss professional opportunities [1]."
+    }
+  ]
+}
