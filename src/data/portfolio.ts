@@ -41,6 +41,7 @@ export const PORTFOLIO = {
   email: "ravirrajpatil@gmail.com",
   githubUsername: "ravirraj",
   siteUrl: "https://ravirraj.dev",
+  sshCommand: "ssh -p 29675 ssh.ravirraj.dev",
   socials: [
     { label: "GitHub", href: "https://github.com/ravirraj" },
     { label: "LinkedIn", href: "https://linkedin.com/in/ravirraj" },

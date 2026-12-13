@@ -117,6 +117,7 @@ export function buildPortfolioConfigDocuments(): SourceDocument[] {
     `## Public Links`,
     "",
     `- Website: ${PORTFOLIO.siteUrl}`,
+    `- SSH Portfolio: ${PORTFOLIO.sshCommand}`,
     `- Résumé: ${PORTFOLIO.siteUrl}/resume`,
     `- Email: ${PORTFOLIO.email}`,
     ...PORTFOLIO.socials.map((s) => `- ${s.label}: ${s.href}`),

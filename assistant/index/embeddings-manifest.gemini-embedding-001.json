@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "indexFormatVersion": "1.0.0",
-  "chunkIndexHash": "e646cec8d60415105730317305ed4c6fc401f7c903a95bf6948fe660104288a0",
+  "chunkIndexHash": "8d6270ac20951ba682a9ad24c489d0d16d81f6bfc9f2abcee26b2dff47516ca1",
   "embeddingConfig": {
     "providerName": "google-gemini",
     "modelId": "gemini-embedding-001",
@@ -76,7 +76,7 @@
   "chunkHashes": {
     "profile-raviraj-patil::raviraj-patil::0": "a72573c74333e8a1d9607ed37b05cee44c21078e0894bc6d3236c4153187dc5c",
     "profile-raviraj-patil::summary::0": "193b13ced95cdcac5153fc524e79f5577f48ddb63ff833018080c6374ab3d3f6",
-    "profile-raviraj-patil::public-links::0": "3cde77c716f404ad6d695d2bb5f944a638d4f587e8866fa624647bf71f83e53b",
+    "profile-raviraj-patil::public-links::0": "6875cdbd33d2ec11a591808ca7410d0beb8cd054d3527e0e7904595a4d0307c5",
     "skills-technical-stack::languages::0": "9c7c130aee65dc1e7e35aeebd7b2f4094c90e6a8cf5c9f9678b1a32e21987b24",
     "skills-technical-stack::frontend::0": "3db13c5cb2fb7b656457ef57b30d4893827770f10dec931cfc0adfa220e6b8bc",
     "skills-technical-stack::backend::0": "be2219b8ddf3c912960e0ae48de9fa23e96552b8a42c0520835f74feb23e0cec",
@@ -114,7 +114,7 @@
     "project-inkrush-readme::trade-offs-limitations::0": "e48334679174ae6362972779af675a25118bed2dcd6fbaed6f21b5f5572442ce",
     "project-shat-readme::protocol-security-architecture::0": "91a1403652272a5ff4674a0ffd18ea1319efdc0da7c5733868f152196dd9a4c4",
     "project-shat-readme::features-auth-testing::0": "a95b681eba02614d64af420a31515db1c4fe116f4663abc3c624afbf2a84ebe8",
-    "project-ssh-portfolio::architecture-tui-experience::0": "30bc5ecd0993920b277fb82a433bd1ff4de098a3cac9a4a9c59c356c65d14fa2",
+    "project-ssh-portfolio::architecture-tui-experience::0": "41b3520e5e0e56868a77119358d61e5e1e0ab48816f8fc05b3efba4cf9fefe47",
     "project-ssh-portfolio::security-session-isolation-admission-limits::0": "17d122c6e06c2e4062d3058c521d98ab05ca66ed71ad3d7bb15ae61b3c4767f3",
     "project-ssh-portfolio::authenticated-sse-assistant-integration::0": "53e17832b898928fe49e46d39f5058fc857817e70a35349ee33927b93ad920e4",
     "project-ssh-portfolio::hidden-asteroid-field-arcade-braille-optimization::0": "bd6d68f51ab9b540ceaf012d89117bc1088eeb5349210bf4611b8a94045665c7",
@@ -130,5 +130,5 @@
     "portfolio-engineering-decisions::interactive-thorfinn-pfp-mascot::0": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728",
     "portfolio-engineering-decisions::ai-portfolio-assistant-security::0": "517648b7f5b7907785233579a61d97ef26384b26d6680178da55f027b187c41b"
   },
-  "generatedAt": "2026-12-13T03:11:25.153Z"
+  "generatedAt": "2026-12-13T05:30:11.558Z"
 }

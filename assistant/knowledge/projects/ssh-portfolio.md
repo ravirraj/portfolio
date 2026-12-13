@@ -1,8 +1,8 @@
 ---
 id: project-ssh-portfolio
-title: "SSH Terminal Portfolio (tui-portfolio) — Architecture & Hardening"
+title: "SSH Terminal Portfolio (ssh-portfolio) — Architecture & Hardening"
 category: "project"
-sourceUrl: "https://github.com/ravirraj/tui-portfolio"
+sourceUrl: "https://github.com/ravirraj/ssh-portfolio"
 projectOrRepo: "SSH Portfolio"
 technologies:
   - "Go"
@@ -18,7 +18,7 @@ lastUpdated: "2026-12-13"
 
 ## Architecture & TUI Experience
 
-The SSH Terminal Portfolio (`tui-portfolio`, `https://github.com/ravirraj/tui-portfolio`) is a hardened, read-only Go 1.27+ terminal portfolio built with Charm's **Wish v2**, **Bubble Tea v2**, and **Lip Gloss v2**. Each SSH session receives an isolated Bubble Tea model (`internal/tui`) with seven portfolio sections, Neovim-inspired `/` live search (`SearchIndex` across sections, projects, and open-source PRs), a `:` command palette (`CommandRegistry` with autocomplete that keeps hidden commands like `:space` out of suggestions), and keyboard-driven resize handling (`tea.WindowSizeMsg`).
+The SSH Terminal Portfolio (`ssh-portfolio`, `https://github.com/ravirraj/ssh-portfolio`, live at `ssh -p 29675 ssh.ravirraj.dev`) is a hardened, read-only Go 1.27+ terminal portfolio built with Charm's **Wish v2**, **Bubble Tea v2**, and **Lip Gloss v2**. Each SSH session receives an isolated Bubble Tea model (`internal/tui`) with seven portfolio sections, Neovim-inspired `/` live search (`SearchIndex` across sections, projects, and open-source PRs), a `:` command palette (`CommandRegistry` with autocomplete that keeps hidden commands like `:space` out of suggestions), and keyboard-driven resize handling (`tea.WindowSizeMsg`).
 
 ## Security, Session Isolation & Admission Limits
 

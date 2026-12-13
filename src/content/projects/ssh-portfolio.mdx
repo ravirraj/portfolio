@@ -1,0 +1,33 @@
+---
+title: "SSH Portfolio"
+tagline: "Hardened read-only SSH terminal portfolio in Go with live search, command palette, and authenticated AI assistant."
+year: "2026"
+role: "Systems Engineer"
+category: "Systems"
+featured: true
+order: 4
+stack:
+  - "Go"
+  - "Wish v2"
+  - "Bubble Tea v2"
+  - "Docker"
+metrics:
+  - label: "SSH Port"
+    value: "29675"
+  - label: "Idle Memory"
+    value: "10.72 MiB"
+  - label: "10 Visitors"
+    value: "20.98 MiB"
+image: "/images/projects/relay-sync.svg"
+repoUrl: "https://github.com/ravirraj/ssh-portfolio"
+---
+
+## Problem
+
+Serving an interactive terminal portfolio over the public internet requires strict SSH session isolation, bounded memory and connection limits, and safe integration with an external AI assistant without turning the container into an open shell.
+
+## Technical Approach
+
+- **Live SSH Access**: Connect directly from any terminal with `ssh -p 29675 ssh.ravirraj.dev` to explore an isolated Bubble Tea v2 TUI with `/` live search and a `:` command palette.
+- **Read-Only SSH Boundary**: Built on Charm's Wish v2 with `exec`, SCP/SFTP, subsystems, port forwarding, and non-PTY sessions blocked, plus bounded connection, session, idle, and handshake limits.
+- **Thin SSE Assistant Client**: Streams responses from `POST /api/assistant/chat` over authenticated HTTPS SSE with Bearer + per-session HMAC identity and local admission guards, keeping the non-root distroless container stateless at ~10.72 MiB idle.

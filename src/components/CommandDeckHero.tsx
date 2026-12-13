@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Terminal } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/ToastContext";
 import { PORTFOLIO } from "@/data/portfolio";
 import { useCopyEmail } from "@/hooks/useCopyEmail";
 import { CopyIconSwap } from "./CopyIconSwap";
@@ -9,6 +11,27 @@ import { ThorfinnMascot } from "./ThorfinnMascot";
 
 export function CommandDeckHero() {
   const { copied, copyEmail } = useCopyEmail();
+  const { showToast } = useToast();
+  const [sshCopied, setSshCopied] = useState(false);
+  const sshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (sshTimerRef.current) clearTimeout(sshTimerRef.current);
+    };
+  }, []);
+
+  async function copySshCommand() {
+    try {
+      await navigator.clipboard.writeText(PORTFOLIO.sshCommand);
+      setSshCopied(true);
+      showToast("SSH command copied to clipboard");
+      if (sshTimerRef.current) clearTimeout(sshTimerRef.current);
+      sshTimerRef.current = setTimeout(() => setSshCopied(false), 1800);
+    } catch {
+      showToast("Could not copy SSH command");
+    }
+  }
 
   return (
     <section id="top" className="pb-14 pt-20 sm:pb-16 sm:pt-28">
@@ -93,6 +116,32 @@ export function CommandDeckHero() {
             </button>
           </span>
         </nav>
+
+        <div className="reveal reveal-4 flex flex-col items-start gap-2 pt-1">
+          <p className="text-[12.5px] text-subtle">Prefer the terminal?</p>
+          <div className="inline-flex max-w-full items-center gap-2.5 rounded-[9px] border border-line bg-tint/60 px-3 py-1.5 font-mono text-[12.5px] text-fg sm:text-[13px]">
+            <Terminal
+              className="h-3.5 w-3.5 shrink-0 text-subtle"
+              aria-hidden="true"
+            />
+            <code className="min-w-0 select-all overflow-x-auto whitespace-nowrap text-fg">
+              {PORTFOLIO.sshCommand}
+            </code>
+            <button
+              type="button"
+              onClick={copySshCommand}
+              title={sshCopied ? "Copied" : "Copy SSH command"}
+              aria-label={
+                sshCopied
+                  ? "Copied SSH command"
+                  : `Copy SSH command (${PORTFOLIO.sshCommand})`
+              }
+              className="group inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-md border border-transparent text-muted transition-colors hover:border-line hover:bg-card hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-7 sm:min-w-7"
+            >
+              <CopyIconSwap copied={sshCopied} className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

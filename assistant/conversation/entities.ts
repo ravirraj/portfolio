@@ -45,10 +45,11 @@ const FEATURED_PROJECT_ENTITIES: CanonicalEntity[] = [
   {
     label: "SSH Portfolio",
     kind: "project",
-    aliases: ["SSH Portfolio", "SSH Terminal Portfolio", "tui-portfolio", "tui-portfoilo", "Asteroid Field"],
+    aliases: ["SSH Portfolio", "SSH Terminal Portfolio", "ssh-portfolio", "tui-portfolio", "tui-portfoilo", "Asteroid Field"],
     matchRe: buildAliasRegex([
       "ssh portfolio",
       "ssh terminal portfolio",
+      "ssh-portfolio",
       "tui-portfolio",
       "tui-portfoilo",
       "asteroid field",
