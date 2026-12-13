@@ -7,6 +7,38 @@ import {
   type StructuredAssistantOutput,
 } from "../types.ts";
 
+function extractSentenceAwareExcerpt(
+  content: string,
+  maxChars = 420,
+): string {
+  const body = content
+    .replace(/^##[^\n]*\n+/m, "")
+    .replace(/\r\n/g, "\n")
+    .trim();
+  if (!body) return "";
+
+  const normalized = body.replace(/\n+/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+  if (normalized.length <= maxChars) return normalized;
+
+  // Split at sentence boundaries while keeping abbreviations/decimals like "0.12 ms" intact
+  const sentences = normalized.split(/(?<=[.!?])\s+(?=[A-Z0-9`*-])/);
+  let out = "";
+  for (const s of sentences) {
+    const candidate = out ? `${out} ${s}` : s;
+    if (candidate.length <= maxChars) {
+      out = candidate;
+    } else {
+      break;
+    }
+  }
+  if (out) return out;
+
+  // Single long sentence: truncate cleanly at a word boundary
+  const slice = normalized.slice(0, maxChars - 3);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trim()}...`;
+}
+
 function buildFallbackOutput(
   request: GenerationRequest,
 ): StructuredAssistantOutput {
@@ -54,15 +86,17 @@ function buildFallbackOutput(
     };
   }
 
-  const top = ctx.evidence.slice(0, 3);
-  const bullets = top.map((item) => {
-    const clean = item.content
-      .replace(/^##[^\n]*\n+/m, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const snippet = clean.length > 220 ? `${clean.slice(0, 217)}...` : clean;
-    return `- **${item.sectionHeading}**: ${snippet} [${item.sourceId}]`;
-  });
+  const top = ctx.evidence.slice(0, 4);
+  const bullets: string[] = [];
+  let totalChars = 0;
+  for (const item of top) {
+    const snippet = extractSentenceAwareExcerpt(item.content, 420);
+    if (!snippet) continue;
+    const line = `- **${item.sectionHeading}**: ${snippet} [${item.sourceId}]`;
+    if (bullets.length > 0 && totalChars + line.length > 1600) break;
+    bullets.push(line);
+    totalChars += line.length;
+  }
 
   const intro = isHinglish
     ? "Raviraj ke documented portfolio records ke basis par (abhi local evidence fallback mode mein):"

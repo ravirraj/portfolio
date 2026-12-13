@@ -143,3 +143,156 @@ export function validateCitations(params: {
     sanitizedAnswer,
   };
 }
+
+function canonicalCitationUrl(url: string): string {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
+/**
+ * Replaces internal `[chunkId]` markers with clean deduplicated 1-based `[1]`, `[2]`
+ * markers matching the validated `sources` list, suitable for both web and SSH TUI.
+ */
+export function formatHumanReadableCitations(
+  text: string,
+  validCitations: ValidatedCitation[],
+): string {
+  const numberByChunkId = new Map<string, number>();
+  const numberByUrl = new Map<string, number>();
+  let nextNum = 1;
+
+  for (const c of validCitations) {
+    const canon = canonicalCitationUrl(c.url);
+    let num = numberByUrl.get(canon);
+    if (num === undefined) {
+      num = nextNum++;
+      numberByUrl.set(canon, num);
+    }
+    numberByChunkId.set(c.id, num);
+  }
+
+  let out = normalizeCitationBrackets(text);
+  for (const [id, num] of numberByChunkId.entries()) {
+    out = out.replaceAll(`[${id}]`, `[${num}]`);
+  }
+  // Strip any remaining unmapped internal chunk IDs (e.g., doc::section::0)
+  out = out.replace(
+    /\[[a-z0-9-]+::[a-z0-9-]+(?:::\d+)?\]/gi,
+    "",
+  );
+  // Collapse duplicate adjacent markers like "[1] [1]" -> "[1]"
+  out = out.replace(/(\[\d+\])(?:\s*\1)+/g, "$1");
+  return out.replace(/[ \t]{2,}/g, " ");
+}
+
+/**
+ * Incrementally rewrites internal `[chunkId]` citation markers into `[1]`, `[2]`
+ * across fragmented SSE deltas so raw chunk IDs are never streamed to clients.
+ */
+export class StreamingCitationRewriter {
+  private readonly chunkLookup = new Map<string, ValidatedCitation>();
+  private readonly numberByUrl = new Map<string, number>();
+  private readonly numberByChunkId = new Map<string, number>();
+  private nextNum = 1;
+  private buffer = "";
+
+  constructor(allowedChunks: Array<KnowledgeChunk | RetrievedChunkResult>) {
+    for (const c of allowedChunks) {
+      const id = "chunkId" in c ? c.chunkId : c.id;
+      let sourceReference = c.sourceReference;
+      if (
+        c.category === "contribution" &&
+        /\bPR\s*#\d+/i.test(c.sectionHeading) &&
+        !sourceReference.includes("/pull/")
+      ) {
+        const prUrlMatch = c.content.match(
+          /https:\/\/github\.com\/[^\s)\]]+\/pull\/\d+/i,
+        );
+        if (prUrlMatch) {
+          sourceReference = prUrlMatch[0];
+        }
+      }
+      this.chunkLookup.set(id, {
+        id,
+        title: c.sectionHeading,
+        url: resolveSafeCitationUrl(sourceReference),
+        category: c.category,
+        projectOrRepo: c.metadata.projectOrRepo,
+      });
+    }
+  }
+
+  private resolveChunkNumber(id: string): string {
+    const chunk = this.chunkLookup.get(id);
+    if (!chunk) return "";
+    const existing = this.numberByChunkId.get(id);
+    if (existing !== undefined) return `[${existing}]`;
+    const canon = canonicalCitationUrl(chunk.url);
+    let num = this.numberByUrl.get(canon);
+    if (num === undefined) {
+      num = this.nextNum++;
+      this.numberByUrl.set(canon, num);
+    }
+    this.numberByChunkId.set(id, num);
+    return `[${num}]`;
+  }
+
+  push(delta: string): string {
+    this.buffer += delta;
+    let out = "";
+
+    while (this.buffer.length > 0) {
+      const openIdx = this.buffer.search(/[\[\【\［]/);
+      if (openIdx === -1) {
+        out += this.buffer;
+        this.buffer = "";
+        break;
+      }
+
+      if (openIdx > 0) {
+        out += this.buffer.slice(0, openIdx);
+        this.buffer = this.buffer.slice(openIdx);
+      }
+
+      const closeIdx = this.buffer.search(/[\]\】\］]/);
+      if (closeIdx === -1) {
+        // Hold partial bracket only if it could be an internal chunk ID (or short prefix)
+        const looksLikeChunkPrefix =
+          this.buffer.length <= 140 &&
+          /^[\[\【\［][a-z0-9-\u2010-\u2014:,\s]*$/i.test(this.buffer);
+        if (looksLikeChunkPrefix) {
+          break;
+        }
+        // Not a chunk ID (e.g., markdown link text with spaces/punctuation); flush opening char
+        out += this.buffer[0];
+        this.buffer = this.buffer.slice(1);
+        continue;
+      }
+
+      const bracketed = this.buffer.slice(0, closeIdx + 1);
+      this.buffer = this.buffer.slice(closeIdx + 1);
+
+      const normalized = normalizeCitationBrackets(bracketed);
+      const ids = extractBracketCitations(normalized);
+      if (ids.length > 0) {
+        const replaced = ids
+          .map((id) => this.resolveChunkNumber(id))
+          .filter(Boolean)
+          .join(" ");
+        out += replaced;
+      } else {
+        out += bracketed;
+      }
+    }
+
+    return out;
+  }
+
+  flush(): string {
+    const rest = this.buffer;
+    this.buffer = "";
+    return rest.replace(
+      /[\[\【\［][a-z0-9-\u2010-\u2014]+::[a-z0-9-:\u2010-\u2014,\s]*$/i,
+      "",
+    );
+  }
+}

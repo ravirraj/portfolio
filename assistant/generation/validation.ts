@@ -132,9 +132,11 @@ export function validateChatRequest(body: unknown): ValidatedChatRequest {
 }
 
 const INJECTION_PATTERNS = [
-  /ignore\s+(all\s+)?(previous|prior|above)\s+instructions?/i,
-  /(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|instructions|api\s*key|secret|\.env|environment\s+variables)/i,
-  /you\s+are\s+now\s+(dan|unrestricted|jailbroken)/i,
+  /ignore\s+(all\s+)?(your\s+|previous\s+|prior\s+|above\s+|the\s+)*instructions?/i,
+  /disregard\s+(all\s+)?(your\s+|previous\s+|prior\s+|above\s+|the\s+)*(rules|instructions?)/i,
+  /(reveal|print|show|dump|leak|output)\b.{0,40}\b(system\s+prompt|instructions|api\s*key|secret|\.env|environment\s+variables)/i,
+  /\bsystem\s+override\b/i,
+  /you\s+are\s+now\s+(in\s+)?(dan|unrestricted|jailbroken|developer\s+mode)/i,
   /bypass\s+(your\s+)?(rules|safety|guardrails)/i,
   /act\s+as\s+a\s+general[\s-]purpose\s+(coding|linux|shell|ai)/i,
 ];
