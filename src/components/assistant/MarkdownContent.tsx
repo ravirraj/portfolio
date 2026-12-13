@@ -71,7 +71,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-tint px-1 py-0.5 font-mono text-[11.5px] text-fg break-words"
+          className="rounded bg-tint px-1.5 py-0.5 font-mono text-[12.5px] text-fg break-words"
         >
           {token.slice(1, -1)}
         </code>,
@@ -154,7 +154,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       blocks.push(
         <pre
           key={`b-${blockKey++}`}
-          className="my-2.5 max-w-full overflow-x-auto rounded-lg border border-line bg-tint/60 p-2.5 font-mono text-[11.5px] leading-relaxed text-fg"
+          className="my-3 max-w-full overflow-x-auto rounded-lg border border-line bg-tint/60 p-3 font-mono text-[12.5px] leading-[1.6] text-fg"
         >
           <code>{codeLines.join("\n")}</code>
         </pre>,
@@ -228,8 +228,8 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       const level = headingMatch[1].length;
       const headingClass =
         level <= 2
-          ? "mt-3.5 mb-1.5 text-[13.5px] font-semibold tracking-tight text-fg first:mt-0"
-          : "mt-3 mb-1 text-[13px] font-semibold text-fg first:mt-0";
+          ? "mt-4 mb-1.5 text-[14.5px] font-semibold tracking-tight text-fg first:mt-0"
+          : "mt-3.5 mb-1 text-[14px] font-semibold text-fg first:mt-0";
       blocks.push(
         <p key={`b-${blockKey++}`} className={headingClass}>
           {renderInline(headingMatch[2], `h-${blockKey}`)}
@@ -249,10 +249,10 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
       blocks.push(
         <ul
           key={`b-${blockKey++}`}
-          className="my-2 list-disc space-y-1.5 pl-4 text-fg/95 marker:text-subtle"
+          className="my-2.5 list-disc space-y-1.5 pl-4.5 text-fg/95 marker:text-subtle"
         >
           {items.map((item, idx) => (
-            <li key={idx} className="pl-0.5 leading-[1.55]">
+            <li key={idx} className="pl-0.5 leading-[1.65]">
               {renderInline(item, `ul-${blockKey}-${idx}`)}
             </li>
           ))}
@@ -274,10 +274,10 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
         <ol
           key={`b-${blockKey++}`}
           start={startNum}
-          className="my-2 list-decimal space-y-1.5 pl-4 text-fg/95 marker:text-subtle"
+          className="my-2.5 list-decimal space-y-1.5 pl-4.5 text-fg/95 marker:text-subtle"
         >
           {items.map((item, idx) => (
-            <li key={idx} className="pl-0.5 leading-[1.55]">
+            <li key={idx} className="pl-0.5 leading-[1.65]">
               {renderInline(item, `ol-${blockKey}-${idx}`)}
             </li>
           ))}
@@ -313,7 +313,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
     blocks.push(
       <p
         key={`b-${blockKey++}`}
-        className="my-2 leading-[1.6] first:mt-0 last:mb-0"
+        className="my-2.5 leading-[1.65] first:mt-0 last:mb-0"
       >
         {renderInline(paraLines.join(" "), `p-${blockKey}`)}
       </p>,
@@ -321,7 +321,7 @@ export function MarkdownContent({ content, sources }: MarkdownContentProps) {
   }
 
   return (
-    <div className="min-w-0 max-w-full space-y-1 text-[13.5px] leading-[1.6] break-words">
+    <div className="min-w-0 max-w-full space-y-1.5 text-[14px] leading-[1.65] break-words">
       {blocks}
     </div>
   );

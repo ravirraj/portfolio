@@ -3,7 +3,9 @@
 import {
   ArrowDown,
   ArrowUp,
+  Maximize2,
   MessageSquare,
+  Minimize2,
   RotateCcw,
   Square,
   X,
@@ -49,9 +51,15 @@ export function AssistantPanel({
 }: AssistantPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [stickToBottom, setStickToBottom] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [mobileViewportHeight, setMobileViewportHeight] = useState<
+    number | null
+  >(null);
+  const stickToBottomRef = useRef(true);
+  const pendingScrollRatioRef = useRef<number | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
 
   // Track mobile breakpoint for modal semantics and body scroll lock
@@ -65,10 +73,30 @@ export function AssistantPanel({
 
   useEffect(() => {
     if (!open || !isMobile) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [open, isMobile]);
+
+  // Keep mobile panel sized above the virtual keyboard
+  useEffect(() => {
+    if (!open || !isMobile || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const syncHeight = () => {
+      const nextHeight = Math.max(280, Math.floor(vv.height - 16));
+      setMobileViewportHeight(nextHeight);
+    };
+    syncHeight();
+    vv.addEventListener("resize", syncHeight);
+    vv.addEventListener("scroll", syncHeight);
+    return () => {
+      vv.removeEventListener("resize", syncHeight);
+      vv.removeEventListener("scroll", syncHeight);
     };
   }, [open, isMobile]);
 
@@ -117,21 +145,73 @@ export function AssistantPanel({
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   }, [draft, open]);
 
-  // Follow new streamed content only when near bottom
-  const lastContent = messages[messages.length - 1]?.content ?? "";
+  // Prevent background page scroll when wheeling over stationary chrome or non-overflowing body
   useEffect(() => {
-    if (!open || !stickToBottom) return;
+    const panel = panelRef.current;
+    if (!panel || !open) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const scrollEl = scrollRef.current;
+      if (!scrollEl) return;
+
+      const target = e.target as Node | null;
+      const inScrollArea = Boolean(target && scrollEl.contains(target));
+
+      if (!inScrollArea) {
+        e.preventDefault();
+        return;
+      }
+
+      // Allow horizontal scrolling inside wide code blocks or tables
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        return;
+      }
+
+      // If conversation does not overflow yet, prevent wheel from scrolling background page
+      if (scrollEl.scrollHeight <= scrollEl.clientHeight) {
+        e.preventDefault();
+      }
+    };
+
+    panel.addEventListener("wheel", onWheel, { passive: false });
+    return () => panel.removeEventListener("wheel", onWheel);
+  }, [open]);
+
+  // Follow new streamed content or preserve scroll position during resize/citations
+  const lastContent = messages[messages.length - 1]?.content ?? "";
+  const lastSourcesLen = messages[messages.length - 1]?.sources?.length ?? 0;
+  useEffect(() => {
+    if (!open || !stickToBottomRef.current) return;
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [open, messages.length, lastContent, stickToBottom]);
+  }, [open, messages.length, lastContent, lastSourcesLen]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    const contentEl = scrollContentRef.current;
+    if (!open || !el || typeof ResizeObserver === "undefined") return;
+
+    const ro = new ResizeObserver(() => {
+      if (stickToBottomRef.current) {
+        el.scrollTop = el.scrollHeight;
+      } else if (pendingScrollRatioRef.current !== null) {
+        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+        el.scrollTop = pendingScrollRatioRef.current * maxScroll;
+      }
+    });
+
+    ro.observe(el);
+    if (contentEl) ro.observe(contentEl);
+    return () => ro.disconnect();
+  }, [open, messages.length]);
 
   function handleScroll() {
     const el = scrollRef.current;
     if (!el) return;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     const nearBottom = distanceFromBottom < 48;
-    setStickToBottom(nearBottom);
+    stickToBottomRef.current = nearBottom;
     setShowScrollBtn(!nearBottom && messages.length > 0);
   }
 
@@ -139,14 +219,28 @@ export function AssistantPanel({
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-    setStickToBottom(true);
+    stickToBottomRef.current = true;
     setShowScrollBtn(false);
+  }
+
+  function handleToggleExpand() {
+    const el = scrollRef.current;
+    if (el && !stickToBottomRef.current) {
+      const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+      pendingScrollRatioRef.current = el.scrollTop / maxScroll;
+    } else {
+      pendingScrollRatioRef.current = null;
+    }
+    setIsExpanded((prev) => !prev);
+    window.setTimeout(() => {
+      pendingScrollRatioRef.current = null;
+    }, 260);
   }
 
   function submitCurrentDraft() {
     const trimmed = draft.trim();
     if (!trimmed || isStreaming) return;
-    setStickToBottom(true);
+    stickToBottomRef.current = true;
     onSend(trimmed);
   }
 
@@ -167,15 +261,27 @@ export function AssistantPanel({
   return (
     <div
       ref={panelRef}
+      data-lenis-prevent
       role="dialog"
       aria-modal={isMobile ? "true" : "false"}
       aria-label="AI portfolio assistant"
       aria-hidden={!open}
+      style={
+        isMobile && open && mobileViewportHeight
+          ? {
+              height: `${mobileViewportHeight}px`,
+              maxHeight: `${mobileViewportHeight}px`,
+            }
+          : undefined
+      }
       className={[
         "no-print fixed z-50 flex flex-col border border-line bg-card text-fg shadow-[var(--shadow-lg)]",
-        "inset-0 h-[100dvh] w-full rounded-none",
-        "sm:inset-auto sm:bottom-[92px] sm:right-6 sm:h-[min(570px,calc(100dvh-7.5rem))] sm:w-[min(405px,calc(100vw-3rem))] sm:rounded-xl",
-        "transition-[opacity,transform] duration-200 ease-[var(--ease-out-expo)] motion-reduce:transition-none",
+        "inset-2 h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] rounded-xl",
+        isExpanded
+          ? "sm:inset-auto sm:bottom-[92px] sm:right-6 sm:h-[min(85dvh,calc(100dvh-7.5rem))] sm:w-[min(720px,calc(100vw-3rem))]"
+          : "sm:inset-auto sm:bottom-[92px] sm:right-6 sm:h-[min(640px,80dvh,calc(100dvh-7.5rem))] sm:w-[min(480px,calc(100vw-3rem))]",
+        "sm:hover:border-line-strong",
+        "transition-[opacity,transform,width,height,border-color] duration-200 ease-[var(--ease-out-expo)] motion-reduce:transition-none",
         open
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0",
@@ -187,7 +293,7 @@ export function AssistantPanel({
       </div>
 
       {/* 1. Fixed Header */}
-      <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+      <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-5 sm:pt-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-tint text-fg">
             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
@@ -203,6 +309,20 @@ export function AssistantPanel({
         </div>
 
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            aria-label={isExpanded ? "Collapse assistant" : "Expand assistant"}
+            title={isExpanded ? "Collapse assistant" : "Expand assistant"}
+            aria-pressed={isExpanded}
+            className="hidden h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-tint hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex"
+          >
+            {isExpanded ? (
+              <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
           <button
             type="button"
             onClick={onReset}
@@ -229,23 +349,23 @@ export function AssistantPanel({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="h-full overflow-y-auto overscroll-contain px-4 py-4"
+          className="h-full overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-5 sm:py-5"
         >
           {messages.length === 0 ? (
             <div className="flex h-full flex-col justify-between gap-4 py-2">
               <div className="space-y-3">
-                <p className="text-[13.5px] leading-relaxed text-muted">
+                <p className="text-[14px] leading-[1.65] text-muted">
                   Curious about my projects, open-source contributions, or
                   technical experience? Ask away.
                 </p>
-                <div className="flex flex-col items-start gap-1.5">
+                <div className="flex flex-col items-start gap-2">
                   {SUGGESTED_QUESTIONS.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => onSend(q)}
                       disabled={isStreaming}
-                      className="rounded-lg border border-line bg-bg px-3 py-1.5 text-left text-[12.5px] text-fg transition-colors hover:border-line-strong hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                      className="rounded-lg border border-line bg-bg px-3 py-1.5 text-left text-[13px] text-fg transition-colors hover:border-line-strong hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
                     >
                       {q}
                     </button>
@@ -254,12 +374,12 @@ export function AssistantPanel({
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div ref={scrollContentRef} className="space-y-5">
               {messages.map((msg) => {
                 if (msg.role === "user") {
                   return (
                     <div key={msg.id} className="flex justify-end">
-                      <div className="max-w-[85%] rounded-lg bg-tint px-3 py-2 text-[13.5px] leading-relaxed text-fg break-words">
+                      <div className="max-w-[85%] rounded-lg bg-tint px-3.5 py-2.5 text-[14px] leading-[1.55] text-fg break-words">
                         {msg.content}
                       </div>
                     </div>
@@ -273,7 +393,7 @@ export function AssistantPanel({
                   !msg.error;
 
                 return (
-                  <div key={msg.id} className="space-y-2 text-left">
+                  <div key={msg.id} className="min-w-0 space-y-2.5 text-left">
                     {isWaitingForFirstToken ? (
                       <div className="flex items-center gap-1.5 py-1 font-mono text-[12px] text-subtle">
                         <span className="inline-block h-1.5 w-1.5 rounded-full bg-subtle animate-pulse motion-reduce:animate-none" />
@@ -333,7 +453,7 @@ export function AssistantPanel({
       </div>
 
       {/* 3. Fixed Input Composer & Privacy Disclosure Footer */}
-      <footer className="shrink-0 border-t border-line px-3.5 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] sm:pb-2.5">
+      <footer className="shrink-0 border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-3">
         <div className="flex items-end gap-2 rounded-lg border border-line bg-bg px-3 py-2 focus-within:border-line-strong">
           <textarea
             ref={textareaRef}
@@ -344,7 +464,7 @@ export function AssistantPanel({
             onKeyDown={handleKeyDown}
             placeholder="Ask anything about my work..."
             aria-label="Ask anything about my work"
-            className="max-h-28 min-h-[22px] flex-1 resize-none bg-transparent text-[13.5px] leading-snug text-fg placeholder:text-subtle focus:outline-none"
+            className="max-h-28 min-h-[22px] flex-1 resize-none bg-transparent text-[14px] leading-snug text-fg placeholder:text-subtle focus:outline-none"
           />
           {isStreaming ? (
             <button
