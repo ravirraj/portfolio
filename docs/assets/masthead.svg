@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" role="img" aria-labelledby="masthead-title masthead-desc">
+  <title id="masthead-title">Raviraj Patil — Developer Portfolio</title>
+  <desc id="masthead-desc">Minimal monochrome header showing Raviraj Patil's portfolio headline and SSH terminal command: ssh -p 29675 ssh.ravirraj.dev</desc>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --fg: #121212;
+      --muted: #55555a;
+      --subtle: #66666c;
+      --border: #e4e4e8;
+      --tint: #ebebef;
+      --green: #1f9d55;
+      --accent: #3452f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0c0e;
+        --card: #151518;
+        --fg: #f4f4f6;
+        --muted: #b4b4bc;
+        --subtle: #8c8c96;
+        --border: #26262c;
+        --tint: #1c1c20;
+        --green: #3ecf8e;
+        --accent: #8197ff;
+      }
+    }
+    .canvas { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+    .hairline { stroke: var(--border); stroke-width: 1; }
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      fill: var(--subtle);
+    }
+    .lead {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      fill: var(--fg);
+    }
+    .sublead {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      fill: var(--subtle);
+    }
+    .body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      fill: var(--muted);
+    }
+    .pill { fill: var(--card); stroke: var(--border); stroke-width: 1; }
+    .cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      fill: var(--fg);
+    }
+    .prompt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      fill: var(--subtle);
+    }
+    .dot { fill: var(--green); }
+    .cursor { fill: var(--accent); }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .dot-anim { animation: pulseDot 2.8s ease-in-out infinite; }
+    .cursor-anim { animation: blinkCursor 1.2s steps(1, end) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .dot-anim, .cursor-anim { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="879" height="249" rx="12" class="canvas" />
+
+  <!-- Subtle top architectural rule -->
+  <line x1="36" y1="54" x2="844" y2="54" class="hairline" />
+
+  <!-- Identity & availability -->
+  <circle cx="43" cy="34" r="3.5" class="dot dot-anim" />
+  <text x="55" y="38" class="eyebrow">RAVIRAJ PATIL · SOFTWARE DEVELOPER · PUNE, INDIA</text>
+  <text x="844" y="38" text-anchor="end" class="eyebrow">RAVIRRAJ.DEV</text>
+
+  <!-- Headline matching portfolio hero -->
+  <text x="36" y="100" class="lead">I like understanding how things work.</text>
+  <text x="36" y="135" class="sublead">So I build them myself.</text>
+
+  <text x="36" y="166" class="body">Backend systems in Go, full-stack TypeScript apps, open-source PRs, and a grounded AI assistant.</text>
+
+  <!-- SSH & web strip -->
+  <rect x="36" y="188" width="292" height="36" rx="8" class="pill" />
+  <text x="52" y="210" class="prompt">$</text>
+  <text x="66" y="210" class="cmd">ssh -p 29675 ssh.ravirraj.dev</text>
+  <rect x="294" y="199" width="7" height="14" rx="1" class="cursor cursor-anim" />
+
+  <rect x="340" y="188" width="224" height="36" rx="8" class="pill" />
+  <text x="356" y="210" class="eyebrow">NEXT.JS 16 · GO · HYB-RAG</text>
+</svg>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Portfolio, AI Assistant, and SSH Architecture</title>
+  <desc id="arch-desc">Architecture diagram connecting the Next.js web portfolio, Upstash Redis rate limiting, hybrid BM25 and Gemini retrieval, Groq and Gemini LLM failover, and the separate Go SSH portfolio.</desc>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --tint: #ebebef;
+      --fg: #121212;
+      --muted: #55555a;
+      --subtle: #66666c;
+      --border: #d0d0d7;
+      --line: #8c8c96;
+      --accent: #3452f0;
+      --green: #1f9d55;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0c0e;
+        --card: #151518;
+        --tint: #1c1c20;
+        --fg: #f4f4f6;
+        --muted: #b4b4bc;
+        --subtle: #8c8c96;
+        --border: #2e2e36;
+        --line: #66666c;
+        --accent: #8197ff;
+        --green: #3ecf8e;
+      }
+    }
+    .canvas { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+    .box { fill: var(--card); stroke: var(--border); stroke-width: 1; }
+    .box-tint { fill: var(--tint); stroke: var(--border); stroke-width: 1; }
+    .label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      fill: var(--subtle);
+    }
+    .title {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      fill: var(--fg);
+    }
+    .sub {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      font-size: 11.5px;
+      fill: var(--muted);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      fill: var(--muted);
+    }
+    .arrow { stroke: var(--line); stroke-width: 1.25; fill: none; }
+    .arrow-dashed { stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; }
+    .dot { fill: var(--green); }
+  </style>
+
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--line)" />
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="879" height="339" rx="12" class="canvas" />
+
+  <!-- Column 1: Entry Surfaces -->
+  <text x="28" y="34" class="label">SURFACES</text>
+
+  <rect x="28" y="48" width="188" height="82" rx="8" class="box" />
+  <circle cx="44" cy="67" r="3" class="dot" />
+  <text x="54" y="71" class="title">Web Portfolio</text>
+  <text x="40" y="92" class="sub">Next.js 16 · MDX · Chess</text>
+  <text x="40" y="110" class="mono">ravirraj.dev</text>
+
+  <rect x="28" y="146" width="188" height="76" rx="8" class="box" />
+  <text x="40" y="170" class="title">Floating AI Panel</text>
+  <text x="40" y="190" class="sub">SSE stream · Citations</text>
+  <text x="40" y="207" class="mono">POST /api/assistant/chat</text>
+
+  <rect x="28" y="238" width="188" height="74" rx="8" class="box-tint" />
+  <text x="40" y="262" class="title">SSH Portfolio (Go)</text>
+  <text x="40" y="281" class="sub">Separate Bubble Tea app</text>
+  <text x="40" y="298" class="mono">ssh -p 29675 ssh.ravirraj.dev</text>
+
+  <!-- Column 2: Guardrails & Retrieval -->
+  <text x="266" y="34" class="label">GUARDRAILS &amp; RETRIEVAL</text>
+
+  <rect x="266" y="48" width="236" height="82" rx="8" class="box" />
+  <text x="280" y="71" class="title">Quota &amp; Kill Switch</text>
+  <text x="280" y="91" class="sub">Upstash Redis Lua EVAL + leases</text>
+  <text x="280" y="109" class="mono">ASSISTANT_ENABLED · fail-closed</text>
+
+  <rect x="266" y="146" width="236" height="166" rx="8" class="box" />
+  <text x="280" y="170" class="title">Hybrid RAG Orchestrator</text>
+  <text x="280" y="192" class="sub">1. Language (EN / Roman Hinglish)</text>
+  <text x="280" y="211" class="sub">2. Scope filter + factual fast path</text>
+  <text x="280" y="230" class="sub">3. BM25 + hosted dense embeddings</text>
+  <text x="280" y="249" class="sub">4. Reciprocal Rank Fusion (RRF)</text>
+  <text x="280" y="274" class="mono">chunks.json · 55 verified chunks</text>
+  <text x="280" y="292" class="mono">15 docs · portfolio.ts · *.mdx · md</text>
+
+  <!-- Column 3: Providers & Validation -->
+  <text x="552" y="34" class="label">GENERATION &amp; GROUNDING</text>
+
+  <rect x="552" y="48" width="300" height="114" rx="8" class="box" />
+  <text x="566" y="71" class="title">Provider Failover</text>
+  <text x="566" y="93" class="sub">Default: Groq → Gemini → Fallback</text>
+  <text x="566" y="112" class="sub">Overridable per deployment order</text>
+  <text x="566" y="131" class="sub">Offline: Deterministic evidence mode</text>
+  <text x="566" y="149" class="mono">Metered per hosted attempt &amp; retry</text>
+
+  <rect x="552" y="180" width="300" height="132" rx="8" class="box" />
+  <text x="566" y="204" class="title">Citation &amp; Output Safety</text>
+  <text x="566" y="226" class="sub">• Validates claims against retrieved docs</text>
+  <text x="566" y="245" class="sub">• Maps sources to exact GitHub / PR URLs</text>
+  <text x="566" y="264" class="sub">• Deduplicates numbered chips [1], [2]</text>
+  <text x="566" y="283" class="sub">• SSH Bearer key + session auth</text>
+  <text x="566" y="300" class="mono">Answer LRU cache (lang + scope keyed)</text>
+
+  <!-- Arrows -->
+  <path d="M 216 184 L 260 184" class="arrow" marker-end="url(#head)" />
+  <path d="M 216 89 L 260 89" class="arrow" marker-end="url(#head)" />
+  <path d="M 384 130 L 384 140" class="arrow" marker-end="url(#head)" />
+  <path d="M 502 186 L 527 186 L 527 105 L 546 105" class="arrow" marker-end="url(#head)" />
+  <path d="M 702 162 L 702 174" class="arrow" marker-end="url(#head)" />
+  <path d="M 552 246 L 527 246 L 527 246 L 508 246" class="arrow-dashed" marker-end="url(#head)" />
+</svg>
