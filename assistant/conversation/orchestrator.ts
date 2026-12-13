@@ -1,5 +1,7 @@
 import { BoundedTtlCache } from "../cache/lru.ts";
 import {
+  formatHumanReadableCitations,
+  StreamingCitationRewriter,
   validateCitations,
   type ValidatedCitation,
 } from "../generation/citations.ts";
@@ -36,7 +38,7 @@ import {
 } from "./language.ts";
 import { rewriteQuery } from "./rewrite.ts";
 
-const PROMPT_CACHE_VERSION = "p6-v3";
+const PROMPT_CACHE_VERSION = "p8c-v2";
 
 const GUARDRAIL_REFUSALS: Record<
   ResponseLanguage,
@@ -211,10 +213,10 @@ function deriveStatus(
   if (parsedStatus) return parsedStatus;
   if (intent === "greeting") return "answered";
   if (!retrieval || retrieval.insufficientEvidence) return "insufficient";
-  if (
-    retrieval.answerSufficiency === "unverified" ||
-    retrieval.answerSufficiency === "partial"
-  ) {
+  if (retrieval.answerSufficiency === "unverified") {
+    return "partial";
+  }
+  if (retrieval.answerSufficiency === "partial") {
     return "partial";
   }
   return "answered";
@@ -276,9 +278,13 @@ export class ConversationalOrchestrator {
     if (rewrite.intent !== "greeting") {
       const mode = req.retrievalMode ?? "hybrid";
       const strategy = req.strategy ?? "auto";
-      const filters = scope.categories
-        ? { categories: scope.categories }
-        : undefined;
+      const filters =
+        scope.categories || scope.projectOrRepos
+          ? {
+              categories: scope.categories,
+              projectOrRepos: scope.projectOrRepos,
+            }
+          : undefined;
 
       const responses = await Promise.all(
         rewrite.subQueries.map((q) =>
@@ -456,7 +462,10 @@ export class ConversationalOrchestrator {
     );
 
     const response: AssistantTurnResponse = {
-      answer: citationCheck.sanitizedAnswer,
+      answer: formatHumanReadableCitations(
+        citationCheck.sanitizedAnswer,
+        citationCheck.validCitations,
+      ).trim(),
       sources: citationCheck.validCitations,
       rejectedCitationIds: citationCheck.rejectedIds,
       status,
@@ -556,6 +565,9 @@ export class ConversationalOrchestrator {
     let usedProvider: GenerationProviderId = "local-fallback";
     let usedModel = "deterministic-evidence-fallback";
     let usage: TokenUsage | undefined;
+    const streamRewriter = new StreamingCitationRewriter(
+      turn.retrieval?.results ?? [],
+    );
 
     try {
       for await (const chunk of this.router.stream(
@@ -573,8 +585,15 @@ export class ConversationalOrchestrator {
         if (chunk.usage) usage = chunk.usage;
         if (chunk.delta) {
           fullText += chunk.delta;
-          yield { type: "delta", delta: chunk.delta };
+          const cleanDelta = streamRewriter.push(chunk.delta);
+          if (cleanDelta) {
+            yield { type: "delta", delta: cleanDelta };
+          }
         }
+      }
+      const tail = streamRewriter.flush();
+      if (tail) {
+        yield { type: "delta", delta: tail };
       }
     } catch (err) {
       const gErr =

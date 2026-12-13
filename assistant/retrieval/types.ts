@@ -23,6 +23,7 @@ export interface RetrievalFilters {
   categories?: DocumentCategory[];
   technologies?: string[];
   projectOrRepo?: string;
+  projectOrRepos?: string[];
 }
 
 export interface RetrievalQueryOptions {

@@ -42,6 +42,18 @@ const FEATURED_PROJECT_ENTITIES: CanonicalEntity[] = [
     aliases: ["Anatomy"],
     matchRe: buildAliasRegex(["anatomy"]),
   },
+  {
+    label: "SSH Portfolio",
+    kind: "project",
+    aliases: ["SSH Portfolio", "SSH Terminal Portfolio", "tui-portfolio", "tui-portfoilo", "Asteroid Field"],
+    matchRe: buildAliasRegex([
+      "ssh portfolio",
+      "ssh terminal portfolio",
+      "tui-portfolio",
+      "tui-portfoilo",
+      "asteroid field",
+    ]),
+  },
 ];
 
 // Open-source contribution entities derived directly from `src/data/portfolio.ts`.

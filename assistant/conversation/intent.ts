@@ -27,6 +27,7 @@ export type QueryScopeName =
 export interface QueryScope {
   name: QueryScopeName;
   categories?: DocumentCategory[];
+  projectOrRepos?: string[];
   /** Hint passed directly to retrieval so context selection skips duplicate query regexes. */
   isBroadOverview?: boolean;
   /** Hint for generation prompt to keep separation clear. */
@@ -37,7 +38,7 @@ const GREETING_RE =
   /^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|thanks?|thank\s+you|bye+|goodbye)[!.,?\s]*$/i;
 
 const FOLLOWUP_REFERENCE_RE =
-  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
+  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|limitations?|trade[\s-]?offs?|drawbacks?|benchmarks?|latency|how\s+fast|why\s+(?:go|typescript|sqlite|that|this)|what\s+about|tell\s+me\s+more|more\s+details?|what\s+happens\s+if|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
 
 const PORTFOLIO_META_RE =
   /\b(portfolio\s+(?:site|website|app|repo|architecture|implementation|design|build|stack)|this\s+(?:site|website|portfolio|page|app)|how\s+(?:is|was)\s+(?:this|the)\s+(?:site|website|portfolio)|mascot|thorfinn|sprite\s*sheet|chess\s*(?:puzzle|board|section)|lichess|daily\s+puzzle)\b/i;
@@ -49,10 +50,10 @@ const ASKS_OPEN_SOURCE_RE =
   /\b(open[\s-]?source|oss\b|contributions?|contributed|pull\s+requests?|\bprs?\b|merged\s+pr|answerloops|oxynote)\b/i;
 
 const ASKS_COMBINED_EXPERIENCE_RE =
-  /\b(overall\s+experience|engineering\s+experience|all\s+(?:his|raviraj'?s)\s+work|everything\s+(?:he|raviraj)\s+(?:has\s+)?(?:built|done|shipped|worked\s+on)|tell\s+me\s+about\s+his\s+(?:work|experience)|background\s+and\s+(?:projects|experience)|summary\s+of\s+(?:his|raviraj'?s)\s+(?:work|experience)|pura\s+experience|overall\s+kaam)\b/i;
+  /\b(overall\s+experience|engineering\s+experience|production[\s-]?oriented|all\s+(?:his|raviraj'?s)\s+work|everything\s+(?:he|raviraj)\s+(?:has\s+)?(?:built|done|shipped|worked\s+on)|tell\s+me\s+about\s+his\s+(?:work|experience)|background\s+and\s+(?:projects|experience)|summary\s+of\s+(?:his|raviraj'?s)\s+(?:work|experience)|pura\s+experience|overall\s+kaam)\b/i;
 
 const ASKS_SKILLS_RE =
-  /\b(tech\s*stack|technical\s+stack|stack\b|skills?|languages?|frameworks?|tools?|databases?|what\s+technologies)\b/i;
+  /\b(tech\s*stack|technical\s+stack|stack\b|languages?|frameworks?|tools?|databases?|what\s+technologies|(?<!production[\s-]?oriented\s+engineering\s+)skills?)\b/i;
 
 const ASKS_EDUCATION_RE =
   /\b(education|college|university|degree|sppu|sgpa|cgpa|gpa|graduat(?:e|ion)|study|studying|school|techfest|leadership|padhai)\b/i;
@@ -107,7 +108,7 @@ export function classifyQueryScope(
 
   const hasPersonalProject = mentionsPersonalProject(combined);
   const hasOss = mentionsContribution(combined);
-  const mentionsPortfolioMeta = PORTFOLIO_META_RE.test(orig);
+  const mentionsPortfolioMeta = PORTFOLIO_META_RE.test(combined);
 
   const asksProjects = ASKS_PERSONAL_PROJECTS_RE.test(orig);
   const asksOss = ASKS_OPEN_SOURCE_RE.test(orig);
@@ -152,9 +153,15 @@ export function classifyQueryScope(
 
   // Open-source contribution questions
   if ((asksOss || hasOss) && !hasPersonalProject) {
+    const ossEntities = findMentionedEntities(combined)
+      .filter((e) => e.kind === "contribution")
+      .map((e) => e.label);
+    const singleOss =
+      ossEntities.length === 1 && !/\ball\b/i.test(orig);
     return {
       name: "open_source",
       categories: ["contribution"],
+      projectOrRepos: singleOss ? ossEntities : undefined,
       isBroadOverview: !/#\d{2,5}/.test(orig),
       promptNote:
         "Focus strictly on Raviraj's documented open-source contributions (repositories and merged PRs). Do not mix in personal projects or the portfolio site.",
@@ -168,13 +175,21 @@ export function classifyQueryScope(
     !hasOss &&
     !mentionsPortfolioMeta
   ) {
-    const singleNamedProject =
-      findMentionedEntities(combined).filter((e) => e.kind === "project")
-        .length === 1 && !/\ball\b/i.test(orig);
+    const mentionedProjects = findMentionedEntities(combined)
+      .filter((e) => e.kind === "project")
+      .map((e) => e.label);
+    const asksCompare = /\b(compare|comparison|difference|differ|vs|versus)\b/i.test(
+      orig,
+    );
+    const hasSpecificSubset =
+      mentionedProjects.length >= 1 &&
+      !/\b(all|featured|personal\s+projects?|other\s+projects?)\b/i.test(orig) &&
+      (mentionedProjects.length === 1 || asksCompare || mentionedProjects.length >= 2);
     return {
       name: "personal_projects",
       categories: ["project"],
-      isBroadOverview: !singleNamedProject,
+      projectOrRepos: hasSpecificSubset ? mentionedProjects : undefined,
+      isBroadOverview: mentionedProjects.length !== 1 || /\ball\b/i.test(orig),
       promptNote:
         "Focus strictly on Raviraj's featured personal projects (EchoID, InkRush, Terminal Chat, Anatomy). Do NOT include the portfolio website, answerLoops, Oxynote, the chess puzzle, or the Thorfinn mascot.",
     };
@@ -190,8 +205,13 @@ export function classifyQueryScope(
     };
   }
 
-  // Skills / tech stack questions
-  if (asksSkills && !asksProjects && !asksOss) {
+  // Skills / tech stack questions (avoid hijacking "production-oriented engineering skills" evidence queries)
+  if (
+    asksSkills &&
+    !asksProjects &&
+    !asksOss &&
+    !/\b(production[\s-]?oriented|demonstrates?|evidence)\b/i.test(orig)
+  ) {
     return {
       name: "skills",
       categories: ["skills", "project", "contribution"],

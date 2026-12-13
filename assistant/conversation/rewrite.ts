@@ -117,6 +117,17 @@ function deterministicFollowupRewrite(
     }
   }
 
+  const recentText = history
+    .slice(-2)
+    .map((m) => m.content)
+    .join(" ");
+  if (/\b(lichess|chess\.js|daily\s+puzzle|chess\s+puzzle)\b/i.test(recentText)) {
+    return `${query} (referring to portfolio daily chess puzzle)`;
+  }
+  if (/\b(thorfinn|mascot|sprite\s*sheet)\b/i.test(recentText)) {
+    return `${query} (referring to Thorfinn mascot on portfolio)`;
+  }
+
   return null;
 }
 

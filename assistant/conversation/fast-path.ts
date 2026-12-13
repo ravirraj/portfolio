@@ -73,9 +73,10 @@ export function tryFactualFastPath(
     }
   }
 
-  // 2. Resume link
+  // 2. Resume link (skip fast-path if visitor also asks for GitHub/LinkedIn/other info)
   if (
     /\b(resume|résumé|cv)\b/i.test(lower) &&
+    !/\b(github|linkedin|email|contact)\b/i.test(lower) &&
     /\b(link|url|where|view|see|download|get|share|find|kahan|bhejo|dikhao|de)\b/i.test(
       lower,
     )
@@ -113,15 +114,22 @@ export function tryFactualFastPath(
   ) {
     const github = PORTFOLIO.socials.find((s) => s.label === "GitHub")?.href;
     const linkedin = PORTFOLIO.socials.find((s) => s.label === "LinkedIn")?.href;
+    const wantsResume = /\b(resume|résumé|cv)\b/i.test(lower);
     const sources = findChunkCitation(
       chunks,
       (c) => c.parentDocumentId === "profile-raviraj-patil",
-      PORTFOLIO.siteUrl,
+      wantsResume ? "/resume" : PORTFOLIO.siteUrl,
     );
+    const resumeLineEn = wantsResume
+      ? `\n- **Résumé**: [/resume](/resume) (${PORTFOLIO.siteUrl}/resume)`
+      : "";
+    const resumeLineHi = wantsResume
+      ? `\n- **Résumé**: [/resume](/resume) (${PORTFOLIO.siteUrl}/resume)`
+      : "";
     return {
       answer: isHinglish
-        ? `Raviraj Patil se aap yahan contact kar sakte ho:\n- **GitHub**: ${github}\n- **LinkedIn**: ${linkedin}\n- **Email**: ${PORTFOLIO.email}`
-        : `You can reach Raviraj Patil via:\n- **GitHub**: ${github}\n- **LinkedIn**: ${linkedin}\n- **Email**: ${PORTFOLIO.email}`,
+        ? `Raviraj Patil se aap yahan contact kar sakte ho:${resumeLineHi}\n- **GitHub**: ${github}\n- **LinkedIn**: ${linkedin}\n- **Email**: ${PORTFOLIO.email}`
+        : `You can reach Raviraj Patil via:${resumeLineEn}\n- **GitHub**: ${github}\n- **LinkedIn**: ${linkedin}\n- **Email**: ${PORTFOLIO.email}`,
       sources,
       relatedProjects: [],
       suggestedFollowUps: [],

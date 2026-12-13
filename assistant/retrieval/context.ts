@@ -60,7 +60,7 @@ function computeQueryTermCoverage(
 }
 
 function isBroadOrComparativeQuery(query: string): boolean {
-  return /\b(compare|comparison|difference|differ|across|outside|strongest|overview|summary|everything|all|personal\s+projects?|featured\s+projects?|open[\s-]?source|contributions?|projects?\b|what\s+has\s+(?:he|raviraj)|has\s+(?:he|raviraj)\s+(?:built|worked|shipped)|have\s+you\s+built|kya\s+isne|kya\s+yeh|bhai\s+ne|kaunse|konse|banaye|banaya|batao)\b/i.test(
+  return /\b(compare|comparison|difference|differ|outside|strongest|overview|summary|everything|all|personal\s+projects?|featured\s+projects?|open[\s-]?source|contributions?|what\s+has\s+(?:he|raviraj)|has\s+(?:he|raviraj)\s+(?:built|worked|shipped)|have\s+you\s+built|kya\s+isne|kya\s+yeh|bhai\s+ne|kaunse|konse|banaye|banaya|batao)\b/i.test(
     query,
   );
 }
@@ -69,6 +69,20 @@ function isExactLookupQuery(query: string): boolean {
   return (
     /#\d{2,5}/.test(query) || /\b[A-Z]{2,}_[A-Z0-9_]+\b/.test(query)
   );
+}
+
+const UNDOCUMENTED_ATTRIBUTE_RE =
+  /\b(stars?|forks?|watchers?|followers?|salary|stipend|compensation|ctc|package|home\s+address|phone\s+number|jee\s+(?:mains?\s+)?percentile|pricing\s+tiers?|stripe|billing\s+plans?|drm|apple\s+music|p99|p95|live\s+internet\s+traffic|production\s+(?:p99|cpu|memory|latency|usage))\b/i;
+
+function isUnanswerableAttributeQuery(
+  query: string,
+  selected: RetrievedChunkResult[],
+): boolean {
+  const match = UNDOCUMENTED_ATTRIBUTE_RE.exec(query);
+  if (!match) return false;
+  const term = match[1].toLowerCase().replace(/s$/, "");
+  const combined = selected.map((s) => s.content.toLowerCase()).join(" ");
+  return !combined.includes(term);
 }
 
 function formatContextText(selected: RetrievedChunkResult[]): string {
@@ -92,7 +106,6 @@ export function selectContext(
   const query = options.query ?? "";
   const requestedStrategy = options.strategy ?? "auto";
   const maxTokens = options.maxContextTokens ?? 1400;
-  const maxFullCorpusTokens = options.maxFullContextCorpusTokens ?? 4000;
   const maxFullTokens = options.maxFullContextTokens ?? 3200;
   const minSemanticScore = options.minSemanticScore ?? 0.32;
   const minLexicalScore = options.minLexicalScore ?? 2.2;
@@ -123,8 +136,13 @@ export function selectContext(
       : 0;
 
   // Determine whether full_context fallback is warranted.
-  const canUseFullContext =
-    corpusChunks.length > 0 && corpusTokens <= maxFullCorpusTokens;
+  const canUseFullContextForBroad =
+    corpusChunks.length > 0 &&
+    corpusTokens <= (options.maxFullContextCorpusTokens ?? 6500);
+  const canUseFullContextForLowConf =
+    corpusChunks.length > 0 &&
+    corpusChunks.length <= 16 &&
+    corpusTokens <= (options.maxFullContextCorpusTokens ?? 4000);
   const isBroad = options.isBroadOverview ?? isBroadOrComparativeQuery(query);
   const isLowConfidenceHybrid =
     meaningful.length > 0 && maxLex < 3.5 && maxSem < 0.42;
@@ -141,12 +159,25 @@ export function selectContext(
     maxLex >= 4.5
   ) {
     strategyUsed = "direct_lookup";
+  } else if (isBroad && canUseFullContextForBroad) {
+    strategyUsed = "full_context";
   } else if (
-    canUseFullContext &&
-    (isBroad || (isLowConfidenceHybrid && hasAnySignal))
+    options.isBroadOverview !== false &&
+    isLowConfidenceHybrid &&
+    hasAnySignal &&
+    canUseFullContextForLowConf
   ) {
     strategyUsed = "full_context";
   }
+
+  const canUseFullContext =
+    strategyUsed === "full_context" &&
+    corpusChunks.length > 0 &&
+    (requestedStrategy === "full_context"
+      ? corpusTokens <= (options.maxFullContextCorpusTokens ?? 6500)
+      : isBroad
+        ? canUseFullContextForBroad
+        : canUseFullContextForLowConf);
 
   if (strategyUsed === "full_context" && canUseFullContext) {
     const candidateRankMap = new Map(
@@ -205,22 +236,35 @@ export function selectContext(
     }
 
     const coverage = computeQueryTermCoverage(query, selected);
+    const missingRequestedAttribute = isUnanswerableAttributeQuery(
+      query,
+      selected,
+    );
     const topicRelevance: TopicRelevance =
       maxLex >= 4.5 || maxSem >= 0.42
         ? "high"
         : hasAnySignal
           ? "moderate"
           : "low";
-    const answerSufficiency: AnswerSufficiency =
-      coverage >= 0.65 ? "sufficient" : coverage >= 0.35 ? "partial" : "unverified";
+    const answerSufficiency: AnswerSufficiency = missingRequestedAttribute
+      ? "unverified"
+      : coverage >= 0.65
+        ? "sufficient"
+        : coverage >= 0.35
+          ? "partial"
+          : "unverified";
 
     return {
       selected,
       strategyUsed: "full_context",
       contextText: formatContextText(selected),
       totalContextTokens: totalTokens,
-      insufficientEvidence: false,
-      evidenceStrength: coverage >= 0.65 ? "strong" : "partial",
+      insufficientEvidence: missingRequestedAttribute,
+      evidenceStrength: missingRequestedAttribute
+        ? "out-of-scope"
+        : coverage >= 0.65
+          ? "strong"
+          : "partial",
       topicRelevance,
       answerSufficiency,
     };
@@ -245,10 +289,12 @@ export function selectContext(
   const maxPerEntity =
     options.maxChunksPerDocument ??
     (strategyUsed === "direct_lookup"
-      ? 2
+      ? 3
       : distinctEntities <= 1
         ? 4
-        : 2);
+        : distinctEntities <= 2
+          ? 3
+          : 2);
 
   // For direct_lookup, prioritize chunks whose sectionHeading directly contains
   // the exact lookup token (e.g., #745 or SYMBOL_NAME) over passing mentions.
@@ -293,7 +339,7 @@ export function selectContext(
     const norm = rawChunk?.normalizedText ?? item.content;
     const isDuplicate = selected.some((s) => {
       const sNorm = chunkMap.get(s.chunkId)?.normalizedText ?? s.content;
-      return tokenJaccard(norm, sNorm) >= 0.88;
+      return tokenJaccard(norm, sNorm) >= 0.78;
     });
     if (isDuplicate) continue;
 
@@ -329,15 +375,29 @@ export function selectContext(
         ? "moderate"
         : "low";
 
+  const missingRequestedAttribute = isUnanswerableAttributeQuery(
+    query,
+    selected,
+  );
+  const zeroOverlapWeakMatch =
+    Boolean(query.trim()) && coverage === 0 && maxLex < 2.2 && maxSem < 0.38;
+
   const answerSufficiency: AnswerSufficiency =
-    coverage >= 0.6 && (maxLex >= 4.0 || maxSem >= 0.4)
-      ? "sufficient"
-      : coverage >= 0.35
-        ? "partial"
-        : "unverified";
+    missingRequestedAttribute || zeroOverlapWeakMatch
+      ? "unverified"
+      : coverage >= 0.6 && (maxLex >= 4.0 || maxSem >= 0.4)
+        ? "sufficient"
+        : coverage >= 0.35
+          ? "partial"
+          : "unverified";
 
   let evidenceStrength: EvidenceStrength = "partial";
-  if (answerSufficiency === "sufficient" && (maxLex >= 6.0 || maxSem >= 0.48)) {
+  if (missingRequestedAttribute || zeroOverlapWeakMatch) {
+    evidenceStrength = "out-of-scope";
+  } else if (
+    answerSufficiency === "sufficient" &&
+    (maxLex >= 6.0 || maxSem >= 0.48)
+  ) {
     evidenceStrength =
       selectedProjects.size >= 3 && maxLex < 7.0 ? "ambiguous" : "strong";
   } else if (selectedProjects.size >= 3) {
@@ -345,13 +405,13 @@ export function selectContext(
   }
 
   return {
-    selected,
+    selected: zeroOverlapWeakMatch ? [] : selected,
     strategyUsed,
-    contextText: formatContextText(selected),
-    totalContextTokens: totalTokens,
-    insufficientEvidence: false,
+    contextText: zeroOverlapWeakMatch ? "" : formatContextText(selected),
+    totalContextTokens: zeroOverlapWeakMatch ? 0 : totalTokens,
+    insufficientEvidence: missingRequestedAttribute || zeroOverlapWeakMatch,
     evidenceStrength,
-    topicRelevance,
+    topicRelevance: zeroOverlapWeakMatch ? "none" : topicRelevance,
     answerSufficiency,
   };
 }

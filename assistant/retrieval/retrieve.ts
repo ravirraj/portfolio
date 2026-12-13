@@ -36,12 +36,18 @@ function filterChunkIds(
   const hasCat = filters.categories && filters.categories.length > 0;
   const hasTech = filters.technologies && filters.technologies.length > 0;
   const hasRepo = Boolean(filters.projectOrRepo);
-  if (!hasCat && !hasTech && !hasRepo) return undefined;
+  const hasRepos = Boolean(
+    filters.projectOrRepos && filters.projectOrRepos.length > 0,
+  );
+  if (!hasCat && !hasTech && !hasRepo && !hasRepos) return undefined;
 
   const techSet = hasTech
     ? new Set(filters.technologies!.map((t) => t.toLowerCase()))
     : null;
   const repoLower = filters.projectOrRepo?.toLowerCase();
+  const repoSet = hasRepos
+    ? new Set(filters.projectOrRepos!.map((r) => r.toLowerCase()))
+    : null;
 
   const ids = new Set<string>();
   for (const c of chunks) {
@@ -55,6 +61,13 @@ function filterChunkIds(
     if (
       repoLower &&
       c.metadata.projectOrRepo?.toLowerCase() !== repoLower
+    ) {
+      continue;
+    }
+    if (
+      repoSet &&
+      (!c.metadata.projectOrRepo ||
+        !repoSet.has(c.metadata.projectOrRepo.toLowerCase()))
     ) {
       continue;
     }
@@ -160,7 +173,7 @@ export class HybridRetriever {
   ): Promise<RetrievalResponse> {
     const tTotal0 = performance.now();
     const requestedMode: RetrievalMode = options.mode ?? "hybrid";
-    const topK = options.topK ?? 5;
+    const topK = options.topK ?? 6;
     const lexicalTopK = options.lexicalTopK ?? Math.max(topK * 4, 16);
     const semanticTopK = options.semanticTopK ?? Math.max(topK * 4, 16);
     const allowedIds = filterChunkIds(this.chunks, options.filters);
