@@ -1081,8 +1081,8 @@
     "id": "project-anatomy::overview::0",
     "parentDocumentId": "project-anatomy",
     "sectionHeading": "Overview",
-    "content": "## Overview\n\nAnatomy turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as `github.com/sindresorhus/p-limit`) and Anatomy parses the source, folds files into folders, draws imports as edges, and answers structural questions without guessing connections between files.",
-    "normalizedText": "Overview Anatomy turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as github.com/sindresorhus/p-limit) and Anatomy parses the source, folds files into folders, draws imports as edges, and answers structural questions without guessing connections between files.",
+    "content": "## Overview\n\nAnatomy (`https://github.com/ravirraj/anatomy`) turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as `github.com/sindresorhus/p-limit`) and Anatomy parses the source with `ts-morph`, folds files into folders, draws imports, re-exports, dynamic `import()`, and `require()` calls as edges, and answers structural questions without ever guessing connections between files.",
+    "normalizedText": "Overview Anatomy (https://github.com/ravirraj/anatomy) turns any public TypeScript or JavaScript repository into an interactive dependency map. Users paste a repository URL (such as github.com/sindresorhus/p-limit) and Anatomy parses the source with ts-morph, folds files into folders, draws imports, re-exports, dynamic import(), and require() calls as edges, and answers structural questions without ever guessing connections between files.",
     "sourceReference": "https://github.com/ravirraj/anatomy",
     "category": "project",
     "entities": [
@@ -1115,15 +1115,15 @@
       "chunkIndex": 28,
       "isUntrustedEvidence": true
     },
-    "contentHash": "1e165a54783990bb27dcbfa5c8b696b067d9aea2c4918445863c87153d94c1c7",
-    "approxTokens": 85
+    "contentHash": "c7be6e2c9f3767f21b1f46001d608d92a22656f2a630da9f911adf8f240810fc",
+    "approxTokens": 114
   },
   {
     "id": "project-anatomy::problem-solved::0",
     "parentDocumentId": "project-anatomy",
     "sectionHeading": "Problem Solved",
-    "content": "## Problem Solved\n\nCodebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from source rather than relying on heuristic guesses.",
-    "normalizedText": "Problem Solved Codebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from source rather than relying on heuristic guesses.",
+    "content": "## Problem Solved\n\nCodebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from `ts-morph` AST parsing; AI is restricted to explaining and labeling nodes rather than inferring edges or walking the graph where deterministic arithmetic applies.",
+    "normalizedText": "Problem Solved Codebases often accumulate structure that nobody on the team has read—files importing through three layers of re-exports, utilities that forty files depend on, or unreferenced modules. Anatomy surfaces real import graphs directly from ts-morph AST parsing; AI is restricted to explaining and labeling nodes rather than inferring edges or walking the graph where deterministic arithmetic applies.",
     "sourceReference": "https://github.com/ravirraj/anatomy",
     "category": "project",
     "entities": [
@@ -1156,15 +1156,15 @@
       "chunkIndex": 29,
       "isUntrustedEvidence": true
     },
-    "contentHash": "4e4055e88d07f9cd000ed90a785d8803d828de061babc288840a51e03c3c87e4",
-    "approxTokens": 76
+    "contentHash": "9d0aa017d7ce64f0c030b3049fddb830e925586d35596f419576a5eeef92131e",
+    "approxTokens": 104
   },
   {
     "id": "project-anatomy::setup-deployment-modes::0",
     "parentDocumentId": "project-anatomy",
     "sectionHeading": "Setup & Deployment Modes",
-    "content": "## Setup & Deployment Modes\n\nAnatomy supports two local development setups: running the app alongside local Supabase services via Docker Compose (`pnpm dev:docker`), or running Node.js locally with hosted Supabase in the cloud (`pnpm dev`), authenticated with Clerk and configured with Gemini keys.",
-    "normalizedText": "Setup & Deployment Modes Anatomy supports two local development setups: running the app alongside local Supabase services via Docker Compose (pnpm dev:docker), or running Node.js locally with hosted Supabase in the cloud (pnpm dev), authenticated with Clerk and configured with Gemini keys.",
+    "content": "## Setup & Deployment Modes\n\nAnatomy is built with Next.js, TypeScript, `ts-morph`, Clerk authentication (organization-scoped analyses), Supabase persistence, and Gemini for structural labeling/Q&A. It supports two local development setups: running the app alongside local Supabase services via Docker Compose (`pnpm dev:docker`), or running Node.js locally with hosted Supabase in the cloud (`pnpm dev`).",
+    "normalizedText": "Setup & Deployment Modes Anatomy is built with Next.js, TypeScript, ts-morph, Clerk authentication (organization-scoped analyses), Supabase persistence, and Gemini for structural labeling/Q&A. It supports two local development setups: running the app alongside local Supabase services via Docker Compose (pnpm dev:docker), or running Node.js locally with hosted Supabase in the cloud (pnpm dev).",
     "sourceReference": "https://github.com/ravirraj/anatomy",
     "category": "project",
     "entities": [
@@ -1197,15 +1197,56 @@
       "chunkIndex": 30,
       "isUntrustedEvidence": true
     },
-    "contentHash": "5ea71aadbac5fc4aafe0a9de0007b762809810e0a2c3e3c13094b471be03ddaa",
-    "approxTokens": 75
+    "contentHash": "4d9935068c2c057bc0007d08bf8da560a624e26f3e018e13a405749c01e83905",
+    "approxTokens": 102
+  },
+  {
+    "id": "project-anatomy::scope-known-limitations::0",
+    "parentDocumentId": "project-anatomy",
+    "sectionHeading": "Scope & Known Limitations",
+    "content": "## Scope & Known Limitations\n\n- **Language & Repository Scope**: Anatomy targets public TypeScript and JavaScript repositories; non-JS/TS languages and private repositories requiring custom credentials are outside its documented scope.\n- **Honest Coverage**: Every skipped file is reported with a reason and count rather than silently dropped, and edges are strictly derived from static `ts-morph` AST parsing rather than runtime execution. Hosted-only setup is noted in the README as unverified compared to the Docker Compose workflow.",
+    "normalizedText": "Scope & Known Limitations - Language & Repository Scope: Anatomy targets public TypeScript and JavaScript repositories; non-JS/TS languages and private repositories requiring custom credentials are outside its documented scope. - Honest Coverage: Every skipped file is reported with a reason and count rather than silently dropped, and edges are strictly derived from static ts-morph AST parsing rather than runtime execution. Hosted-only setup is noted in the README as unverified compared to the Docker Compose workflow.",
+    "sourceReference": "https://github.com/ravirraj/anatomy",
+    "category": "project",
+    "entities": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker",
+      "Anatomy"
+    ],
+    "technologies": [
+      "TypeScript",
+      "JavaScript",
+      "Next.js",
+      "Supabase",
+      "Clerk",
+      "Gemini",
+      "Docker"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/anatomy.md",
+      "projectOrRepo": "Anatomy",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Scope & Known Limitations"
+      ],
+      "chunkIndex": 31,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "2ed077b67bffaa6df5b6ed33407b0e67804a49cc45fdce6ba80f0f34d483c857",
+    "approxTokens": 134
   },
   {
     "id": "project-echoid-readme::fingerprinting-pipeline::0",
     "parentDocumentId": "project-echoid-readme",
     "sectionHeading": "Fingerprinting Pipeline",
-    "content": "## Fingerprinting Pipeline\n\nEchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio fingerprinting engine. It converts audio to mono samples, builds a spectrogram via STFT with a Hann window, detects local maxima in time-frequency space, pairs nearby peaks into `(freq1, freq2, Δt, anchorTime)` hashes, and matches queries by voting on consistent time offsets.",
-    "normalizedText": "Fingerprinting Pipeline EchoID (https://github.com/ravirraj/echoId) is a Go 1.26+ command-line audio fingerprinting engine. It converts audio to mono samples, builds a spectrogram via STFT with a Hann window, detects local maxima in time-frequency space, pairs nearby peaks into (freq1, freq2, Δt, anchorTime) hashes, and matches queries by voting on consistent time offsets.",
+    "content": "## Fingerprinting Pipeline\n\nEchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio fingerprinting engine structured across `internal/audio`, `internal/spectrogram` (STFT with Hann window), `internal/peaks` (2D local maxima), `internal/fingerprint` (peak pairing into `(freq1, freq2, Δt, anchorTime)` hashes), `internal/db` (in-memory hash index with `gob` persistence), and `internal/matcher` (offset histogram voting and threshold matching).",
+    "normalizedText": "Fingerprinting Pipeline EchoID (https://github.com/ravirraj/echoId) is a Go 1.26+ command-line audio fingerprinting engine structured across internal/audio, internal/spectrogram (STFT with Hann window), internal/peaks (2D local maxima), internal/fingerprint (peak pairing into (freq1, freq2, Δt, anchorTime) hashes), internal/db (in-memory hash index with gob persistence), and internal/matcher (offset histogram voting and threshold matching).",
     "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
@@ -1231,11 +1272,11 @@
       "headingPath": [
         "Fingerprinting Pipeline"
       ],
-      "chunkIndex": 31,
+      "chunkIndex": 32,
       "isUntrustedEvidence": true
     },
-    "contentHash": "1589bbf1d25b82719b573e8aa2b124dd1e073062d07f932b4a3fe2eec80477b2",
-    "approxTokens": 96
+    "contentHash": "d8ad96f2903b7825a3e698e4d4f834cc5b0f8d5f119cba778859a38beb7538f1",
+    "approxTokens": 117
   },
   {
     "id": "project-echoid-readme::cli-commands-configuration::0",
@@ -1268,18 +1309,18 @@
       "headingPath": [
         "CLI Commands & Configuration"
       ],
-      "chunkIndex": 32,
+      "chunkIndex": 33,
       "isUntrustedEvidence": true
     },
     "contentHash": "003bc85f657118e95eda324f9732d533553f7e6fad1e4f38fb1cd9ed1e4dc844",
     "approxTokens": 137
   },
   {
-    "id": "project-echoid-readme::benchmark-scope-note::0",
+    "id": "project-echoid-readme::benchmark-scope-limitations::0",
     "parentDocumentId": "project-echoid-readme",
-    "sectionHeading": "Benchmark Scope Note",
-    "content": "## Benchmark Scope Note\n\nThe reported **0.12 ms per query** benchmark (from a 50-song, 10,000-fingerprint test index) measures **in-memory fingerprint matching/lookup latency only**—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.",
-    "normalizedText": "Benchmark Scope Note The reported 0.12 ms per query benchmark (from a 50-song, 10,000-fingerprint test index) measures in-memory fingerprint matching/lookup latency only—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.",
+    "sectionHeading": "Benchmark Scope & Limitations",
+    "content": "## Benchmark Scope & Limitations\n\n- **Measured Benchmarks (12th Gen i5-12450HX)**: `GenerateSpectrogram` (2s @ 44.1kHz): `~6.6 ms` (`348 allocs`); `DetectPeaks` (200x256): `~2.2 ms` (`1,564 allocs`); `GenerateFingerprints` (500 peaks): `~26 us` (`4 allocs`); `Match` (50 songs × 200 fps = 10,000 fingerprints): `~120 us` (**0.12 ms**, `57 allocs`); `SaveLoad` (100 songs × 100 fps): `~1.4 ms` (`10,748 allocs`). The **0.12 ms** figure measures `Match` hash-lookup only—not FFmpeg decoding, STFT, or end-to-end identification latency.\n- **Known Limitations (implemented vs. planned)**: Matching quality depends on clean audio and sufficient indexed material; `listen` assumes PulseAudio on Linux; `youtube` requires `yt-dlp` with browser cookies (and optionally Deno); and fingerprint parameters are compile-time constants. SQLite storage, cross-platform mic capture, continuous listening, and a Web/gRPC API are listed as future work, not implemented.",
+    "normalizedText": "Benchmark Scope & Limitations - Measured Benchmarks (12th Gen i5-12450HX): GenerateSpectrogram (2s @ 44.1kHz): ~6.6 ms (348 allocs); DetectPeaks (200x256): ~2.2 ms (1,564 allocs); GenerateFingerprints (500 peaks): ~26 us (4 allocs); Match (50 songs × 200 fps = 10,000 fingerprints): ~120 us (0.12 ms, 57 allocs); SaveLoad (100 songs × 100 fps): ~1.4 ms (10,748 allocs). The 0.12 ms figure measures Match hash-lookup only—not FFmpeg decoding, STFT, or end-to-end identification latency. - Known Limitations (implemented vs. planned): Matching quality depends on clean audio and sufficient indexed material; listen assumes PulseAudio on Linux; youtube requires yt-dlp with browser cookies (and optionally Deno); and fingerprint parameters are compile-time constants. SQLite storage, cross-platform mic capture, continuous listening, and a Web/gRPC API are listed as future work, not implemented.",
     "sourceReference": "https://github.com/ravirraj/echoId",
     "category": "project",
     "entities": [
@@ -1303,13 +1344,13 @@
       "projectOrRepo": "EchoID",
       "verificationStatus": "verified",
       "headingPath": [
-        "Benchmark Scope Note"
+        "Benchmark Scope & Limitations"
       ],
-      "chunkIndex": 33,
+      "chunkIndex": 34,
       "isUntrustedEvidence": true
     },
-    "contentHash": "e3f0a6af4e24e2b605511b536ef43a88af1f106ead9522242e73547e3778763d",
-    "approxTokens": 81
+    "contentHash": "a8a671387166f708831b81a57fcbc917772dce15078dbfd01f6dc6fab6ace2bd",
+    "approxTokens": 238
   },
   {
     "id": "project-inkrush-readme::multiplayer-canvas-sync::0",
@@ -1344,7 +1385,7 @@
       "headingPath": [
         "Multiplayer & Canvas Sync"
       ],
-      "chunkIndex": 34,
+      "chunkIndex": 35,
       "isUntrustedEvidence": true
     },
     "contentHash": "eded307c287849c5d7ca878b37dee9222fd04f2f2ddc81cbf42a48d800142d92",
@@ -1354,8 +1395,8 @@
     "id": "project-inkrush-readme::game-loop-resilience::0",
     "parentDocumentId": "project-inkrush-readme",
     "sectionHeading": "Game Loop & Resilience",
-    "content": "## Game Loop & Resilience\n\nThe server drives room lifecycles, word selection, turn timers, and live scoreboards. High-entropy session IDs replace predictable identifiers, graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
-    "normalizedText": "Game Loop & Resilience The server drives room lifecycles, word selection, turn timers, and live scoreboards. High-entropy session IDs replace predictable identifiers, graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
+    "content": "## Game Loop & Resilience\n\nThe Go server drives room lifecycles, word selection, turn timers, and live scoreboards, guarding shared room state with mutexes. High-entropy session IDs replace predictable identifiers and restore game progress, scores, and active canvas strokes on reconnect. Graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
+    "normalizedText": "Game Loop & Resilience The Go server drives room lifecycles, word selection, turn timers, and live scoreboards, guarding shared room state with mutexes. High-entropy session IDs replace predictable identifiers and restore game progress, scores, and active canvas strokes on reconnect. Graceful disconnect handling triggers instant turn transitions when the active drawer leaves, and a per-client rate limiter drops WebSocket message floods.",
     "sourceReference": "https://github.com/ravirraj/inkRush",
     "category": "project",
     "entities": [
@@ -1383,18 +1424,57 @@
       "headingPath": [
         "Game Loop & Resilience"
       ],
-      "chunkIndex": 35,
+      "chunkIndex": 36,
       "isUntrustedEvidence": true
     },
-    "contentHash": "4ce5a8d49ad7f44c9b6b640464f70d4dd2c234fffac17a163fd52e221019055a",
-    "approxTokens": 82
+    "contentHash": "a2885af85338fde6b4571a5511fbb63f4df1fb6269022fd4f2f9e4b726abb452",
+    "approxTokens": 111
+  },
+  {
+    "id": "project-inkrush-readme::trade-offs-limitations::0",
+    "parentDocumentId": "project-inkrush-readme",
+    "sectionHeading": "Trade-offs & Limitations",
+    "content": "## Trade-offs & Limitations\n\n- **In-Memory Room State**: Keeping room state in Go memory with mutex synchronization enables low-latency WebSocket broadcasts without external database round-trips, at the trade-off of single-instance state rather than multi-node clustering.",
+    "normalizedText": "Trade-offs & Limitations - In-Memory Room State: Keeping room state in Go memory with mutex synchronization enables low-latency WebSocket broadcasts without external database round-trips, at the trade-off of single-instance state rather than multi-node clustering.",
+    "sourceReference": "https://github.com/ravirraj/inkRush",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas",
+      "InkRush"
+    ],
+    "technologies": [
+      "Go",
+      "Gin",
+      "React",
+      "Vite",
+      "WebSockets",
+      "HTML5 Canvas"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/inkrush-notes.md",
+      "projectOrRepo": "InkRush",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Trade-offs & Limitations"
+      ],
+      "chunkIndex": 37,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "e48334679174ae6362972779af675a25118bed2dcd6fbaed6f21b5f5572442ce",
+    "approxTokens": 68
   },
   {
     "id": "project-shat-readme::protocol-security-architecture::0",
     "parentDocumentId": "project-shat-readme",
     "sectionHeading": "Protocol & Security Architecture",
-    "content": "## Protocol & Security Architecture\n\nShat (`https://github.com/ravirraj/shat`, featured as Terminal Chat on the portfolio) is a Go TCP chat application with end-to-end encryption using RSA-2048 key pairs and AES-256-GCM so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol carrying JSON envelopes.",
-    "normalizedText": "Protocol & Security Architecture Shat (https://github.com/ravirraj/shat, featured as Terminal Chat on the portfolio) is a Go TCP chat application with end-to-end encryption using RSA-2048 key pairs and AES-256-GCM so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol carrying JSON envelopes.",
+    "content": "## Protocol & Security Architecture\n\nShat (`https://github.com/ravirraj/shat`, featured as **Terminal Chat** on the portfolio) is a Go TCP chat application (`internal/server`, `internal/hub`, `internal/client`) with end-to-end encryption (`internal/crypto`) using RSA-2048 key pairs and AES-256-GCM (`/keyex`, `/rotate`) so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol (`FrameConn` in `internal/protocol`) carrying JSON envelopes so concurrent goroutines parse message boundaries deterministically over raw TCP streams.",
+    "normalizedText": "Protocol & Security Architecture Shat (https://github.com/ravirraj/shat, featured as Terminal Chat on the portfolio) is a Go TCP chat application (internal/server, internal/hub, internal/client) with end-to-end encryption (internal/crypto) using RSA-2048 key pairs and AES-256-GCM (/keyex, /rotate) so the server never sees plaintext. Messages use a 4-byte length-prefixed binary framing protocol (FrameConn in internal/protocol) carrying JSON envelopes so concurrent goroutines parse message boundaries deterministically over raw TCP streams.",
     "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
@@ -1426,18 +1506,18 @@
       "headingPath": [
         "Protocol & Security Architecture"
       ],
-      "chunkIndex": 36,
+      "chunkIndex": 38,
       "isUntrustedEvidence": true
     },
-    "contentHash": "127f68a73183e2ea812a01a9d628574f386fcbaf4ee7b082b5815e74bfbd97d6",
-    "approxTokens": 86
+    "contentHash": "91a1403652272a5ff4674a0ffd18ea1319efdc0da7c5733868f152196dd9a4c4",
+    "approxTokens": 143
   },
   {
     "id": "project-shat-readme::features-auth-testing::0",
     "parentDocumentId": "project-shat-readme",
     "sectionHeading": "Features, Auth & Testing",
-    "content": "## Features, Auth & Testing\n\nUser accounts use bcrypt password hashing and session tokens. SQLite stores users, rooms, and offline message queues. The server supports presence/typing indicators and token-bucket rate limiting per client, while the client offers both an IRC-style Bubble Tea TUI (`./bin/client localhost:8000`) and a `--cli` mode. The repository includes 30+ unit tests run with Go's race detector, a Makefile, multi-stage Dockerfile, and GitHub Actions CI.",
-    "normalizedText": "Features, Auth & Testing User accounts use bcrypt password hashing and session tokens. SQLite stores users, rooms, and offline message queues. The server supports presence/typing indicators and token-bucket rate limiting per client, while the client offers both an IRC-style Bubble Tea TUI (./bin/client localhost:8000) and a --cli mode. The repository includes 30+ unit tests run with Go's race detector, a Makefile, multi-stage Dockerfile, and GitHub Actions CI.",
+    "content": "## Features, Auth & Testing\n\nEach TCP client runs dedicated read/write goroutine loops managed by `internal/hub` for rooms, direct messages (`/dm`), presence, and `/typing` indicators, with per-client token-bucket rate limiting (`internal/ratelimit`). User accounts use bcrypt password hashing (`internal/auth`) and session tokens. SQLite (`internal/db`) persists users, group rooms, and offline message queues so disconnected recipients receive queued messages on reconnect. The client offers both an IRC-style Bubble Tea TUI (`./bin/client localhost:8000`) and a `--cli` mode.\n\nThe repository includes 30+ unit tests run with Go's `-race` detector (`make test-race`), benchmarks (`make bench`), `golangci-lint`, a Makefile, multi-stage Dockerfile (`docker-compose up`), and GitHub Actions CI.",
+    "normalizedText": "Features, Auth & Testing Each TCP client runs dedicated read/write goroutine loops managed by internal/hub for rooms, direct messages (/dm), presence, and /typing indicators, with per-client token-bucket rate limiting (internal/ratelimit). User accounts use bcrypt password hashing (internal/auth) and session tokens. SQLite (internal/db) persists users, group rooms, and offline message queues so disconnected recipients receive queued messages on reconnect. The client offers both an IRC-style Bubble Tea TUI (./bin/client localhost:8000) and a --cli mode. The repository includes 30+ unit tests run with Go's -race detector (make test-race), benchmarks (make bench), golangci-lint, a Makefile, multi-stage Dockerfile (docker-compose up), and GitHub Actions CI.",
     "sourceReference": "https://github.com/ravirraj/shat",
     "category": "project",
     "entities": [
@@ -1469,11 +1549,452 @@
       "headingPath": [
         "Features, Auth & Testing"
       ],
-      "chunkIndex": 37,
+      "chunkIndex": 39,
       "isUntrustedEvidence": true
     },
-    "contentHash": "5767c59b450fda04c8b6e6587f10e02aa4327981c9ab6c0a22174726ed7cbdc2",
-    "approxTokens": 118
+    "contentHash": "a95b681eba02614d64af420a31515db1c4fe116f4663abc3c624afbf2a84ebe8",
+    "approxTokens": 199
+  },
+  {
+    "id": "project-ssh-portfolio::architecture-tui-experience::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Architecture & TUI Experience",
+    "content": "## Architecture & TUI Experience\n\nThe SSH Terminal Portfolio (`tui-portfolio`, `https://github.com/ravirraj/tui-portfolio`) is a hardened, read-only Go 1.27+ terminal portfolio built with Charm's **Wish v2**, **Bubble Tea v2**, and **Lip Gloss v2**. Each SSH session receives an isolated Bubble Tea model (`internal/tui`) with seven portfolio sections, Neovim-inspired `/` live search (`SearchIndex` across sections, projects, and open-source PRs), a `:` command palette (`CommandRegistry` with autocomplete that keeps hidden commands like `:space` out of suggestions), and keyboard-driven resize handling (`tea.WindowSizeMsg`).",
+    "normalizedText": "Architecture & TUI Experience The SSH Terminal Portfolio (tui-portfolio, https://github.com/ravirraj/tui-portfolio) is a hardened, read-only Go 1.27+ terminal portfolio built with Charm's Wish v2, Bubble Tea v2, and Lip Gloss v2. Each SSH session receives an isolated Bubble Tea model (internal/tui) with seven portfolio sections, Neovim-inspired / live search (SearchIndex across sections, projects, and open-source PRs), a : command palette (CommandRegistry with autocomplete that keeps hidden commands like :space out of suggestions), and keyboard-driven resize handling (tea.WindowSizeMsg).",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Architecture & TUI Experience"
+      ],
+      "chunkIndex": 40,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "30bc5ecd0993920b277fb82a433bd1ff4de098a3cac9a4a9c59c356c65d14fa2",
+    "approxTokens": 157
+  },
+  {
+    "id": "project-ssh-portfolio::security-session-isolation-admission-limits::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Security, Session Isolation & Admission Limits",
+    "content": "## Security, Session Isolation & Admission Limits\n\nThe Wish server (`internal/server/ssh.go`) enforces a strict read-only TUI boundary:\n- **Blocked capabilities**: Command execution (`exec`), SCP/SFTP, subsystems, local/reverse port forwarding, and non-PTY sessions are all rejected.\n- **Admission & lifecycle bounds**: `SSH_MAX_CONNECTIONS` (default 10) limits concurrent TCP connections, `SSH_MAX_SESSIONS` (default 10) caps open `\"session\"` channels at channel-open time, `SSH_HANDSHAKE_TIMEOUT` defaults to 10s, `SSH_IDLE_TIMEOUT` to 5m, and `SSH_MAX_SESSION_DURATION` to 30m.\n- **Sanitization & host identity**: Only an allowlisted set of environment variables (`COLORTERM`, `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, `LANG`, `LC_ALL`) is forwarded, PTY dimensions are clamped to `400x120`, and persistent Ed25519 host keys (`SSH_HOST_KEY_PEM` / `SSH_HOST_KEY_PATH`) prevent `known_hosts` warnings across deploys (`SSH_DEV_EPHEMERAL_HOST_KEY=true` is dev-only).",
+    "normalizedText": "Security, Session Isolation & Admission Limits The Wish server (internal/server/ssh.go) enforces a strict read-only TUI boundary: - Blocked capabilities: Command execution (exec), SCP/SFTP, subsystems, local/reverse port forwarding, and non-PTY sessions are all rejected. - Admission & lifecycle bounds: SSH_MAX_CONNECTIONS (default 10) limits concurrent TCP connections, SSH_MAX_SESSIONS (default 10) caps open \"session\" channels at channel-open time, SSH_HANDSHAKE_TIMEOUT defaults to 10s, SSH_IDLE_TIMEOUT to 5m, and SSH_MAX_SESSION_DURATION to 30m. - Sanitization & host identity: Only an allowlisted set of environment variables (COLORTERM, NO_COLOR, CLICOLOR, CLICOLOR_FORCE, LANG, LC_ALL) is forwarded, PTY dimensions are clamped to 400x120, and persistent Ed25519 host keys (SSH_HOST_KEY_PEM / SSH_HOST_KEY_PATH) prevent known_hosts warnings across deploys (SSH_DEV_EPHEMERAL_HOST_KEY=true is dev-only).",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Security, Session Isolation & Admission Limits"
+      ],
+      "chunkIndex": 41,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "17d122c6e06c2e4062d3058c521d98ab05ca66ed71ad3d7bb15ae61b3c4767f3",
+    "approxTokens": 242
+  },
+  {
+    "id": "project-ssh-portfolio::authenticated-sse-assistant-integration::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Authenticated SSE Assistant Integration",
+    "content": "## Authenticated SSE Assistant Integration\n\nRather than embedding a local database, Redis client, or LLM SDK inside the SSH binary, `internal/assistant` acts as a lightweight authenticated HTTPS SSE client to the shared Next.js `POST /api/assistant/chat` RAG backend:\n- Enforces HTTPS in production (HTTP localhost permitted only with `SSH_ASSISTANT_ALLOW_LOCALHOST=true`), blocks HTTP redirects (`http.ErrUseLastResponse`), disables automatic retries, and strips terminal escape sequences from streamed output.\n- Authenticates with a Bearer secret (`SSH_ASSISTANT_API_KEY`) and passes per-session `X-SSH-Session-ID` identity.\n- Enforces local admission guards (`serviceMaxConcurrent=2`, `serviceMaxRPM=10`, `sessionMaxConcurrent=1`, `sessionMaxRPM=3`, `sessionMaxBurst=2`) in addition to the Next.js backend's Redis budgets.",
+    "normalizedText": "Authenticated SSE Assistant Integration Rather than embedding a local database, Redis client, or LLM SDK inside the SSH binary, internal/assistant acts as a lightweight authenticated HTTPS SSE client to the shared Next.js POST /api/assistant/chat RAG backend: - Enforces HTTPS in production (HTTP localhost permitted only with SSH_ASSISTANT_ALLOW_LOCALHOST=true), blocks HTTP redirects (http.ErrUseLastResponse), disables automatic retries, and strips terminal escape sequences from streamed output. - Authenticates with a Bearer secret (SSH_ASSISTANT_API_KEY) and passes per-session X-SSH-Session-ID identity. - Enforces local admission guards (serviceMaxConcurrent=2, serviceMaxRPM=10, sessionMaxConcurrent=1, sessionMaxRPM=3, sessionMaxBurst=2) in addition to the Next.js backend's Redis budgets.",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Authenticated SSE Assistant Integration"
+      ],
+      "chunkIndex": 42,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "53e17832b898928fe49e46d39f5058fc857817e70a35349ee33927b93ad920e4",
+    "approxTokens": 207
+  },
+  {
+    "id": "project-ssh-portfolio::hidden-asteroid-field-arcade-braille-optimization::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Hidden Asteroid Field Arcade & Braille Optimization",
+    "content": "## Hidden Asteroid Field Arcade & Braille Optimization\n\nThe `:space` command launches a deterministic 15 FPS Asteroid Field simulation (`internal/arcade`, seeded with `rand.NewPCG`) rendered via a `2x4` dot-matrix **Unicode Braille** `Canvas` (with ASCII fallback). Profiling-driven optimization preallocates `dots` and `layers` backing slices to avoid per-frame slice allocations (`BenchmarkEngineStepAndRender` on Linux: `56,695 ns/op`, `21,375 B/op`, `207 allocs/op`). Server-wide concurrency is capped at 3 active games via `arcade.Limiter`, and `SessionGuard` guarantees idempotent slot release on either TUI exit or SSH context cancellation.",
+    "normalizedText": "Hidden Asteroid Field Arcade & Braille Optimization The :space command launches a deterministic 15 FPS Asteroid Field simulation (internal/arcade, seeded with rand.NewPCG) rendered via a 2x4 dot-matrix Unicode Braille Canvas (with ASCII fallback). Profiling-driven optimization preallocates dots and layers backing slices to avoid per-frame slice allocations (BenchmarkEngineStepAndRender on Linux: 56,695 ns/op, 21,375 B/op, 207 allocs/op). Server-wide concurrency is capped at 3 active games via arcade.Limiter, and SessionGuard guarantees idempotent slot release on either TUI exit or SSH context cancellation.",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Hidden Asteroid Field Arcade & Braille Optimization"
+      ],
+      "chunkIndex": 43,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "bd6d68f51ab9b540ceaf012d89117bc1088eeb5349210bf4611b8a94045665c7",
+    "approxTokens": 162
+  },
+  {
+    "id": "project-ssh-portfolio::non-root-docker-deployment-measured-benchmarks::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Non-Root Docker Deployment & Measured Benchmarks",
+    "content": "## Non-Root Docker Deployment & Measured Benchmarks\n\nThe multi-stage `Dockerfile` compiles a static `CGO_ENABLED=0` binary with `-trimpath -ldflags=\"-s -w\"` on `golang:1.27.5-alpine` and runs as `nonroot:nonroot` on `gcr.io/distroless/static-debian12:nonroot` (read-only rootfs, no shell, CA certificates included). Standard hosting profile targets `512 MiB` / `1 vCPU` (`GOMEMLIMIT=400MiB`); constrained profile targets `256 MiB` (`SSH_MAX_CONNECTIONS=6`, `SSH_MAX_SESSIONS=6`, `GOMEMLIMIT=200MiB`).\n\n**Measured local Linux container performance** (`1 vCPU`, `512 MiB`, `tui-portfolio:phase7` — local Docker benchmark, not production hosting telemetry):\n- Idle (0 visitors): `0.00%` CPU, `10.72 MiB` memory (`3.49 MiB` on `256 MiB` limit).\n- 10 simultaneous visitors: `20.98 MiB` memory.\n- 3 simultaneous active arcade games (15 FPS): `9.10%` CPU, `15.11 MiB` memory, `~28.8 KB/s` combined SSH output.\n- 100 connect/disconnect cycles: `3.241s`, `11.30 MiB` post-test memory, zero leaked goroutines (`5 -> 5`).",
+    "normalizedText": "Non-Root Docker Deployment & Measured Benchmarks The multi-stage Dockerfile compiles a static CGO_ENABLED=0 binary with -trimpath -ldflags=\"-s -w\" on golang:1.27.5-alpine and runs as nonroot:nonroot on gcr.io/distroless/static-debian12:nonroot (read-only rootfs, no shell, CA certificates included). Standard hosting profile targets 512 MiB / 1 vCPU (GOMEMLIMIT=400MiB); constrained profile targets 256 MiB (SSH_MAX_CONNECTIONS=6, SSH_MAX_SESSIONS=6, GOMEMLIMIT=200MiB). Measured local Linux container performance (1 vCPU, 512 MiB, tui-portfolio:phase7 — local Docker benchmark, not production hosting telemetry): - Idle (0 visitors): 0.00% CPU, 10.72 MiB memory (3.49 MiB on 256 MiB limit). - 10 simultaneous visitors: 20.98 MiB memory. - 3 simultaneous active arcade games (15 FPS): 9.10% CPU, 15.11 MiB memory, ~28.8 KB/s combined SSH output. - 100 connect/disconnect cycles: 3.241s, 11.30 MiB post-test memory, zero leaked goroutines (5 -> 5).",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Non-Root Docker Deployment & Measured Benchmarks"
+      ],
+      "chunkIndex": 44,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "ad75f467a596935bf77323a1a5f62b002c66d0b671e008ae37c2893cbf64c31d",
+    "approxTokens": 253
+  },
+  {
+    "id": "project-ssh-portfolio::trade-offs-known-limitations::0",
+    "parentDocumentId": "project-ssh-portfolio",
+    "sectionHeading": "Trade-offs & Known Limitations",
+    "content": "## Trade-offs & Known Limitations\n\n- **Thin client trade-off**: Delegating AI RAG to the Next.js API keeps the SSH container stateless and ~10 MiB idle, at the cost of requiring HTTPS connectivity and a valid `SSH_ASSISTANT_API_KEY` for Ask AI.\n- **Testing limitation**: `go test -race` requires CGO and `gcc` (run in Linux containers rather than Windows without `gcc`), and live assistant integration must be verified against a running Next.js backend.",
+    "normalizedText": "Trade-offs & Known Limitations - Thin client trade-off: Delegating AI RAG to the Next.js API keeps the SSH container stateless and ~10 MiB idle, at the cost of requiring HTTPS connectivity and a valid SSH_ASSISTANT_API_KEY for Ask AI. - Testing limitation: go test -race requires CGO and gcc (run in Linux containers rather than Windows without gcc), and live assistant integration must be verified against a running Next.js backend.",
+    "sourceReference": "https://github.com/ravirraj/tui-portfolio",
+    "category": "project",
+    "entities": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE",
+      "SSH Portfolio"
+    ],
+    "technologies": [
+      "Go",
+      "Wish",
+      "Bubble Tea",
+      "Lip Gloss",
+      "SSH",
+      "Docker",
+      "SSE"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/projects/ssh-portfolio.md",
+      "projectOrRepo": "SSH Portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Trade-offs & Known Limitations"
+      ],
+      "chunkIndex": 45,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "5a7dae2fe85fdc4c4912f9a7e44dbfad3a06eb753aeb1bd1c14ef98a27dd36aa",
+    "approxTokens": 114
+  },
+  {
+    "id": "contribution-details-verified::answerloops-pull-request-637-collapsed-dashboard-activity-preview::0",
+    "parentDocumentId": "contribution-details-verified",
+    "sectionHeading": "answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview",
+    "content": "## answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview\n\nRaviraj contributed as an external open-source contributor (not an employee) to `answerLoops` (`https://github.com/answerLoops/answerLoops/pull/637`, merged Nov 20, 2026).\n- **Original problem**: An expanded Activity panel on every dashboard load pushed core stats down even when teams only wanted a quick overview.\n- **Technical changes**: Updated the dashboard Activity panel (`activity-disclosure.tsx`, `activity-panel.tsx`) to start collapsed while keeping the unseen count visible in labels and links, revealing a 5-ticket preview on demand without extra fetches.\n- **Review & tests**: Refined Activity link touch targets during review (co-authored with Nathan Tarbert); covered by unit tests in `activity-panel.test.tsx` and `dashboard-page-deflection-rate.test.tsx`.",
+    "normalizedText": "answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview Raviraj contributed as an external open-source contributor (not an employee) to answerLoops (https://github.com/answerLoops/answerLoops/pull/637, merged Nov 20, 2026). - Original problem: An expanded Activity panel on every dashboard load pushed core stats down even when teams only wanted a quick overview. - Technical changes: Updated the dashboard Activity panel (activity-disclosure.tsx, activity-panel.tsx) to start collapsed while keeping the unseen count visible in labels and links, revealing a 5-ticket preview on demand without extra fetches. - Review & tests: Refined Activity link touch targets during review (co-authored with Nathan Tarbert); covered by unit tests in activity-panel.test.tsx and dashboard-page-deflection-rate.test.tsx.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/contributions-detail.md",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops — Pull Request 637: Collapsed Dashboard Activity Preview"
+      ],
+      "chunkIndex": 46,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "65fa1c44d0f3f718e848a8646847db2240ce5f44d36918213909148e6360172c",
+    "approxTokens": 212
+  },
+  {
+    "id": "contribution-details-verified::answerloops-pull-request-653-transaction-safe-bulk-ticket-updates::0",
+    "parentDocumentId": "contribution-details-verified",
+    "sectionHeading": "answerLoops — Pull Request 653: Transaction-Safe Bulk Ticket Updates",
+    "content": "## answerLoops — Pull Request 653: Transaction-Safe Bulk Ticket Updates\n\nMerged Nov 22, 2026 (`https://github.com/answerLoops/answerLoops/pull/653`).\n- **Original problem**: Marking all unseen tickets as seen needed to avoid dropping late-committing customer replies and prevent duplicate submissions.\n- **Technical changes**: Built a transactional PostgreSQL bulk-clear action (`drizzle/0082_ticket_reply_transaction.sql`) using a signed database snapshot, a centralized workspace activity lock helper, inline confirmation disclosure with Escape/focus restoration, and duplicate-submit protection.\n- **Review & tests**: Addressed review feedback by consolidating duplicate lock logic and unseen predicates, renumbering migration `0081` → `0082` after upstream conflicts, and adding Postgres concurrency tests plus Playwright E2E coverage (`dashboard-bulk-activity.spec.ts`).",
+    "normalizedText": "answerLoops — Pull Request 653: Transaction-Safe Bulk Ticket Updates Merged Nov 22, 2026 (https://github.com/answerLoops/answerLoops/pull/653). - Original problem: Marking all unseen tickets as seen needed to avoid dropping late-committing customer replies and prevent duplicate submissions. - Technical changes: Built a transactional PostgreSQL bulk-clear action (drizzle/0082_ticket_reply_transaction.sql) using a signed database snapshot, a centralized workspace activity lock helper, inline confirmation disclosure with Escape/focus restoration, and duplicate-submit protection. - Review & tests: Addressed review feedback by consolidating duplicate lock logic and unseen predicates, renumbering migration 0081 → 0082 after upstream conflicts, and adding Postgres concurrency tests plus Playwright E2E coverage (dashboard-bulk-activity.spec.ts).",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/contributions-detail.md",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops — Pull Request 653: Transaction-Safe Bulk Ticket Updates"
+      ],
+      "chunkIndex": 47,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "bef68fe98e035ba863d583987d8fcb6f62860e4654ca1079813035994ac96831",
+    "approxTokens": 219
+  },
+  {
+    "id": "contribution-details-verified::answerloops-pull-request-701-activity-channel-breakdown-filtering::0",
+    "parentDocumentId": "contribution-details-verified",
+    "sectionHeading": "answerLoops — Pull Request 701: Activity Channel Breakdown & Filtering",
+    "content": "## answerLoops — Pull Request 701: Activity Channel Breakdown & Filtering\n\nMerged Nov 24, 2026 (`https://github.com/answerLoops/answerLoops/pull/701`).\n- **Original problem**: Teams needed to see unseen ticket counts per channel (Discord, GitHub, Slack, etc.) and jump directly to filtered ticket lists.\n- **Technical changes**: Added channel breakdown chips in the Activity panel and a matching channel filter on `/tickets` while preserving existing filters, sorting, and cursor pagination. Computed channel counts in the same PostgreSQL statement as the activity total and visibility snapshot so counts stay consistent under concurrent writes.\n- **Review & tests**: Refactored dropdown channels to derive from an exhaustive `SourcePlatform` map (`as const satisfies Record<SourcePlatform, string>`) so missing platform labels fail TypeScript compilation; covered by unit, Postgres, and Playwright E2E tests (`activity-channel-breakdown.spec.ts`).",
+    "normalizedText": "answerLoops — Pull Request 701: Activity Channel Breakdown & Filtering Merged Nov 24, 2026 (https://github.com/answerLoops/answerLoops/pull/701). - Original problem: Teams needed to see unseen ticket counts per channel (Discord, GitHub, Slack, etc.) and jump directly to filtered ticket lists. - Technical changes: Added channel breakdown chips in the Activity panel and a matching channel filter on /tickets while preserving existing filters, sorting, and cursor pagination. Computed channel counts in the same PostgreSQL statement as the activity total and visibility snapshot so counts stay consistent under concurrent writes. - Review & tests: Refactored dropdown channels to derive from an exhaustive SourcePlatform map (as const satisfies Record<SourcePlatform, string>) so missing platform labels fail TypeScript compilation; covered by unit, Postgres, and Playwright E2E tests (activity-channel-breakdown.spec.ts).",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/contributions-detail.md",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops — Pull Request 701: Activity Channel Breakdown & Filtering"
+      ],
+      "chunkIndex": 48,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "a96c8d871a1995e3a508d444220e2e6498d5b9ac7c3021ed5f98aeca0c6df894",
+    "approxTokens": 237
+  },
+  {
+    "id": "contribution-details-verified::answerloops-pull-request-745-github-oauth-sign-in-identity-migration::0",
+    "parentDocumentId": "contribution-details-verified",
+    "sectionHeading": "answerLoops — Pull Request 745: GitHub OAuth Sign-In & Identity Migration",
+    "content": "## answerLoops — Pull Request 745: GitHub OAuth Sign-In & Identity Migration\n\nMerged Dec 2, 2026 (`https://github.com/answerLoops/answerLoops/pull/745`).\n- **Original problem**: `answerLoops` supported Google sign-in and needed GitHub OAuth sign-in without breaking existing accounts or allowing unverified email takeovers.\n- **Technical changes**: Added GitHub OAuth (`lib/auth/github.ts`, `lib/auth/identity.ts`, `lib/auth/provision.ts`), gated on environment credentials and requiring a verified primary GitHub email before resolving or creating an account, backed by migration `0100_users_provider_account_unique.sql`.\n- **Review & tests**: Resolved review feedback on sign-in edge cases (including keeping provider identity on the most-recently-signed-in row when a user's email changed) and added Postgres migration/provisioning regression suites (`account-provisioning.postgres.test.ts`, `github-auth-identity.test.ts`).",
+    "normalizedText": "answerLoops — Pull Request 745: GitHub OAuth Sign-In & Identity Migration Merged Dec 2, 2026 (https://github.com/answerLoops/answerLoops/pull/745). - Original problem: answerLoops supported Google sign-in and needed GitHub OAuth sign-in without breaking existing accounts or allowing unverified email takeovers. - Technical changes: Added GitHub OAuth (lib/auth/github.ts, lib/auth/identity.ts, lib/auth/provision.ts), gated on environment credentials and requiring a verified primary GitHub email before resolving or creating an account, backed by migration 0100_users_provider_account_unique.sql. - Review & tests: Resolved review feedback on sign-in edge cases (including keeping provider identity on the most-recently-signed-in row when a user's email changed) and added Postgres migration/provisioning regression suites (account-provisioning.postgres.test.ts, github-auth-identity.test.ts).",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/contributions-detail.md",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "answerLoops — Pull Request 745: GitHub OAuth Sign-In & Identity Migration"
+      ],
+      "chunkIndex": 49,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "0ac3731bf689381af83a98c71d201e7378e0f345bdda0fcda01b55b44d61b9d1",
+    "approxTokens": 232
+  },
+  {
+    "id": "contribution-details-verified::oxynote-pull-request-605-real-time-websocket-session-revalidation::0",
+    "parentDocumentId": "contribution-details-verified",
+    "sectionHeading": "Oxynote — Pull Request 605: Real-Time WebSocket Session Revalidation",
+    "content": "## Oxynote — Pull Request 605: Real-Time WebSocket Session Revalidation\n\nRaviraj contributed as an external open-source contributor to `Oxynote` (`https://github.com/oxynote/oxynote/pull/605`, merged Dec 10, 2026).\n- **Original problem**: Long-lived realtime WebSocket connections in `server/auth-realtime/src/hocuspocus.ts` could continue modifying documents after their stored session expiry was reached.\n- **Technical changes**: Added session revalidation against stored expiry before handling realtime messages, disconnecting or blocking expired sessions and updating connection context on renewal without extending session lifetime.\n- **Tests**: Added 400+ lines of regression tests in `server/auth-realtime/src/hocuspocus.test.ts`.",
+    "normalizedText": "Oxynote — Pull Request 605: Real-Time WebSocket Session Revalidation Raviraj contributed as an external open-source contributor to Oxynote (https://github.com/oxynote/oxynote/pull/605, merged Dec 10, 2026). - Original problem: Long-lived realtime WebSocket connections in server/auth-realtime/src/hocuspocus.ts could continue modifying documents after their stored session expiry was reached. - Technical changes: Added session revalidation against stored expiry before handling realtime messages, disconnecting or blocking expired sessions and updating connection context on renewal without extending session lifetime. - Tests: Added 400+ lines of regression tests in server/auth-realtime/src/hocuspocus.test.ts.",
+    "sourceReference": "https://github.com/answerLoops/answerLoops",
+    "category": "contribution",
+    "entities": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright",
+      "answerLoops"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Drizzle",
+      "WebSockets",
+      "Playwright"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/contributions-detail.md",
+      "projectOrRepo": "answerLoops",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "Oxynote — Pull Request 605: Real-Time WebSocket Session Revalidation"
+      ],
+      "chunkIndex": 50,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "993808b2f513cdce20f9f1a48fda256e1f3d18beafd0ee13d05afce7397176e4",
+    "approxTokens": 185
   },
   {
     "id": "portfolio-engineering-decisions::portfolio-architecture::0",
@@ -1506,7 +2027,7 @@
       "headingPath": [
         "Portfolio Architecture"
       ],
-      "chunkIndex": 38,
+      "chunkIndex": 51,
       "isUntrustedEvidence": true
     },
     "contentHash": "ff2d03a03f1ffd89223cf5e799dbc0d2030cca80a860c1e5d4c5d2814d06a60c",
@@ -1543,7 +2064,7 @@
       "headingPath": [
         "Interactive Daily Chess Puzzle"
       ],
-      "chunkIndex": 39,
+      "chunkIndex": 52,
       "isUntrustedEvidence": true
     },
     "contentHash": "4907b3807bab3a5f1ce56c005c8266b6ae73615f736c5a111e74546b28d5eac2",
@@ -1580,10 +2101,47 @@
       "headingPath": [
         "Interactive Thorfinn PFP Mascot"
       ],
-      "chunkIndex": 40,
+      "chunkIndex": 53,
       "isUntrustedEvidence": true
     },
     "contentHash": "995ec8955ab4ad0b7116b3a069990606195bb30e6c9c7055e09e5019207fb728",
     "approxTokens": 106
+  },
+  {
+    "id": "portfolio-engineering-decisions::ai-portfolio-assistant-security::0",
+    "parentDocumentId": "portfolio-engineering-decisions",
+    "sectionHeading": "AI Portfolio Assistant & Security",
+    "content": "## AI Portfolio Assistant & Security\n\nThe portfolio includes a hybrid RAG assistant (`assistant/`) consumed by both the web chatbot and a separate Go SSH portfolio client via `POST /api/assistant/chat`. It combines BM25 lexical search with 384-dimensional local (`all-MiniLM-L6-v2`) or 768-dimensional hosted (`gemini-embedding-001`) embeddings using Reciprocal Rank Fusion, routes generation across Groq, Gemini, and a deterministic local fallback, validates citations against retrieved chunks, and enforces HMAC client hashing, SSH Bearer/HMAC authentication, and Upstash Redis rate/budget limits.",
+    "normalizedText": "AI Portfolio Assistant & Security The portfolio includes a hybrid RAG assistant (assistant/) consumed by both the web chatbot and a separate Go SSH portfolio client via POST /api/assistant/chat. It combines BM25 lexical search with 384-dimensional local (all-MiniLM-L6-v2) or 768-dimensional hosted (gemini-embedding-001) embeddings using Reciprocal Rank Fusion, routes generation across Groq, Gemini, and a deterministic local fallback, validates citations against retrieved chunks, and enforces HMAC client hashing, SSH Bearer/HMAC authentication, and Upstash Redis rate/budget limits.",
+    "sourceReference": "https://github.com/ravirraj/portfolio",
+    "category": "portfolio",
+    "entities": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js",
+      "portfolio"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "chess.js"
+    ],
+    "metadata": {
+      "sourceType": "curated-markdown",
+      "sourcePath": "assistant/knowledge/engineering-decisions.md",
+      "projectOrRepo": "portfolio",
+      "verificationStatus": "verified",
+      "headingPath": [
+        "AI Portfolio Assistant & Security"
+      ],
+      "chunkIndex": 54,
+      "isUntrustedEvidence": true
+    },
+    "contentHash": "517648b7f5b7907785233579a61d97ef26384b26d6680178da55f027b187c41b",
+    "approxTokens": 150
   }
 ]

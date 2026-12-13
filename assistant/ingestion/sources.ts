@@ -29,6 +29,8 @@ const ALLOWLISTED_KNOWLEDGE_FILES = [
   "assistant/knowledge/projects/echoid-notes.md",
   "assistant/knowledge/projects/inkrush-notes.md",
   "assistant/knowledge/projects/shat-notes.md",
+  "assistant/knowledge/projects/ssh-portfolio.md",
+  "assistant/knowledge/contributions-detail.md",
   "assistant/knowledge/engineering-decisions.md",
 ] as const;
 

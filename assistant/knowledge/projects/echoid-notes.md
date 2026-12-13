@@ -11,12 +11,12 @@ technologies:
   - "yt-dlp"
   - "PulseAudio"
 verificationStatus: "verified"
-lastUpdated: "2026-12-11"
+lastUpdated: "2026-12-13"
 ---
 
 ## Fingerprinting Pipeline
 
-EchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio fingerprinting engine. It converts audio to mono samples, builds a spectrogram via STFT with a Hann window, detects local maxima in time-frequency space, pairs nearby peaks into `(freq1, freq2, Δt, anchorTime)` hashes, and matches queries by voting on consistent time offsets.
+EchoID (`https://github.com/ravirraj/echoId`) is a Go 1.26+ command-line audio fingerprinting engine structured across `internal/audio`, `internal/spectrogram` (STFT with Hann window), `internal/peaks` (2D local maxima), `internal/fingerprint` (peak pairing into `(freq1, freq2, Δt, anchorTime)` hashes), `internal/db` (in-memory hash index with `gob` persistence), and `internal/matcher` (offset histogram voting and threshold matching).
 
 ## CLI Commands & Configuration
 
@@ -24,6 +24,7 @@ Supported subcommands include `echoid add` (with optional `-artist` and `-album`
 
 Configuration uses `ECHOID_DB_PATH` (default `fingerprints.db`) and `ECHOID_TEMP_DIR` (default `temp`). The test suite runs 27 tests under Go's `-race` detector alongside benchmarks (`make test`, `make bench`, `make vet`).
 
-## Benchmark Scope Note
+## Benchmark Scope & Limitations
 
-The reported **0.12 ms per query** benchmark (from a 50-song, 10,000-fingerprint test index) measures **in-memory fingerprint matching/lookup latency only**—it does not represent full FFmpeg audio decoding, STFT spectrogram generation, microphone capture, or end-to-end song identification latency.
+- **Measured Benchmarks (12th Gen i5-12450HX)**: `GenerateSpectrogram` (2s @ 44.1kHz): `~6.6 ms` (`348 allocs`); `DetectPeaks` (200x256): `~2.2 ms` (`1,564 allocs`); `GenerateFingerprints` (500 peaks): `~26 us` (`4 allocs`); `Match` (50 songs × 200 fps = 10,000 fingerprints): `~120 us` (**0.12 ms**, `57 allocs`); `SaveLoad` (100 songs × 100 fps): `~1.4 ms` (`10,748 allocs`). The **0.12 ms** figure measures `Match` hash-lookup only—not FFmpeg decoding, STFT, or end-to-end identification latency.
+- **Known Limitations (implemented vs. planned)**: Matching quality depends on clean audio and sufficient indexed material; `listen` assumes PulseAudio on Linux; `youtube` requires `yt-dlp` with browser cookies (and optionally Deno); and fingerprint parameters are compile-time constants. SQLite storage, cross-platform mic capture, continuous listening, and a Web/gRPC API are listed as future work, not implemented.
