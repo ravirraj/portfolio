@@ -1,15 +1,53 @@
 "use client";
 
 import { MessageSquare, X } from "lucide-react";
-import dynamic from "next/dynamic";
-import { useCallback, useRef, useState } from "react";
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { AssistantApiError, streamAssistantChat } from "@/lib/assistant/sse";
 import type { ChatMessage } from "@/lib/assistant/types";
+import type { AssistantPanelProps } from "./AssistantPanel";
+import { AssistantPanelShell } from "./AssistantPanelShell";
 
-const LazyAssistantPanel = dynamic(
-  () => import("./AssistantPanel").then((mod) => mod.AssistantPanel),
-  { ssr: false },
-);
+type PanelComponentType = ComponentType<AssistantPanelProps>;
+
+let cachedPanel: PanelComponentType | null = null;
+let panelPromise: Promise<PanelComponentType> | null = null;
+
+function loadAssistantPanel(): Promise<PanelComponentType> {
+  if (cachedPanel) return Promise.resolve(cachedPanel);
+  if (!panelPromise) {
+    panelPromise = import("./AssistantPanel")
+      .then((mod) => {
+        cachedPanel = mod.AssistantPanel;
+        return mod.AssistantPanel;
+      })
+      .catch((err) => {
+        // Clear failed promise so a subsequent retry can recover.
+        panelPromise = null;
+        throw err;
+      });
+  }
+  return panelPromise;
+}
+
+function shouldIdlePreload(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (conn?.saveData) return false;
+  if (conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
+    return false;
+  }
+  return true;
+}
 
 function makeId(): string {
   return typeof crypto !== "undefined" && crypto.randomUUID
@@ -20,6 +58,10 @@ function makeId(): string {
 export function FloatingAssistant() {
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const [PanelComponent, setPanelComponent] = useState<PanelComponentType | null>(
+    () => cachedPanel,
+  );
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -29,17 +71,76 @@ export function FloatingAssistant() {
   const requestSeqRef = useRef(0);
   const sendingRef = useRef(false);
 
+  const ensurePanelLoaded = useCallback(() => {
+    if (PanelComponent) return;
+    setLoadError(null);
+    void loadAssistantPanel()
+      .then((Comp) => {
+        setPanelComponent(() => Comp);
+      })
+      .catch(() => {
+        setLoadError(
+          "Unable to load the assistant interface. Check your connection and try again.",
+        );
+      });
+  }, [PanelComponent]);
+
+  // Idle-time preload after critical homepage resources settle, respecting Save-Data / 2G.
+  useEffect(() => {
+    if (cachedPanel || !shouldIdlePreload()) return;
+
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+
+    const triggerPreload = () => {
+      if (cancelled) return;
+      void loadAssistantPanel()
+        .then((Comp) => {
+          if (!cancelled) setPanelComponent(() => Comp);
+        })
+        .catch(() => {
+          // Silent on background preload; explicit open/retry handles errors.
+        });
+    };
+
+    const scheduleIdle = () => {
+      if (cancelled) return;
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(triggerPreload, { timeout: 2500 });
+      } else {
+        timerId = setTimeout(triggerPreload, 1200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdle();
+    } else {
+      window.addEventListener("load", scheduleIdle, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", scheduleIdle);
+      if (idleId !== undefined && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, []);
+
   const handleToggle = useCallback(() => {
     setOpen((prev) => {
       const next = !prev;
       if (next) {
         setHasOpened(true);
+        ensurePanelLoaded();
       } else {
         requestAnimationFrame(() => launcherRef.current?.focus());
       }
       return next;
     });
-  }, []);
+  }, [ensurePanelLoaded]);
 
   const handleClose = useCallback(() => {
     setOpen(false);
@@ -259,25 +360,37 @@ export function FloatingAssistant() {
 
   return (
     <>
-      {hasOpened && (
-        <LazyAssistantPanel
-          open={open}
-          messages={messages}
-          draft={draft}
-          isStreaming={isStreaming}
-          onDraftChange={setDraft}
-          onSend={handleSend}
-          onStop={handleStop}
-          onReset={handleReset}
-          onRetry={handleRetry}
-          onClose={handleClose}
-        />
-      )}
+      {hasOpened &&
+        (PanelComponent ? (
+          <PanelComponent
+            open={open}
+            messages={messages}
+            draft={draft}
+            isStreaming={isStreaming}
+            onDraftChange={setDraft}
+            onSend={handleSend}
+            onStop={handleStop}
+            onReset={handleReset}
+            onRetry={handleRetry}
+            onClose={handleClose}
+          />
+        ) : (
+          <AssistantPanelShell
+            open={open}
+            error={loadError}
+            onRetryLoad={ensurePanelLoaded}
+            onClose={handleClose}
+          />
+        ))}
 
       <button
         ref={launcherRef}
         type="button"
         onClick={handleToggle}
+        onMouseEnter={ensurePanelLoaded}
+        onFocus={ensurePanelLoaded}
+        onPointerDown={ensurePanelLoaded}
+        onTouchStart={ensurePanelLoaded}
         aria-label={open ? "Close assistant" : "Ask about my work"}
         aria-expanded={open}
         title="Ask about my work."
