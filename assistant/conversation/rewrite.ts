@@ -2,7 +2,7 @@ import type { GenerationRouter } from "../generation/router.ts";
 import { findMentionedEntities, KNOWN_ENTITIES } from "./entities.ts";
 import type { ConversationMessage } from "./history.ts";
 import { classifyIntent, type QueryIntent } from "./intent.ts";
-import { evaluateScope } from "./scope-guard.ts";
+import { evaluateScope, type ScopeDecision } from "./scope-guard.ts";
 
 export interface RewriteResult {
   originalQuery: string;
@@ -144,12 +144,13 @@ export async function rewriteQuery(params: {
   query: string;
   history: ConversationMessage[];
   router?: GenerationRouter;
+  precomputedScope?: ScopeDecision;
   consumeProviderBudget?: (
     kind: "embedding" | "rewrite" | "generation" | "retry" | "failover",
   ) => Promise<boolean>;
 }): Promise<RewriteResult> {
-  const { query, history, router, consumeProviderBudget } = params;
-  const scopeDecision = evaluateScope(query, history);
+  const { query, history, router, precomputedScope, consumeProviderBudget } = params;
+  const scopeDecision = precomputedScope ?? evaluateScope(query, history);
   if (!scopeDecision.allowed) {
     return {
       originalQuery: query,

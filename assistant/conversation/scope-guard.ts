@@ -221,14 +221,25 @@ function isPrivateInfoRequest(
   );
 }
 
+const REFUSAL_ANSWERS = new Set<string>(
+  (
+    [
+      "redirect_off_topic",
+      "redirect_injection",
+      "redirect_private_info",
+      "clarify_ambiguous",
+    ] as const
+  ).flatMap((action) => [
+    RESPONSES[action].en.answer,
+    RESPONSES[action].hinglish.answer,
+  ]),
+);
+
 function lastAssistantWasRefusal(history: ConversationMessage[]): boolean {
   const lastAssistant = [...history]
     .reverse()
     .find((m) => m.role === "assistant");
-  if (!lastAssistant) return false;
-  return /(?:isn't available in raviraj's public portfolio|can only answer questions about|can answer questions about raviraj's projects|available nahi hai)/i.test(
-    lastAssistant.content,
-  );
+  return lastAssistant ? REFUSAL_ANSWERS.has(lastAssistant.content.trim()) : false;
 }
 
 function reject(

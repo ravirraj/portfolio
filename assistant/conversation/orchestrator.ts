@@ -288,6 +288,7 @@ export class ConversationalOrchestrator {
       query: effectiveQuery,
       history,
       router: this.router,
+      precomputedScope: scopeDecision,
       consumeProviderBudget: req.consumeProviderBudget,
     });
     const scope = classifyQueryScope(effectiveQuery, rewrite.rewrittenQuery);
@@ -299,7 +300,7 @@ export class ConversationalOrchestrator {
         scope,
         intent: "prompt_injection",
         rewrittenQuery: rewrite.rewrittenQuery,
-        decision: evaluateScope(req.query, history, language),
+        decision: scopeDecision,
       };
     }
 
