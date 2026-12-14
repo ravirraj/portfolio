@@ -2,6 +2,7 @@ import type { GenerationRouter } from "../generation/router.ts";
 import { findMentionedEntities, KNOWN_ENTITIES } from "./entities.ts";
 import type { ConversationMessage } from "./history.ts";
 import { classifyIntent, type QueryIntent } from "./intent.ts";
+import { evaluateScope } from "./scope-guard.ts";
 
 export interface RewriteResult {
   originalQuery: string;
@@ -148,13 +149,32 @@ export async function rewriteQuery(params: {
   ) => Promise<boolean>;
 }): Promise<RewriteResult> {
   const { query, history, router, consumeProviderBudget } = params;
-  const intent = classifyIntent(query, history.length > 0);
-
-  if (intent === "greeting" || intent === "prompt_injection") {
+  const scopeDecision = evaluateScope(query, history);
+  if (!scopeDecision.allowed) {
     return {
       originalQuery: query,
       rewrittenQuery: query,
       subQueries: [query],
+      intent:
+        scopeDecision.action === "redirect_injection"
+          ? "prompt_injection"
+          : "portfolio_query",
+      usedModel: false,
+    };
+  }
+
+  const effectiveQuery =
+    scopeDecision.isMixed && scopeDecision.portfolioSubQuery
+      ? scopeDecision.portfolioSubQuery
+      : query;
+
+  const intent = classifyIntent(effectiveQuery, history.length > 0);
+
+  if (intent === "greeting" || intent === "prompt_injection") {
+    return {
+      originalQuery: query,
+      rewrittenQuery: effectiveQuery,
+      subQueries: [effectiveQuery],
       intent,
       usedModel: false,
     };
@@ -163,15 +183,15 @@ export async function rewriteQuery(params: {
   if (intent === "multi_intent") {
     return {
       originalQuery: query,
-      rewrittenQuery: query,
-      subQueries: splitMultiIntentSubQueries(query),
+      rewrittenQuery: effectiveQuery,
+      subQueries: splitMultiIntentSubQueries(effectiveQuery),
       intent,
       usedModel: false,
     };
   }
 
   if (intent === "followup") {
-    const det = deterministicFollowupRewrite(query, history);
+    const det = deterministicFollowupRewrite(effectiveQuery, history);
     if (det) {
       return {
         originalQuery: query,
@@ -210,7 +230,7 @@ export async function rewriteQuery(params: {
               {
                 role: "system",
                 content:
-                  "Rewrite the follow-up question into a concise standalone search query preserving all project names, PR numbers, and technical terms. Output only the rewritten query.",
+                  "Rewrite the follow-up question into a concise standalone portfolio search query preserving all project names, PR numbers, and technical terms. Never convert an unrelated request into a portfolio query; if the follow-up is unrelated to Raviraj's portfolio, output it unchanged. Output only the rewritten query.",
               },
               {
                 role: "user",

@@ -38,7 +38,15 @@ const GREETING_RE =
   /^(hi+|hello+|hey+|namaste|good\s+(morning|afternoon|evening)|thanks?|thank\s+you|bye+|goodbye)[!.,?\s]*$/i;
 
 const FOLLOWUP_REFERENCE_RE =
-  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|limitations?|trade[\s-]?offs?|drawbacks?|benchmarks?|latency|how\s+fast|why\s+(?:go|typescript|sqlite|that|this)|what\s+about|tell\s+me\s+more|more\s+details?|what\s+happens\s+if|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
+  /\b(it|its|that|this|they|them|those|these|he|him|his|she|former|latter|first\s+one|second\s+one|third\s+one|last\s+one|more\s+about|the\s+code|source\s+code|repo|repository|github\s+link|links?|limitations?|trade[\s-]?offs?|drawbacks?|benchmarks?|latency|how\s+fast|why\s+(?:go|typescript|sqlite|that|this)|what\s+about|tell\s+me\s+more|more\s+details?|what\s+happens\s+if|explain\s+(?:it|that|this)\s+(?:more\s+)?simply|simpler|usme|uski|uske|iska|iske|iski|woh|ye)\b/i;
+
+export function isGreetingQuery(text: string): boolean {
+  return GREETING_RE.test(text.trim());
+}
+
+export function hasFollowupReference(text: string): boolean {
+  return FOLLOWUP_REFERENCE_RE.test(text.trim());
+}
 
 const PORTFOLIO_META_RE =
   /\b(portfolio\s+(?:site|website|app|repo|architecture|implementation|design|build|stack)|this\s+(?:site|website|portfolio|page|app)|how\s+(?:is|was)\s+(?:this|the)\s+(?:site|website|portfolio)|mascot|thorfinn|sprite\s*sheet|chess\s*(?:puzzle|board|section)|lichess|daily\s+puzzle)\b/i;

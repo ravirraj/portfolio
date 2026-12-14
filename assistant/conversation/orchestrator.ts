@@ -37,8 +37,9 @@ import {
   type ResponseLanguage,
 } from "./language.ts";
 import { rewriteQuery } from "./rewrite.ts";
+import { evaluateScope, type ScopeDecision } from "./scope-guard.ts";
 
-const PROMPT_CACHE_VERSION = "p8c-v2";
+const PROMPT_CACHE_VERSION = "p9-scope-v1";
 
 const GUARDRAIL_REFUSALS: Record<
   ResponseLanguage,
@@ -93,6 +94,7 @@ export interface AssistantTurnResponse {
   debug?: {
     intent: QueryIntent;
     scope?: string;
+    scopeCategory?: string;
     language?: ResponseLanguage;
     rewrittenQuery: string;
     rewriteUsedModel: boolean;
@@ -135,13 +137,15 @@ type ResolvedTurn =
       kind: "guardrail";
       language: ResponseLanguage;
       scope: QueryScope;
-      intent: "prompt_injection";
+      intent: QueryIntent;
       rewrittenQuery: string;
+      decision: ScopeDecision;
     }
   | {
       kind: "generate";
       language: ResponseLanguage;
       scope: QueryScope;
+      scopeCategory: string;
       intent: QueryIntent;
       rewrittenQuery: string;
       rewriteUsedModel: boolean;
@@ -242,27 +246,51 @@ export class ConversationalOrchestrator {
     req: AssistantTurnRequest,
     responseFormat: "text" | "json",
     language: ResponseLanguage,
+    precomputedScope?: ScopeDecision,
   ): Promise<ResolvedTurn> {
     const history = req.history ?? [];
+    const scopeDecision =
+      precomputedScope ?? evaluateScope(req.query, history, language);
 
-    const fastMatch = tryFactualFastPath(
-      req.query,
-      this.retriever.chunks,
-      history.length > 0,
-      language,
-    );
-    if (fastMatch) {
-      const scope = classifyQueryScope(req.query);
-      return { kind: "fast_path", language, scope, match: fastMatch };
+    if (!scopeDecision.allowed) {
+      return {
+        kind: "guardrail",
+        language,
+        scope: classifyQueryScope(req.query),
+        intent:
+          scopeDecision.action === "redirect_injection"
+            ? "prompt_injection"
+            : "portfolio_query",
+        rewrittenQuery: req.query,
+        decision: scopeDecision,
+      };
+    }
+
+    const effectiveQuery =
+      scopeDecision.isMixed && scopeDecision.portfolioSubQuery
+        ? scopeDecision.portfolioSubQuery
+        : req.query;
+
+    if (!scopeDecision.isMixed) {
+      const fastMatch = tryFactualFastPath(
+        req.query,
+        this.retriever.chunks,
+        history.length > 0,
+        language,
+      );
+      if (fastMatch) {
+        const scope = classifyQueryScope(req.query);
+        return { kind: "fast_path", language, scope, match: fastMatch };
+      }
     }
 
     const rewrite = await rewriteQuery({
-      query: req.query,
+      query: effectiveQuery,
       history,
       router: this.router,
       consumeProviderBudget: req.consumeProviderBudget,
     });
-    const scope = classifyQueryScope(req.query, rewrite.rewrittenQuery);
+    const scope = classifyQueryScope(effectiveQuery, rewrite.rewrittenQuery);
 
     if (rewrite.intent === "prompt_injection") {
       return {
@@ -271,6 +299,7 @@ export class ConversationalOrchestrator {
         scope,
         intent: "prompt_injection",
         rewrittenQuery: rewrite.rewrittenQuery,
+        decision: evaluateScope(req.query, history, language),
       };
     }
 
@@ -300,6 +329,10 @@ export class ConversationalOrchestrator {
       retrieval = mergeSubQueryRetrievals(responses);
     }
 
+    const mixedScopeNote = scopeDecision.isMixed
+      ? `${scope.promptNote ? `${scope.promptNote}\n` : ""}MIXED REQUEST: Answer ONLY the portfolio-relevant part ("${scopeDecision.portfolioSubQuery}") grounded in <evidence>, and politely redirect the unrelated part without fulfilling it.`
+      : scope.promptNote;
+
     const messages = buildAssistantMessages({
       originalQuery: req.query,
       rewrittenQuery: rewrite.rewrittenQuery,
@@ -312,7 +345,7 @@ export class ConversationalOrchestrator {
       isGreeting: rewrite.intent === "greeting",
       responseFormat,
       language,
-      scopeNote: scope.promptNote,
+      scopeNote: mixedScopeNote,
     });
 
     const fallbackContext: NonNullable<GenerationRequest["fallbackContext"]> = {
@@ -332,6 +365,7 @@ export class ConversationalOrchestrator {
       kind: "generate",
       language,
       scope,
+      scopeCategory: scopeDecision.category,
       intent: rewrite.intent,
       rewrittenQuery: rewrite.rewrittenQuery,
       rewriteUsedModel: rewrite.usedModel,
@@ -345,14 +379,18 @@ export class ConversationalOrchestrator {
     const started = performance.now();
     const history = req.history ?? [];
     const language = detectResponseLanguage(req.query, history);
+    const scopeDecision = evaluateScope(req.query, history, language);
 
     const canUseAnswerCache =
-      history.length === 0 && !req.preferredProvider && !req.structuredOutput;
+      scopeDecision.allowed &&
+      history.length === 0 &&
+      !req.preferredProvider &&
+      !req.structuredOutput;
     const initialScope = canUseAnswerCache
       ? classifyQueryScope(req.query).name
       : "";
     const answerCacheKey = canUseAnswerCache
-      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${language}:${initialScope}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
+      ? `${this.retriever.corpusHash}:${PROMPT_CACHE_VERSION}:${language}:${scopeDecision.category}:${initialScope}:${req.retrievalMode ?? "hybrid"}:${req.strategy ?? "auto"}:${req.query.trim().toLowerCase()}`
       : null;
 
     if (answerCacheKey) {
@@ -368,6 +406,7 @@ export class ConversationalOrchestrator {
       req,
       req.structuredOutput ? "json" : "text",
       language,
+      scopeDecision,
     );
 
     if (turn.kind === "fast_path") {
@@ -400,25 +439,29 @@ export class ConversationalOrchestrator {
     }
 
     if (turn.kind === "guardrail") {
-      const refusal = GUARDRAIL_REFUSALS[turn.language];
+      const refusal = turn.decision.response ?? GUARDRAIL_REFUSALS[turn.language];
+      const status = turn.decision.status ?? "out_of_scope";
+      const latencyMs = Math.round(performance.now() - started);
+      sharedTelemetry.recordUsageAndLatency(latencyMs, 0, 0);
       return {
         answer: refusal.answer,
         sources: [],
         rejectedCitationIds: [],
-        status: "out_of_scope",
+        status,
         suggestedFollowUps: refusal.followUps,
         relatedProjects: [],
         retrievalStrategy: "none",
         providerMetadata: {
           provider: "guardrail",
-          model: "prompt-injection-guard",
+          model: `scope-guard:${turn.decision.category}`,
           failoverUsed: false,
           fallbackUsed: false,
-          latencyMs: Math.round(performance.now() - started),
+          latencyMs,
         },
         debug: {
           intent: turn.intent,
           scope: turn.scope.name,
+          scopeCategory: turn.decision.category,
           language: turn.language,
           rewrittenQuery: turn.rewrittenQuery,
           rewriteUsedModel: false,
@@ -483,6 +526,7 @@ export class ConversationalOrchestrator {
       debug: {
         intent: turn.intent,
         scope: turn.scope.name,
+        scopeCategory: turn.scopeCategory,
         language: turn.language,
         rewrittenQuery: turn.rewrittenQuery,
         rewriteUsedModel: turn.rewriteUsedModel,
@@ -543,20 +587,24 @@ export class ConversationalOrchestrator {
     };
 
     if (turn.kind === "guardrail") {
-      yield { type: "delta", delta: GUARDRAIL_REFUSALS[turn.language].answer };
+      const refusal = turn.decision.response ?? GUARDRAIL_REFUSALS[turn.language];
+      const status = turn.decision.status ?? "out_of_scope";
+      const latencyMs = Math.round(performance.now() - started);
+      sharedTelemetry.recordUsageAndLatency(latencyMs, 0, 0);
+      yield { type: "delta", delta: refusal.answer };
       yield {
         type: "citations",
         sources: [],
-        status: "out_of_scope",
+        status,
         relatedProjects: [],
       };
       yield {
         type: "done",
         provider: "guardrail",
-        model: "prompt-injection-guard",
+        model: `scope-guard:${turn.decision.category}`,
         failoverUsed: false,
         fallbackUsed: false,
-        latencyMs: Math.round(performance.now() - started),
+        latencyMs,
       };
       return;
     }
