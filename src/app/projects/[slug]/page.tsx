@@ -1,10 +1,10 @@
-import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
+import { ArrowUpRight, Code2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { mdxComponents } from "@/components/mdx-components";
+import { ProjectBackLink } from "@/components/ProjectBackLink";
 import { getAllProjects, getProjectBySlug } from "@/lib/projects";
 
 type Props = {
@@ -40,13 +40,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-[760px] px-5 pt-20 pb-16 sm:px-8 sm:pt-28">
-      <Link
-        href="/projects"
-        className="link mb-10 inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        Back to projects
-      </Link>
+      <ProjectBackLink slug={project.slug} />
 
       <header className="space-y-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-subtle">

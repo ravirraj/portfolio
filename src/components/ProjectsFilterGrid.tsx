@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import type { ProjectCategory, ProjectMeta } from "@/lib/projects";
+import { useEffect, useState } from "react";
+import {
+  consumeProjectReturn,
+  type ProjectFilter,
+} from "@/lib/project-navigation";
+import type { ProjectMeta } from "@/lib/projects";
 import { ProjectCard } from "./ProjectCard";
 
-const CATEGORIES: ("All" | ProjectCategory)[] = [
+const CATEGORIES: ProjectFilter[] = [
   "All",
   "Systems",
   "Full-Stack",
@@ -15,7 +19,21 @@ export function ProjectsFilterGrid({
 }: {
   projects: ProjectMeta[];
 }) {
-  const [active, setActive] = useState<"All" | ProjectCategory>("All");
+  const [active, setActive] = useState<ProjectFilter>("All");
+
+  useEffect(() => {
+    const restored = consumeProjectReturn(window.location.pathname);
+    if (!restored) return;
+    if (restored.filter) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restores category filter when returning from a project
+      setActive(restored.filter);
+    }
+    const targetY = restored.scrollY;
+    const id = requestAnimationFrame(() => {
+      window.scrollTo(0, targetY);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filtered =
     active === "All"
@@ -59,7 +77,11 @@ export function ProjectsFilterGrid({
           className="filter-grid-enter grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 [&>*:last-child:nth-child(odd)]:sm:col-span-2"
         >
           {filtered.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+            <ProjectCard
+              key={project.slug}
+              project={project}
+              activeFilter={active}
+            />
           ))}
         </div>
       )}
